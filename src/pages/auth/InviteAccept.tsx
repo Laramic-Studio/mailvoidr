@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { marketingButtonClass } from "@/components/marketing/MarketingButton";
 import { AuthLayout } from "@/components/layouts/AuthLayout";
 import { SubmitButton } from "@/components/SubmitButton";
 import { useAuth } from "@/hooks/useAuth";
@@ -29,7 +30,7 @@ function InvitationSummary({
   role: string;
 }) {
   return (
-    <div className="mt-6 border border-border bg-card p-4 text-left">
+    <div className="mt-6 rounded-xl border border-[#2b2b2b] bg-[#161616] p-4 text-left">
       <div className="label-mono">Workspace</div>
       <div className="mt-1.5 flex items-center gap-2.5">
         <div className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-primary/30 bg-primary/20 font-mono text-[10px]">
@@ -135,7 +136,7 @@ export default function InviteAccept() {
             <Link
               to={loginHref}
               state={loginState}
-              className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={marketingButtonClass("primary", "md", "mt-6 w-full")}
             >
               Sign in to accept
             </Link>
@@ -200,7 +201,7 @@ export default function InviteAccept() {
               <Link
                 to={registerHref}
                 data-testid="invite-create-account"
-                className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                className={marketingButtonClass("primary", "md", "w-full")}
               >
                 Create account to accept
               </Link>
@@ -209,7 +210,7 @@ export default function InviteAccept() {
                 to={loginHref}
                 state={loginState}
                 data-testid="invite-sign-in"
-                className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                className={marketingButtonClass("primary", "md", "w-full")}
               >
                 Sign in to accept
               </Link>

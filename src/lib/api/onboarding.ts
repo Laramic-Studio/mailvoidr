@@ -6,6 +6,7 @@ export interface OnboardingStatus {
   step: number;
   workspace: Workspace | null;
   referral_source?: string | null;
+  referral_source_other?: string | null;
 }
 
 export interface OnboardingApiKeyResult {
@@ -30,6 +31,7 @@ export async function saveOnboardingStep(step: number): Promise<{ step: number }
 export async function createOnboardingWorkspace(payload: {
   name: string;
   referral_source: string;
+  referral_source_other?: string | null;
 }): Promise<{ workspace: Workspace }> {
   const { data } = await api.post<{ workspace: Workspace }>("/onboarding/workspace", payload);
   return data;

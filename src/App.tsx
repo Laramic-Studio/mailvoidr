@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-
 import { GuestLayout, OnboardingLayout, ProtectedLayout } from "@/routes/guards";
 
 import Onboarding from "@/pages/Onboarding";
+import OnboardingComplete from "@/pages/OnboardingComplete";
 
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
@@ -127,6 +128,7 @@ function App() {
             <Route element={<OnboardingLayout />}>
               <Route path="/verify-email" element={<VerifyEmail />} />
               <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="/onboarding/complete" element={<OnboardingComplete />} />
               <Route path="/workspaces" element={<WorkspaceSelect />} />
 
               <Route path="/dashboard" element={<DashboardOverview />} />

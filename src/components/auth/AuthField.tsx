@@ -8,12 +8,16 @@ interface AuthFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 
 /** Shared look for auth inputs (also used by PasswordField). */
 export const authInputClass =
-  "w-full rounded-xl bg-white/[0.03] px-4 py-3 text-[14.5px] text-white placeholder:text-white/25 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)] outline-none transition-[box-shadow,background-color] duration-300 hover:bg-white/[0.045] focus:bg-white/[0.05] focus:shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.75),0_0_0_4px_hsl(var(--primary)/0.12)] read-only:text-white/60 disabled:cursor-not-allowed disabled:opacity-60";
+  "h-10 w-full rounded-md border border-[#2b2b2b] bg-[#161616] px-3 text-[14px] text-white placeholder:text-white/25 outline-none transition-[border-color,box-shadow] duration-200 hover:border-[#3a3a3a] focus:border-primary/60 focus:ring-2 focus:ring-primary/15 read-only:text-white/60 disabled:cursor-not-allowed disabled:opacity-60";
+
+/** Flat secondary button for auth screens (social sign-in, resend). Matches the marketing secondary button. */
+export const authSecondaryButtonClass =
+  "flex h-10 w-full items-center justify-center gap-2.5 rounded-md border border-[#2b2b2b] bg-[#161616] px-4 text-[14px] text-white/85 outline-none transition-[background-color,border-color,color] duration-200 hover:border-[#3a3a3a] hover:bg-[#1c1c1c] hover:text-white focus-visible:ring-2 focus-visible:ring-primary/60 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function AuthLabel({ htmlFor, label, rightLabel }: { htmlFor: string; label: string; rightLabel?: ReactNode }) {
   return (
     <div className="mb-2 flex items-center justify-between">
-      <label htmlFor={htmlFor} className="font-code text-[10.5px] uppercase tracking-[0.16em] text-white/45">
+      <label htmlFor={htmlFor} className="text-[13px] font-medium text-white/70">
         {label}
       </label>
       {rightLabel}

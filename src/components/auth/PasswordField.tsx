@@ -30,7 +30,7 @@ export function PasswordField({ label, rightLabel, disabled, className, id, ...p
           disabled={disabled}
           aria-label={visible ? "Hide password" : "Show password"}
           onClick={() => setVisible((current) => !current)}
-          className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-60"
+          className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-60"
         >
           {visible ? <EyeOff className="pop-in h-4 w-4" /> : <Eye className="pop-in h-4 w-4" />}
         </button>

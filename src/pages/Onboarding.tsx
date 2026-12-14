@@ -1,17 +1,22 @@
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { CodeBlock } from "@/components/CodeBlock";
-import { ReferralSourceSelect } from "@/components/onboarding/ReferralSourceSelect";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Building, Code2, Loader2, Rocket, Users } from "lucide-react";
+import { OnboardingShell } from "@/components/layouts/OnboardingShell";
+import { authInputClass } from "@/components/auth/AuthField";
+import { marketingButtonClass } from "@/components/marketing/MarketingButton";
+import { REFERRAL_SOURCES } from "@/constants/onboarding";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
 import { useOnboardingMutations, useOnboardingStatus } from "@/hooks/useOnboarding";
-import { billingPathFromIntent, readBillingIntent } from "@/lib/billing-intent";
 import { toastError } from "@/lib/toast";
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { Check, ArrowRight, ArrowLeft, Code2, Building, Users, Rocket, Copy, Eye, EyeOff, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const STEPS = ["Welcome", "Workspace", "Usage", "API key", "Done"];
+/**
+ * Onboarding: three short questions, one per screen. No API key here; users make one
+ * from the dashboard when they need it. Finishing goes to /onboarding/complete.
+ */
+const STEPS = ["Workspace", "How you found us", "About you"] as const;
 
 const USE_CASES = [
   { id: "developer", icon: Code2, title: "Developer", desc: "Side projects and personal work." },
@@ -24,354 +29,247 @@ export default function Onboarding() {
   const nav = useNavigate();
   const { user } = useAuth();
   const { data: status, isLoading } = useOnboardingStatus();
-  const { saveStep, createWorkspace, updateWorkspace, createApiKey, complete } = useOnboardingMutations();
+  const { createWorkspace, updateWorkspace, complete } = useOnboardingMutations();
 
   const [step, setStep] = useState(0);
   const [workspaceName, setWorkspaceName] = useState("");
   const [referralSource, setReferralSource] = useState("");
+  const [referralOther, setReferralOther] = useState("");
   const [useCase, setUseCase] = useState("startup");
-  const [plainApiKey, setPlainApiKey] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  // Resume once on load: if the workspace exists, only the last question is left.
+  const resumed = useRef(false);
   useEffect(() => {
-    if (!status) {
+    if (!status || resumed.current) return;
+    resumed.current = true;
+    if (status.workspace) {
+      setWorkspaceName(status.workspace.name);
+      if (status.workspace.use_case) setUseCase(status.workspace.use_case);
+      setStep(2);
+    }
+    if (status.referral_source) setReferralSource(status.referral_source);
+    if (status.referral_source_other) setReferralOther(status.referral_source_other);
+  }, [status]);
+
+  const canContinue =
+    step === 0
+      ? workspaceName.trim().length > 0
+      : step === 1
+        ? referralSource !== "" && (referralSource !== "other" || referralOther.trim().length > 0)
+        : useCase !== "";
+
+  async function next(e?: FormEvent) {
+    e?.preventDefault();
+    if (!canContinue || submitting) return;
+
+    if (step === 0) {
+      setStep(1);
       return;
     }
 
-    setStep(status.step ?? 0);
-
-    if (status.workspace) {
-      setWorkspaceName(status.workspace.name);
-      if (status.workspace.use_case) {
-        setUseCase(status.workspace.use_case);
-      }
-    }
-
-    if (status.referral_source) {
-      setReferralSource(status.referral_source);
-    }
-  }, [status]);
-
-  const next = async () => {
     setSubmitting(true);
-
     try {
-      const nextStep = Math.min(step + 1, STEPS.length - 1);
-
       if (step === 1) {
         await createWorkspace.mutateAsync({
           name: workspaceName.trim(),
           referral_source: referralSource,
+          referral_source_other: referralSource === "other" ? referralOther.trim() : null,
         });
+        setStep(2);
+        return;
       }
 
-      if (step === 2) {
-        await updateWorkspace.mutateAsync({ use_case: useCase });
-      }
-
-      if (step === 3 && !plainApiKey) {
-        const result = await createApiKey.mutateAsync("web-app");
-        setPlainApiKey(result.plain_key);
-      }
-
-      await saveStep.mutateAsync(nextStep);
-      setStep(nextStep);
+      await updateWorkspace.mutateAsync({ use_case: useCase });
+      await complete.mutateAsync();
+      nav("/onboarding/complete", { replace: true });
     } catch (err) {
-      toastError(err, "Could not save progress");
+      toastError(err, step === 2 ? "Could not finish setup" : "Could not save progress");
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const skipApiKey = async () => {
-    setSubmitting(true);
-
-    try {
-      const nextStep = 4;
-      await saveStep.mutateAsync(nextStep);
-      setStep(nextStep);
-    } catch (err) {
-      toastError(err, "Could not save progress");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const back = async () => {
-    const prevStep = Math.max(step - 1, 0);
-    setStep(prevStep);
-    try {
-      await saveStep.mutateAsync(prevStep);
-    } catch {
-      // Non-blocking when going back
-    }
-  };
-
-  const finish = async () => {
-    setSubmitting(true);
-
-    try {
-      const result = await complete.mutateAsync();
-      const intent = readBillingIntent();
-      nav(intent ? billingPathFromIntent(intent) : (result.redirect || "/dashboard"));
-    } catch (err) {
-      toastError(err, "Could not complete onboarding");
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  }
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground text-sm">
-        Loading onboarding…
-      </div>
+      <OnboardingShell backdrop>
+        <div className="flex min-h-[60vh] items-center justify-center text-sm text-white/45">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…
+        </div>
+      </OnboardingShell>
     );
   }
 
+  const firstName = user?.name?.split(" ")[0];
+  const isLast = step === STEPS.length - 1;
+
   return (
-    <div className="min-h-screen bg-background">
-      <header className="h-14 border-b border-border px-6 flex items-center justify-between">
-        <Logo />
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] text-muted-foreground uppercase tracking-wider">Step {step + 1} / {STEPS.length}</span>
-          <ThemeToggle />
-        </div>
-      </header>
+    <OnboardingShell
+      backdrop
+      right={user?.email ? <span className="hidden text-[13px] text-white/40 sm:inline">{user.email}</span> : null}
+    >
+      <div className="flex flex-col items-center px-4 pb-20 pt-6 sm:pt-12">
+        <form onSubmit={next} className="mt-10 w-full max-w-[520px] sm:mt-16">
+          <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {step === 0 && (
+                  <div data-testid="onb-workspace">
+                    <h1>{firstName ? `Welcome, ${firstName}.` : "Welcome."}</h1>
+                    <p className="mt-2">What should we call your workspace? It holds your domains, keys and emails.</p>
+                    <div className="mt-8">
+                      <label htmlFor="onb-workspace-name" className="mb-2 block text-[13px] font-medium text-white/70">
+                        Workspace name
+                      </label>
+                      <input
+                        id="onb-workspace-name"
+                        data-testid="onb-workspace-name"
+                        autoFocus
+                        value={workspaceName}
+                        placeholder="Acme"
+                        maxLength={255}
+                        onChange={(e) => setWorkspaceName(e.target.value)}
+                        className={authInputClass}
+                      />
+                    </div>
+                  </div>
+                )}
 
-      <div className="border-b border-border">
-        <div className="mx-auto max-w-3xl px-6 py-4 flex items-center gap-2">
-          {STEPS.map((s, i) => (
-            <div key={s} className="flex items-center gap-2 flex-1">
-              <div className={`h-6 w-6 inline-flex items-center justify-center rounded-full text-[10px] font-mono ${
-                i < step ? "bg-primary text-primary-foreground" :
-                i === step ? "bg-primary/20 text-primary border border-primary/40" :
-                "bg-muted text-muted-foreground"
-              }`}>
-                {i < step ? <Check className="h-3 w-3" /> : i + 1}
-              </div>
-              <span className={`text-[11.5px] ${i === step ? "text-foreground" : "text-muted-foreground"}`}>{s}</span>
-              {i < STEPS.length - 1 && <div className="flex-1 h-px bg-border" />}
+                {step === 1 && (
+                  <div data-testid="onb-referral">
+                    <h1>How did you hear about us?</h1>
+                    <p className="mt-2">Helps us understand what&apos;s working.</p>
+                    <div className="mt-8">
+                      <label htmlFor="onb-referral-source" className="mb-2 block text-[13px] font-medium text-white/70">
+                        Where did you find Mailvoidr?
+                      </label>
+                      <Select value={referralSource || undefined} onValueChange={setReferralSource}>
+                        <SelectTrigger
+                          id="onb-referral-source"
+                          data-testid="onb-referral-source"
+                          className="h-10 rounded-md border-[#2b2b2b] bg-[#161616] px-3 text-[14px] text-white shadow-none hover:border-[#3a3a3a] focus:border-primary/60 focus:ring-2 focus:ring-primary/15 data-[placeholder]:text-white/30"
+                        >
+                          <SelectValue placeholder="Select one…" />
+                        </SelectTrigger>
+                        <SelectContent className="dark border-[#2b2b2b] bg-[#161616] text-white">
+                          {REFERRAL_SOURCES.map((r) => (
+                            <SelectItem
+                              key={r.value}
+                              value={r.value}
+                              data-testid={`onb-referral-${r.value}`}
+                              className="text-[14px] text-white/80 focus:bg-[#222] focus:text-white"
+                            >
+                              {r.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {referralSource === "other" && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
+                        >
+                          <label htmlFor="onb-referral-other" className="mb-2 mt-5 block text-[13px] font-medium text-white/70">
+                            Where did you hear about us?
+                          </label>
+                          <input
+                            id="onb-referral-other"
+                            data-testid="onb-referral-other"
+                            autoFocus
+                            value={referralOther}
+                            maxLength={255}
+                            placeholder="e.g. Hacker News, a Discord server…"
+                            onChange={(e) => setReferralOther(e.target.value)}
+                            className={authInputClass}
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div data-testid="onb-usage">
+                    <h1>What best describes you?</h1>
+                    <p className="mt-2">Pick the closest one.</p>
+                    <div role="radiogroup" aria-label="What best describes you?" className="mt-8 grid grid-cols-2 gap-2">
+                      {USE_CASES.map((u) => {
+                        const on = useCase === u.id;
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={on}
+                            onClick={() => setUseCase(u.id)}
+                            data-testid={`onb-usecase-${u.id}`}
+                            className={cn(
+                              "rounded-lg border px-4 py-3.5 text-left transition-colors",
+                              on
+                                ? "border-primary/60 bg-primary/[0.07]"
+                                : "border-[#2b2b2b] bg-[#161616] hover:border-[#3a3a3a] hover:bg-[#1a1a1a]",
+                            )}
+                          >
+                            <span className="flex items-center gap-2 text-[14px] font-medium text-white">
+                              <u.icon className={cn("h-3.5 w-3.5", on ? "text-primary" : "text-white/40")} />
+                              {u.title}
+                            </span>
+                            <span className="mt-1 block text-[12.5px] leading-snug text-white/40">{u.desc}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="mt-10 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setStep((s) => Math.max(s - 1, 0))}
+                disabled={submitting}
+                data-testid="onb-back"
+                className={marketingButtonClass(
+                  "secondary",
+                  "md",
+                  cn("border-[#2e2e2e] bg-[#1f1f1f] hover:border-[#3a3a3a] hover:bg-[#262626]", step === 0 && "invisible"),
+                )}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Back
+              </button>
+
+              <button
+                type="submit"
+                disabled={!canContinue || submitting}
+                data-testid={isLast ? "onb-finish" : "onb-next"}
+                className={marketingButtonClass("primary", "md", "px-5 disabled:cursor-not-allowed disabled:opacity-50")}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> {isLast ? "Finishing…" : "Saving…"}
+                  </>
+                ) : (
+                  <>
+                    {isLast ? "Finish" : "Continue"} <ArrowRight className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
             </div>
-          ))}
-        </div>
+          </fieldset>
+        </form>
       </div>
-
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <fieldset disabled={submitting} className="border-0 p-0 m-0 min-w-0">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -12 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-          >
-        {step === 0 && (
-          <div data-testid="onb-welcome">
-            <span className="label-mono">Welcome</span>
-            <h1 className="mt-2 text-4xl tracking-tight font-medium">Let&apos;s get you sending email.</h1>
-            <p className="mt-3 text-muted-foreground">This takes a few minutes. We&apos;ll create your workspace and generate your first API key.</p>
-            <ul className="mt-8 space-y-3 text-sm">
-              {[
-                "Create a workspace for your team",
-                "Generate a scoped API key",
-                "Send your first test email",
-              ].map((s) => (
-                <li key={s} className="flex items-center gap-2.5"><Check className="h-3.5 w-3.5 text-primary" /> {s}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {step === 1 && (
-          <div data-testid="onb-workspace">
-            <span className="label-mono">Step 2</span>
-            <h1 className="mt-2 text-3xl tracking-tight font-medium">Create your workspace</h1>
-            <p className="mt-2 text-muted-foreground text-sm">Your workspace is where your team will collaborate.</p>
-            <div className="mt-8 space-y-4">
-              <div>
-                <label className="label-mono block mb-1.5">Workspace name</label>
-                <input
-                  data-testid="onb-workspace-name"
-                  value={workspaceName}
-                  disabled={submitting}
-                  onChange={(e) => setWorkspaceName(e.target.value)}
-                  className="w-full bg-card border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60 disabled:cursor-not-allowed"
-                />
-              </div>
-              <ReferralSourceSelect
-                value={referralSource}
-                onValueChange={setReferralSource}
-                disabled={submitting}
-              />
-            </div>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div data-testid="onb-usage">
-            <span className="label-mono">Step 3</span>
-            <h1 className="mt-2 text-3xl tracking-tight font-medium">What best describes you?</h1>
-            <p className="mt-2 text-muted-foreground text-sm">We&apos;ll customize your dashboard accordingly.</p>
-            <div className="mt-8 grid sm:grid-cols-2 gap-3">
-              {USE_CASES.map((u) => (
-                <button
-                  key={u.id}
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => setUseCase(u.id)}
-                  data-testid={`onb-usecase-${u.id}`}
-                  className={`text-left border rounded-md p-4 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
-                    useCase === u.id ? "border-primary bg-primary/5" : "border-border bg-card hover:bg-accent/50"
-                  }`}
-                >
-                  <u.icon className={`h-4 w-4 ${useCase === u.id ? "text-primary" : "text-muted-foreground"}`} />
-                  <div className="mt-3 text-sm font-medium">{u.title}</div>
-                  <div className="mt-0.5 text-[12.5px] text-muted-foreground">{u.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div data-testid="onb-apikey">
-            <span className="label-mono">Step 4</span>
-            <h1 className="mt-2 text-3xl tracking-tight font-medium">Generate your first test API key</h1>
-            <p className="mt-2 text-muted-foreground text-sm">
-              A sandbox key for staging and CI. You can view it again anytime with your password.
-            </p>
-            <div className="mt-8 border border-border bg-card p-4">
-              <div className="flex items-center justify-between">
-                <span className="label-mono">Staging · web-app</span>
-                {plainApiKey && (
-                  <button
-                    type="button"
-                    onClick={() => setRevealed(!revealed)}
-                    className="font-mono text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-                  >
-                    {revealed ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                    {revealed ? "Hide" : "Reveal"}
-                  </button>
-                )}
-              </div>
-              <div className="mt-2 flex items-center gap-2 font-mono text-[13px] bg-background border border-border rounded px-3 py-2">
-                <span className="flex-1 truncate" data-testid="onb-apikey-value">
-                  {plainApiKey
-                    ? (revealed ? plainApiKey : `${plainApiKey.slice(0, 12)}••••••••••••••••••••••••`)
-                    : "Click Continue to generate your key"}
-                </span>
-                {plainApiKey && (
-                  <button
-                    type="button"
-                    className="text-muted-foreground hover:text-foreground"
-                    onClick={() => navigator.clipboard.writeText(plainApiKey)}
-                  >
-                    <Copy className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-              {plainApiKey && (
-                <div className="mt-4">
-                  <CodeBlock language="bash" code={`export MAILVOIDR_TEST_API_KEY="${plainApiKey}"`} />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {step === 4 && (
-          <div data-testid="onb-done" className="text-center">
-            <div className="h-14 w-14 rounded-full bg-primary/15 border border-primary/30 inline-flex items-center justify-center mb-6">
-              <Check className="h-6 w-6 text-primary" />
-            </div>
-            <h1 className="text-3xl tracking-tight font-medium">You&apos;re all set{user?.name ? `, ${user.name.split(" ")[0]}` : ""}!</h1>
-            <p className="mt-3 text-muted-foreground">Your workspace is ready. Time to send your first email.</p>
-            <div className="mt-8 grid sm:grid-cols-2 gap-3 text-left">
-              <Link to="/dashboard/inbox" className="border border-border bg-card p-4 hover:bg-accent transition-colors">
-                <div className="text-sm font-medium">Open your sandbox inbox →</div>
-                <div className="mt-1 text-[12.5px] text-muted-foreground">Send test mail with your new API key.</div>
-              </Link>
-              <Link to="/docs/quickstart" className="border border-border bg-card p-4 hover:bg-accent transition-colors">
-                <div className="text-sm font-medium">Read the quickstart →</div>
-                <div className="mt-1 text-[12.5px] text-muted-foreground">5-minute integration guide.</div>
-              </Link>
-            </div>
-          </div>
-        )}
-
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="mt-12 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={back}
-            disabled={step === 0 || submitting}
-            data-testid="onb-back"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
-          </button>
-
-          <div className="flex items-center gap-3">
-            {step === 3 && (
-              <button
-                type="button"
-                onClick={skipApiKey}
-                disabled={submitting}
-                data-testid="onb-skip-apikey"
-                className="text-sm text-muted-foreground hover:text-foreground disabled:opacity-60"
-              >
-                Skip for now
-              </button>
-            )}
-
-            {step < STEPS.length - 1 ? (
-              <button
-                type="button"
-                onClick={next}
-                disabled={submitting || (step === 1 && (!workspaceName.trim() || !referralSource))}
-                data-testid="onb-next"
-                className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Saving…
-                  </>
-                ) : (
-                  <>
-                    Continue <ArrowRight className="h-3.5 w-3.5" />
-                  </>
-                )}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={finish}
-                disabled={submitting}
-                data-testid="onb-finish"
-                className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Finishing…
-                  </>
-                ) : (
-                  <>
-                    Go to dashboard <ArrowRight className="h-3.5 w-3.5" />
-                  </>
-                )}
-              </button>
-            )}
-          </div>
-        </div>
-        </fieldset>
-      </main>
-    </div>
+    </OnboardingShell>
   );
 }

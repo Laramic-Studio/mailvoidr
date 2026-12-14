@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AuthLayout } from "@/components/layouts/AuthLayout";
 import { OtpInput } from "@/components/auth/OtpInput";
+import { authSecondaryButtonClass } from "@/components/auth/AuthField";
+import { cn } from "@/lib/utils";
 import { SubmitButton } from "@/components/SubmitButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
@@ -132,7 +134,7 @@ export default function VerifyEmail() {
         onClick={handleResend}
         disabled={inputsDisabled}
         data-testid="verify-resend"
-        className="mt-4 h-11 w-full rounded-full bg-white/[0.04] px-4 text-[14px] text-white/80 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+        className={cn(authSecondaryButtonClass, "mt-4")}
       >
         {resending ? "Sending…" : "Resend code"}
       </button>

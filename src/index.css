@@ -1018,21 +1018,26 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Auth screens (AuthLayout): page headings + primary submit, without touching each page */
 .auth-scope h1 {
-    font-size: clamp(1.9rem, 2.6vw, 2.4rem);
+    font-family: var(--font-sora);
+    font-size: clamp(1.75rem, 2.4vw, 2.1rem);
     font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
     color: #fff;
 }
-.auth-scope h1 + p { color: rgba(255, 255, 255, 0.5); font-size: 15px; line-height: 1.6; }
+.auth-scope h1 + p { color: rgba(255, 255, 255, 0.5); font-size: 14.5px; line-height: 1.6; }
+/* Submit = the marketing primary button: flat green fill, thin lighter border, no glow. */
 .auth-scope form button[type="submit"] {
-    height: 2.875rem;
-    border-radius: 9999px;
-    font-size: 14.5px;
-    box-shadow: 0 0 28px -6px hsl(var(--primary) / 0.6);
-    transition: box-shadow 300ms var(--ease-out), transform 200ms var(--ease-out), opacity 200ms;
+    height: 2.5rem;
+    border-radius: 0.375rem;
+    border: 1px solid hsl(var(--primary) / 0.6);
+    background: hsl(151 75% 22%);
+    color: #fff;
+    font-size: 14px;
+    box-shadow: none;
+    transition: background-color 200ms, border-color 200ms, opacity 200ms;
 }
-.auth-scope form button[type="submit"]:not(:disabled):hover { box-shadow: 0 0 40px -4px hsl(var(--primary) / 0.85); }
+.auth-scope form button[type="submit"]:not(:disabled):hover { background: hsl(151 75% 26%); border-color: hsl(var(--primary) / 0.8); }
 
 /* Hero assistant: "checking" dots */
 @keyframes chat-dot { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
@@ -1163,4 +1168,22 @@ html.lenis, html.lenis body { height: auto; }
 .iso-tick { stroke-dasharray: 1; animation: iso-tick 0.6s 0.5s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .iso-in > *, .iso-flow, .iso-float, .iso-tick { animation: none; }
+}
+
+/* DotMatrix shimmer: a soft diagonal band slides across, then rests before the next pass. */
+.dot-shimmer {
+    -webkit-mask-image: linear-gradient(110deg, transparent 42%, #000 50%, transparent 58%);
+    mask-image: linear-gradient(110deg, transparent 42%, #000 50%, transparent 58%);
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    animation: dot-shimmer 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes dot-shimmer {
+    0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+    55%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dot-shimmer { display: none; }
 }

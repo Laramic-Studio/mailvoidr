@@ -1,38 +1,49 @@
-import { FREE_SENDS_PER_MONTH } from "@/content/marketing/home";
+import { DotMatrix, padRows } from "@/components/marketing/DotMatrix";
 
-/** Right-hand panel on auth screens: what Mailvoidr does and a few plain facts. Solid colours only. */
+/** The Mailvoidr diamond mark, sampled from /logo/android-chrome-512x512.png onto a 27×27 grid. */
+const LOGO_MARK = [
+  "000000000001111100000000000",
+  "000000000011111110000000000",
+  "000000000111111111000000000",
+  "000000001111111111100000000",
+  "000000011111111111110000000",
+  "000000111111111111111000000",
+  "000000111111111111111000000",
+  "000011100111111111001110000",
+  "000111111011111110111111000",
+  "001111111101111101111111100",
+  "011111111110111011111111110",
+  "111111111111000111111111111",
+  "111111111111111111111111111",
+  "111111111111111111111111111",
+  "111111111111111111111111111",
+  "111111111111000111111111111",
+  "011111111110111011111111110",
+  "001111111101111101111111100",
+  "000111111011111110111111000",
+  "000011110111111111011110000",
+  "000000111111111111111000000",
+  "000000111111111111111000000",
+  "000000011111111111110000000",
+  "000000001111111111100000000",
+  "000000000111111111000000000",
+  "000000000011111110000000000",
+  "000000000001111100000000000",
+] as const;
+
+const ROWS = padRows(LOGO_MARK, 9, 9);
+
+/** Right-hand panel on auth screens: our logo mark drawn as a dot matrix, like the footer wordmark. */
 export function AuthShowcase() {
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden p-12 xl:p-16">
-      {/* fine dot field + one soft ambient light */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.08] blur-[110px]" />
-
-      <div className="relative flex flex-1 items-center">
-        <div className="jr-in max-w-[34rem]">
-          <span className="block font-code text-[12px] uppercase tracking-[0.14em] text-primary">Mailvoidr</span>
-          <p className="mt-4 text-[clamp(1.6rem,2.3vw,2.1rem)] font-medium leading-[1.25] tracking-[-0.03em] text-white">
-            Test every email in a sandbox, then send the real thing over REST or SMTP — from one workspace.
-          </p>
-          <p className="mt-6 max-w-[28rem] text-[14.5px] leading-relaxed text-white/45">
-            Catch broken templates before your users do, verify your domain, and see delivery and bounces for every send.
-          </p>
-        </div>
-      </div>
-
-      <dl className="relative grid grid-cols-3 gap-6 border-t border-white/[0.07] pt-6">
-        {[
-          [FREE_SENDS_PER_MONTH, "free sends / month"],
-          ["REST + SMTP", "two ways to send"],
-          ["Sandbox", "included free"],
-        ].map(([v, l]) => (
-          <div key={l}>
-            <dt className="sr-only">{l}</dt>
-            <dd className="text-[18px] font-medium tracking-[-0.02em] text-white">{v}</dd>
-            <dd className="mt-1 font-code text-[10.5px] uppercase tracking-[0.12em] text-white/35">{l}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className="relative flex h-full w-full items-center justify-center p-10 xl:p-16">
+      <DotMatrix
+        rows={ROWS}
+        litOpacity={0.2}
+        offOpacity={0.035}
+        shimmer
+        className="w-full max-w-[560px] [mask-image:radial-gradient(circle_at_center,#000_45%,transparent_75%)]"
+      />
     </div>
   );
 }

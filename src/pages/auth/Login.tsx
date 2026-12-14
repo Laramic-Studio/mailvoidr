@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthLayout } from "@/components/layouts/AuthLayout";
-import { AuthField } from "@/components/auth/AuthField";
+import { AuthField, authSecondaryButtonClass } from "@/components/auth/AuthField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import {
   isRecaptchaEnabled,
@@ -168,9 +168,9 @@ function SocialBtn({
       disabled={disabled}
       onClick={() => startOAuth(provider, inviteToken)}
       data-testid={`social-${provider}`}
-      className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-white/[0.04] px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] outline-none transition-[background-color,box-shadow,transform] duration-300 hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] focus-visible:shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.7),0_0_0_4px_hsl(var(--primary)/0.12)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+      className={authSecondaryButtonClass}
     >
-      <Icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" /> {label}
+      <Icon className="h-4 w-4" /> {label}
     </button>
   );
 }

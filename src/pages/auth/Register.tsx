@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthLayout } from "@/components/layouts/AuthLayout";
-import { AuthField } from "@/components/auth/AuthField";
+import { AuthField, authSecondaryButtonClass } from "@/components/auth/AuthField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import {
@@ -98,18 +98,18 @@ export default function Register() {
           disabled={loading}
           onClick={() => startOAuth("github", inviteToken)}
           data-testid="social-github"
-          className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-white/[0.04] px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] outline-none transition-[background-color,box-shadow,transform] duration-300 hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] focus-visible:shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.7),0_0_0_4px_hsl(var(--primary)/0.12)] disabled:opacity-60 disabled:cursor-not-allowed"
+          className={authSecondaryButtonClass}
         >
-          <GithubIcon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" /> Continue with GitHub
+          <GithubIcon className="h-4 w-4" /> Continue with GitHub
         </button>
         <button
           type="button"
           disabled={loading}
           onClick={() => startOAuth("google", inviteToken)}
           data-testid="social-google"
-          className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-white/[0.04] px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] outline-none transition-[background-color,box-shadow,transform] duration-300 hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] focus-visible:shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.7),0_0_0_4px_hsl(var(--primary)/0.12)] disabled:opacity-60 disabled:cursor-not-allowed"
+          className={authSecondaryButtonClass}
         >
-          <Google className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" /> Continue with Google
+          <Google className="h-4 w-4" /> Continue with Google
         </button>
       </div>
       <div className="my-6 flex items-center gap-3">

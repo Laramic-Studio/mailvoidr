@@ -9,8 +9,8 @@ interface AuthLayoutProps {
 }
 
 /**
- * Auth screens share the dark marketing look: the form on one side, a live
- * product panel on the other (desktop only). The `dark` class pins the theme
+ * Auth screens share the flat marketing look: the form on one side, a product
+ * panel on the other (desktop only). The `dark` class pins the theme
  * tokens so shared form components render dark regardless of the app theme.
  */
 export function AuthLayout({ children, side = "right" }: AuthLayoutProps) {
@@ -21,7 +21,7 @@ export function AuthLayout({ children, side = "right" }: AuthLayoutProps) {
       <div className={`relative flex flex-col px-6 py-8 sm:px-10 lg:px-14 ${side === "right" ? "" : "order-2"}`}>
         <div className="flex items-center justify-between">
           <Logo />
-          <Link to="/" className="font-code text-[11px] uppercase tracking-[0.14em] text-white/40 transition-colors hover:text-white">
+          <Link to="/" className="text-[13px] text-white/45 transition-colors hover:text-white">
             ← Back to site
           </Link>
         </div>
@@ -29,10 +29,10 @@ export function AuthLayout({ children, side = "right" }: AuthLayoutProps) {
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
-              initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(4px)" }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto w-full max-w-[400px]"
             >
               {children}
@@ -50,7 +50,7 @@ export function AuthLayout({ children, side = "right" }: AuthLayoutProps) {
       </div>
 
       <div
-        className={`relative hidden border-white/[0.07] bg-[#050505] lg:flex ${side === "right" ? "order-2 border-l" : "border-r"}`}
+        className={`relative hidden border-[#1f1f1f] bg-[#0b0b0b] lg:flex ${side === "right" ? "order-2 border-l" : "border-r"}`}
       >
         <AuthShowcase />
       </div>

@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthLayout } from "@/components/layouts/AuthLayout";
 import { OtpInput } from "@/components/auth/OtpInput";
+import { authSecondaryButtonClass } from "@/components/auth/AuthField";
+import { cn } from "@/lib/utils";
 import { SubmitButton } from "@/components/SubmitButton";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { forgotPassword, verifyPasswordResetCode } from "@/lib/api/auth";
@@ -97,7 +99,7 @@ export default function VerifyResetCode() {
         onClick={handleResend}
         disabled={disabled || cooldown > 0}
         data-testid="verify-reset-resend"
-        className="mt-4 h-11 w-full rounded-full bg-white/[0.04] px-4 text-[14px] text-white/80 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+        className={cn(authSecondaryButtonClass, "mt-4")}
       >
         {resending ? "Sending…" : cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
       </button>
