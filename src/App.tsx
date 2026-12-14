@@ -31,6 +31,8 @@ import Templates from "@/pages/dashboard/Templates";
 import TemplateMarketplace from "@/pages/dashboard/TemplateMarketplace";
 import TemplateDetail from "@/pages/dashboard/TemplateDetail";
 import APIKeys from "@/pages/dashboard/APIKeys";
+import Connect from "@/pages/connect/Connect";
+import { MCP_ENABLED } from "@/lib/mcp";
 import SMTP from "@/pages/dashboard/SMTP";
 import Webhooks from "@/pages/dashboard/Webhooks";
 import Teams from "@/pages/dashboard/Teams";
@@ -130,6 +132,7 @@ function App() {
               <Route path="/onboarding" element={<Onboarding />} />
               <Route path="/onboarding/complete" element={<OnboardingComplete />} />
               <Route path="/workspaces" element={<WorkspaceSelect />} />
+              {MCP_ENABLED && <Route path="/connect" element={<Connect />} />}
 
               <Route path="/dashboard" element={<DashboardOverview />} />
               <Route path="/dashboard/send" element={<SendEmail />} />

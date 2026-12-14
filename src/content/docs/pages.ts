@@ -4,6 +4,7 @@ import {
   DOCS_SEND_RESPONSE_SAMPLE,
 } from '@/content/docs/samples';
 import type { DocsPage, DocsSection, DocsTocItem } from '@/content/docs/types';
+import { MCP_ENABLED, MCP_OAUTH_ENABLED, MCP_URL } from '@/lib/mcp';
 
 const SEND_URL = mailSendUrl();
 
@@ -51,6 +52,60 @@ const DEFAULT_NEXT = [
   { href: '/docs/webhooks', label: 'Webhooks' },
   { href: '/docs/testing-overview', label: 'Sandbox testing' },
 ];
+
+const AI_AGENTS_PAGE: DocsPage = {
+  title: 'AI agents (MCP)',
+  description: 'Connect Claude, Cursor or any MCP client to your MailVoidr sandbox.',
+  sections: [
+    prose('intro', 'What it does', [
+      'MailVoidr runs a Model Context Protocol (MCP) server. AI agents can send test emails to your sandbox, list and read captured mail, and check spam score and HTML client support.',
+      'Authenticate with a test API key (mvdr_test_…). Test keys only reach your sandbox, so nothing is delivered to real people.',
+    ]),
+    ...(MCP_OAUTH_ENABLED
+      ? [
+          prose('claude-ai', 'Claude.ai and ChatGPT', [
+            `Add a custom connector with the URL ${MCP_URL}. Your browser opens MailVoidr: sign in, choose Sandbox or Live, and click Allow. No API key needed.`,
+            'Each connected app shows under Dashboard → API keys → Connected apps, where you can disconnect it.',
+          ]),
+        ]
+      : []),
+    code(
+      'claude-code',
+      'Claude Code',
+      'bash',
+      `claude mcp add --transport http mailvoidr ${MCP_URL} \\
+  --header "Authorization: Bearer mvdr_test_YOUR_KEY"`,
+    ),
+    code(
+      'cursor',
+      'Cursor',
+      'json',
+      JSON.stringify(
+        { mcpServers: { mailvoidr: { url: MCP_URL, headers: { Authorization: 'Bearer mvdr_test_YOUR_KEY' } } } },
+        null,
+        2,
+      ),
+      'Add to ~/.cursor/mcp.json.',
+    ),
+    table(
+      'tools',
+      'Tools',
+      ['Tool', 'Scope', 'What it does'],
+      [
+        ['send_sandbox_email', 'sandbox.send', 'Capture a test email in the sandbox'],
+        ['list_sandbox_messages', 'sandbox.messages.read', 'List captured emails with scores'],
+        ['get_sandbox_message', 'sandbox.messages.read', 'Body, headers, spam rules, HTML issues'],
+        ['get_sandbox_message_raw', 'sandbox.messages.read', 'Raw MIME source'],
+        ['get_sandbox_inbox', 'sandbox.messages.read', 'Inbox name and counts'],
+        ['mark_sandbox_messages_read', 'sandbox.messages.write', 'Mark all as read'],
+      ],
+    ),
+    prose('privacy', 'Privacy', [
+      'Whatever a tool returns, including email content, is sent to your AI provider. Revoke the key at any time under Dashboard → API keys.',
+      'Requests are rate limited per key and appear in your API logs.',
+    ]),
+  ],
+};
 
 export const DOCS_PAGES: Record<string, DocsPage> = {
   introduction: {
@@ -572,7 +627,7 @@ function titleFromSlug(slug: string): string {
 }
 
 export function getDocsPage(slug: string): DocsPage {
-  const page = DOCS_PAGES[slug];
+  const page = slug === 'ai-agents' && MCP_ENABLED ? AI_AGENTS_PAGE : DOCS_PAGES[slug];
   if (page) {
     return page;
   }

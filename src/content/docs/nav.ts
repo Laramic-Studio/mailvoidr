@@ -1,3 +1,5 @@
+import { MCP_ENABLED } from '@/lib/mcp';
+
 export interface DocsNavItem {
   slug: string;
   title: string;
@@ -49,6 +51,7 @@ export const DOCS_NAV: DocsNavSection[] = [
       { slug: 'smtp', title: 'SMTP' },
       { slug: 'webhooks', title: 'Webhooks' },
       { slug: 'sdks', title: 'SDKs' },
+      ...(MCP_ENABLED ? [{ slug: 'ai-agents', title: 'AI agents (MCP)' }] : []),
       { slug: 'errors', title: 'Errors & rate limits' },
     ],
   },

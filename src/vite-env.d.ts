@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   /** Google reCAPTCHA v2 site key (login/register). */
   readonly VITE_RECAPTCHA_SITE_KEY?: string;
   readonly VITE_SIDEBAR_LOCKED_FEATURES?: string;
+  readonly VITE_MCP_ENABLED?: string;
+  readonly VITE_MCP_OAUTH_ENABLED?: string;
 }
 
 interface ImportMeta {

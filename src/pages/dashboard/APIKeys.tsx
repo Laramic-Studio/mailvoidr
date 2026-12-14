@@ -7,6 +7,9 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { ApiKeyCreateDialog } from '@/components/dashboard/ApiKeyCreateDialog';
 import { ApiKeyRevealDialog } from '@/components/dashboard/ApiKeyRevealDialog';
+import { AgentConnectPanel } from '@/components/dashboard/AgentConnectPanel';
+import { ConnectedApps } from '@/components/dashboard/ConnectedApps';
+import { MCP_ENABLED } from '@/lib/mcp';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useApiKeyMutations, useApiKeys } from '@/hooks/useApiKeys';
 import type { ApiKeyEnvironment } from '@/constants/api-keys';
@@ -384,6 +387,9 @@ export default function APIKeys() {
           onShowCreateChange={setShowCreate}
         />
       </Tabs>
+
+      {MCP_ENABLED && <AgentConnectPanel />}
+      {MCP_ENABLED && <ConnectedApps />}
     </DashboardLayout>
   );
 }
