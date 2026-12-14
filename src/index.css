@@ -1178,11 +1178,11 @@ html.lenis, html.lenis body { height: auto; }
     mask-size: 300% 100%;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
-    animation: dot-shimmer 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    animation: dot-shimmer 7s linear infinite;
 }
 @keyframes dot-shimmer {
     0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-    55%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+    60%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
 }
 @media (prefers-reduced-motion: reduce) {
     .dot-shimmer { display: none; }

@@ -8,6 +8,7 @@ interface ImportMetaEnv {
   readonly VITE_UNLAYER_PROJECT_ID?: string;
   /** Google reCAPTCHA v2 site key (login/register). */
   readonly VITE_RECAPTCHA_SITE_KEY?: string;
+  readonly VITE_SIDEBAR_LOCKED_FEATURES?: string;
 }
 
 interface ImportMeta {

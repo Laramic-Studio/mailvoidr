@@ -34,6 +34,11 @@ import {
 } from "@/components/dashboard/sidebar-constants";
 import { cn } from "@/lib/utils";
 
+// When on, paid features stay in the sidebar for free plans with a "Paid" tag
+// that links to Billing, instead of being hidden.
+const SHOW_LOCKED_FEATURES =
+  import.meta.env.VITE_SIDEBAR_LOCKED_FEATURES === "true";
+
 type NavItemConfig = {
   to: string;
   icon: AnimatedIcon;
@@ -138,6 +143,7 @@ function NavItem({
   label,
   end,
   badge,
+  tooltip,
   expanded,
   onNavigate,
 }: {
@@ -146,6 +152,7 @@ function NavItem({
   label: string;
   end?: boolean;
   badge?: string;
+  tooltip?: string;
   expanded: boolean;
   onNavigate?: () => void;
 }) {
@@ -158,8 +165,10 @@ function NavItem({
       onMouseEnter={() => iconRef.current?.startAnimation()}
       onMouseLeave={() => iconRef.current?.stopAnimation()}
       data-testid={`side-nav-${label.toLowerCase().replace(/\s+/g, "-")}`}
-      className={({ isActive }) =>
-        cn(
+      className={({ isActive: active }) => {
+        // Locked items point at Billing; never mark them active there.
+        const isActive = active && !badge;
+        return cn(
           "relative flex items-center rounded-md text-[13px] transition-colors duration-150",
           expanded
             ? "mx-2 h-9 gap-2 px-2 w-auto"
@@ -167,37 +176,40 @@ function NavItem({
           isActive
             ? "bg-accent text-foreground font-medium"
             : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-        )
-      }
+        );
+      }}
     >
-      {({ isActive }) => (
-        <>
-          {isActive && (
-            <span
-              aria-hidden
-              className="nav-indicator absolute -left-2 top-1/2 -mt-2 h-4 w-[2px] rounded-full bg-primary"
-            />
-          )}
-          <Icon
-            ref={iconRef}
-            size={16}
-            className={cn(
-              "shrink-0 transition-colors duration-150",
-              isActive && "text-primary",
+      {({ isActive: active }) => {
+        const isActive = active && !badge;
+        return (
+          <>
+            {isActive && (
+              <span
+                aria-hidden
+                className="nav-indicator absolute -left-2 top-1/2 -mt-2 h-4 w-[2px] rounded-full bg-primary"
+              />
             )}
-          />
-          {expanded && (
-            <>
-              <span className="flex-1 min-w-0 truncate">{label}</span>
-              {badge && (
-                <span className="shrink-0 rounded border border-border px-1.5 font-mono text-[10px] text-muted-foreground">
-                  {badge}
-                </span>
+            <Icon
+              ref={iconRef}
+              size={16}
+              className={cn(
+                "shrink-0 transition-colors duration-150",
+                isActive && "text-primary",
               )}
-            </>
-          )}
-        </>
-      )}
+            />
+            {expanded && (
+              <>
+                <span className="flex-1 min-w-0 truncate">{label}</span>
+                {badge && (
+                  <span className="shrink-0 rounded border border-border px-1.5 font-mono text-[10px] text-muted-foreground">
+                    {badge}
+                  </span>
+                )}
+              </>
+            )}
+          </>
+        );
+      }}
     </NavLink>
   );
 
@@ -207,7 +219,7 @@ function NavItem({
     <li className="flex justify-center w-full">
       <Tooltip delayDuration={0}>
         <TooltipTrigger asChild>{link}</TooltipTrigger>
-        <TooltipContent side="right">{label}</TooltipContent>
+        <TooltipContent side="right">{tooltip ?? label}</TooltipContent>
       </Tooltip>
     </li>
   );
@@ -237,9 +249,21 @@ export function DashboardSidebar({
     () =>
       NAV_GROUPS.map((group) => ({
         ...group,
-        items: group.items.filter((item) => {
-          if (!item.feature) return true;
-          return featureFlags[item.feature as keyof typeof featureFlags];
+        items: group.items.flatMap((item) => {
+          if (!item.feature) return [item];
+          if (featureFlags[item.feature as keyof typeof featureFlags]) {
+            return [item];
+          }
+          if (!SHOW_LOCKED_FEATURES) return [];
+          return [
+            {
+              ...item,
+              to: "/dashboard/billing",
+              end: true,
+              badge: "Paid",
+              tooltip: `${item.label} (paid plans)`,
+            },
+          ];
         }),
       })).filter((group) => group.items.length > 0),
     [featureFlags],
