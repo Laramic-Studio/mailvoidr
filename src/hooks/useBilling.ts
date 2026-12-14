@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   confirmBillingCheckout,
   fetchBilling,
+  setBillingAutoRenew,
   startBillingCheckout,
+  startBillingTopup,
 } from '@/lib/api/billing';
 import { planHasFeature } from '@/lib/billing-display';
 import { queryKeys } from '@/lib/query-keys';
@@ -54,5 +56,14 @@ export function useBillingMutations() {
     onSuccess: invalidate,
   });
 
-  return { checkout, confirmCheckout };
+  const topup = useMutation({
+    mutationFn: startBillingTopup,
+  });
+
+  const autoRenew = useMutation({
+    mutationFn: setBillingAutoRenew,
+    onSuccess: invalidate,
+  });
+
+  return { checkout, confirmCheckout, topup, autoRenew };
 }

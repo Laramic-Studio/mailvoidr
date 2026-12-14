@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geom:ital,wght@0,300..900;1,300..900&family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rowdies:wght@300;400;700&family=Sora:wght@100..800&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geom:ital,wght@0,300..900;1,300..900&family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rowdies:wght@300;400;700&family=Sora:wght@100..800&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -585,4 +585,570 @@ input:checked + .slider:before {
   text-align: right;
   color: rgb(255 255 255 / 0.18);
   user-select: none;
+}
+/* ------------------------------------------------------------------ */
+/* Motion system                                                        */
+/* One set of curves and durations so every transition feels related. */
+/* ------------------------------------------------------------------ */
+:root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-fast: 140ms;
+    --dur-base: 220ms;
+    --dur-slow: 420ms;
+}
+
+@keyframes mv-rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mv-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes mv-shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+@keyframes mv-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes mv-grow-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+@keyframes mv-grow-y {
+    from { transform: scaleY(0); opacity: 0; }
+    to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes mv-indeterminate {
+    0% { transform: translateX(-100%) scaleX(0.3); }
+    50% { transform: translateX(20%) scaleX(0.6); }
+    100% { transform: translateX(100%) scaleX(0.3); }
+}
+@keyframes mv-pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+@layer utilities {
+    /*
+     * Page entrance: direct children cascade in. `backwards` fill means no
+     * transform is left behind once it finishes, so sticky/fixed children
+     * keep working normally.
+     */
+    .page-enter > * {
+        animation: mv-rise var(--dur-slow) var(--ease-out) backwards;
+    }
+    .page-enter > *:nth-child(1) { animation-delay: 0ms; }
+    .page-enter > *:nth-child(2) { animation-delay: 50ms; }
+    .page-enter > *:nth-child(3) { animation-delay: 100ms; }
+    .page-enter > *:nth-child(4) { animation-delay: 150ms; }
+    .page-enter > *:nth-child(5) { animation-delay: 200ms; }
+    .page-enter > *:nth-child(n + 6) { animation-delay: 240ms; }
+
+    /* Generic stagger for grids/lists: set style={{ "--i": index }} */
+    .stagger-item {
+        animation: mv-rise var(--dur-slow) var(--ease-out) backwards;
+        animation-delay: calc(var(--i, 0) * 45ms);
+    }
+
+    .animate-fade { animation: mv-fade var(--dur-base) var(--ease-out) backwards; }
+
+    /* Skeleton shimmer, replaces the flat pulse */
+    .shimmer {
+        position: relative;
+        overflow: hidden;
+        background: hsl(var(--muted));
+    }
+    .shimmer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(
+            90deg,
+            transparent,
+            hsl(var(--foreground) / 0.06),
+            transparent
+        );
+        animation: mv-shimmer 1.4s var(--ease-in-out) infinite;
+    }
+
+    /* SVG line draws itself in; pair with pathLength="1" */
+    .draw-in {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+        animation: mv-draw 900ms var(--ease-out) backwards;
+    }
+
+    .grow-x {
+        transform-origin: left center;
+        animation: mv-grow-x 700ms var(--ease-out) backwards;
+    }
+
+    .pop-in { animation: mv-pop 320ms var(--ease-spring) backwards; }
+
+    /* Sidebar active indicator */
+    .nav-indicator {
+        transform-origin: center;
+        animation: mv-grow-y 260ms var(--ease-out) backwards;
+    }
+
+    /* Thin top bar while a page's first data load is in flight */
+    .loading-bar {
+        transform-origin: left center;
+        animation: mv-indeterminate 1.1s var(--ease-in-out) infinite;
+    }
+
+    /* Hover lift for interactive cards */
+    .lift {
+        transition:
+            transform var(--dur-base) var(--ease-out),
+            box-shadow var(--dur-base) var(--ease-out),
+            border-color var(--dur-base) var(--ease-out),
+            background-color var(--dur-base) var(--ease-out);
+    }
+    .lift:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px -12px hsl(var(--foreground) / 0.18);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/*
+ * Tactile press on every enabled button. Uses the standalone `scale`
+ * property so it composes with any existing `transform` (centered icons,
+ * translate utilities) instead of overriding it.
+ */
+@layer base {
+    :where(button, [role="button"], a[data-press]):not(:disabled):not([data-no-press]):active {
+        scale: 0.97;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-enter > *,
+    .stagger-item,
+    .animate-fade,
+    .draw-in,
+    .grow-x,
+    .pop-in,
+    .nav-indicator {
+        animation: none !important;
+    }
+    .shimmer::after,
+    .loading-bar {
+        animation-duration: 3s;
+    }
+    .lift:hover { transform: none; }
+    :where(button, [role="button"], a[data-press]):active { scale: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Landing (immersive marketing)                                       */
+/* ------------------------------------------------------------------ */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+
+@keyframes mv-spin { to { transform: rotate(360deg); } }
+@keyframes mv-scroll-cue {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(260%); }
+}
+@keyframes mv-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes mv-mail-drop {
+    0% { opacity: 0; transform: translateY(-14px); background-color: hsl(var(--primary) / 0.18); }
+    60% { opacity: 1; transform: translateY(0); }
+    100% { background-color: transparent; }
+}
+.void-disk {
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        hsl(var(--primary) / 0.55) 40deg,
+        hsl(150 100% 92% / 0.8) 70deg,
+        hsl(var(--primary) / 0.35) 120deg,
+        transparent 180deg,
+        hsl(var(--primary) / 0.3) 240deg,
+        hsl(150 100% 92% / 0.5) 280deg,
+        transparent 330deg
+    );
+    -webkit-mask-image: radial-gradient(circle, transparent 30%, black 36%, black 48%, transparent 70%);
+    mask-image: radial-gradient(circle, transparent 30%, black 36%, black 48%, transparent 70%);
+    filter: blur(6px);
+    transform: rotateX(68deg);
+    animation: mv-spin 18s linear infinite;
+}
+.scroll-cue { animation: mv-scroll-cue 1.8s var(--ease-in-out) infinite; }
+.caret-blink { animation: mv-caret 1s steps(1) infinite; }
+.mail-drop { animation: mv-mail-drop 900ms var(--ease-out) backwards; }
+/* Final CTA: the rim of the event horizon catching light (a planet-limb arc). */
+.horizon {
+    --d: clamp(760px, 92vw, 1280px);
+    position: absolute;
+    left: 50%;
+    top: clamp(40px, 6vw, 88px);
+    width: var(--d);
+    height: var(--d);
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+    transform: translate(-50%, 90px) scale(0.96);
+    transition: transform 1.8s var(--ease-out), opacity 1.8s var(--ease-out);
+}
+.horizon[data-in] { opacity: 1; transform: translate(-50%, 0) scale(1); }
+/* Extends 200px above the disc so the rim's glow isn't clipped by the fade-out mask. */
+.horizon-body {
+    --fade: radial-gradient(ellipse calc(var(--d) * 0.46) calc(var(--d) * 0.4) at 50% 200px, #000 25%, rgba(0, 0, 0, 0.5) 60%, transparent 100%);
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -200px;
+    height: calc(var(--d) + 200px);
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+}
+.horizon-disc {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 200px;
+    height: var(--d);
+}
+.horizon-glow {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: -9%;
+    height: 34%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at var(--hx, 50%) 40%, hsl(var(--primary) / 0.5), hsl(var(--primary) / 0.12) 45%, transparent 70%);
+    filter: blur(48px);
+    animation: mv-horizon-breathe 7s var(--ease-in-out) infinite;
+}
+.horizon-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse 34% 12% at var(--hx, 50%) 0%, #f4fff9 0%, hsl(150 85% 80%) 30%, transparent 100%),
+        linear-gradient(to bottom, hsl(151 75% 60%) 0%, hsl(151 65% 38%) 9%, hsl(151 60% 22%) 18%, transparent 32%);
+    filter: drop-shadow(0 -4px 18px hsl(var(--primary) / 0.75)) drop-shadow(0 -2px 4px hsl(150 90% 85% / 0.6));
+}
+/* Slightly larger than the rim and dropped a little, so the lit crescent is
+   thickest at the crest and tapers to nothing toward the sides. */
+.horizon-core {
+    position: absolute;
+    left: -1.5%;
+    right: -1.5%;
+    top: clamp(16px, 2.2vw, 28px);
+    height: calc(var(--d) * 1.03);
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse 55% 22% at var(--hx, 50%) 0%, hsl(var(--primary) / 0.16), transparent 100%),
+        #000;
+    box-shadow: inset 0 10px 40px -10px hsl(var(--primary) / 0.35);
+}
+.horizon-inner {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 9%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid hsl(var(--primary) / 0.18);
+}
+.horizon-rays {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 62%;
+    height: clamp(220px, 26vw, 360px);
+    transform: translate(-50%, 6%);
+    background-image:
+        repeating-linear-gradient(90deg, transparent 0 37px, hsl(150 80% 75% / 0.10) 42px, transparent 47px),
+        repeating-linear-gradient(90deg, transparent 0 83px, hsl(150 80% 85% / 0.08) 92px, transparent 101px),
+        repeating-linear-gradient(90deg, transparent 0 131px, hsl(var(--primary) / 0.10) 146px, transparent 161px);
+    -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 0%, transparent 80%);
+    mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 0%, transparent 80%);
+    filter: blur(4px);
+    opacity: 0.85;
+    animation: mv-horizon-rays 18s linear infinite;
+}
+@keyframes mv-horizon-breathe {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+}
+@keyframes mv-horizon-rays {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to { background-position: 470px 0, -920px 0, 1610px 0; }
+}
+
+/* Film grain over immersive pages: breaks up banding on dark gradients. */
+.grain::after {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .void-disk, .scroll-cue, .caret-blink, .mail-drop, .horizon-glow, .horizon-rays { animation: none !important; }
+    .horizon { transition: none; opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Word-by-word headline reveal (RevealText) */
+.reveal-word {
+    display: inline-block;
+    transform: translateY(115%) rotate(4deg);
+    transform-origin: 0 100%;
+    transition: transform 1.1s var(--ease-out);
+}
+[data-revealed] .reveal-word { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+    .reveal-word { transform: none; transition: none; }
+}
+
+/* Send journey scenes (JourneyScenes.tsx) — every element is visible at rest; keyframes only add the entrance. */
+.jr-in, .jr-type, .jr-pop, .jr-drop, .jr-slide, .jr-strike, .jr-stamp, .jr-fly, .jr-expand, .jr-ripple, .jr-cursor, .jr-press, .jr-scan {
+    --d: 0ms;
+    animation-delay: var(--d);
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-out);
+}
+.jr-in { animation-name: jr-in; animation-duration: 700ms; }
+.jr-type { animation-name: jr-type; animation-duration: calc(var(--steps, 30) * 18ms); animation-timing-function: steps(var(--steps, 30), end); }
+.jr-pop { animation-name: jr-pop; animation-duration: 650ms; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+.jr-drop { animation-name: jr-drop; animation-duration: 900ms; animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1); }
+.jr-slide { animation-name: jr-slide; animation-duration: 800ms; }
+.jr-strike { transform-origin: left; animation-name: jr-strike; animation-duration: 400ms; }
+.jr-stamp { animation-name: jr-stamp; animation-duration: 600ms; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1.4); transform: rotate(-10deg); }
+.jr-fly { animation-name: jr-fly; animation-duration: 800ms; }
+.jr-expand { display: grid; grid-template-rows: 1fr; animation-name: jr-expand; animation-duration: 700ms; }
+.jr-ripple { opacity: 0; animation-name: jr-ripple; animation-duration: 900ms; }
+.jr-press { animation-name: jr-press; animation-duration: 300ms; }
+.jr-cursor { left: 22%; top: 76%; animation-name: jr-cursor; animation-duration: 1000ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+.jr-scan { opacity: 0; animation: jr-scan 1600ms cubic-bezier(0.45, 0, 0.55, 1) 300ms 1 both; }
+.jr-conveyor { background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.8), transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: jr-conveyor 1.8s linear infinite; }
+
+@keyframes jr-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes jr-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes jr-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes jr-drop { from { opacity: 0; transform: translateY(-46px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes jr-slide { from { transform: translateX(-30%); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@keyframes jr-strike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes jr-stamp { from { opacity: 0; transform: scale(1.8) rotate(-30deg); } to { opacity: 1; transform: scale(1) rotate(-10deg); } }
+@keyframes jr-fly { from { opacity: 0; transform: translateY(-24px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes jr-expand { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
+@keyframes jr-ripple { from { opacity: 0.55; transform: translate(-50%, -50%) scale(0.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(4); } }
+@keyframes jr-press { 0%, 100% { transform: none; } 50% { transform: scale(0.94); } }
+@keyframes jr-cursor { from { left: 85%; top: 112%; opacity: 0; } 20% { opacity: 1; } to { left: 22%; top: 76%; opacity: 1; } }
+@keyframes jr-scan { 0% { opacity: 1; transform: translateY(-100%); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(var(--scan-h, 240px))); } }
+@keyframes jr-conveyor { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+@keyframes jr-node-ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.4); opacity: 0; } }
+.jr-node-ring { animation: jr-node-ring 1.6s var(--ease-out) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    .jr-in, .jr-type, .jr-pop, .jr-drop, .jr-slide, .jr-strike, .jr-stamp, .jr-fly, .jr-expand, .jr-press, .jr-cursor, .jr-conveyor, .jr-node-ring { animation: none !important; }
+    .jr-scan, .jr-ripple { display: none; }
+}
+
+/* Features page chapter visuals (ChapterVisuals.tsx).
+   Elements rest in their final state; [data-on] plays the entrance once. */
+.fx .fx-in, .fx .fx-pop, .fx .fx-bar, .fx .fx-grow-y, .fx .fx-stamp, .fx .fx-swap-in, .fx .fx-swap-out, .fx .fx-ring, .fx .fx-flow {
+    --d: 0ms;
+    animation-delay: var(--d);
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-out);
+    animation-play-state: paused;
+}
+.fx[data-on] :is(.fx-in, .fx-pop, .fx-bar, .fx-grow-y, .fx-stamp, .fx-swap-in, .fx-swap-out, .fx-ring, .fx-flow) { animation-play-state: running; }
+.fx .fx-in { animation-name: jr-in; animation-duration: 700ms; }
+.fx .fx-pop { animation-name: jr-pop; animation-duration: 600ms; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fx .fx-bar { animation-name: fx-bar; animation-duration: 800ms; }
+.fx .fx-grow-y { animation-name: fx-grow-y; animation-duration: 1400ms; }
+.fx .fx-stamp { animation-name: jr-stamp; animation-duration: 600ms; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1.4); transform: rotate(-10deg); }
+.fx .fx-swap-out { animation-name: fx-swap-out; animation-duration: 300ms; }
+.fx .fx-swap-in { animation-name: fx-swap-in; animation-duration: 450ms; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fx .fx-ring { stroke-dasharray: 100; stroke-dashoffset: var(--fill, 0); animation-name: fx-ring; animation-duration: 1400ms; }
+.fx .fx-flow { stroke-dasharray: 6 6; animation: fx-dash 1.2s linear infinite, jr-in 600ms var(--ease-out) var(--d) both; animation-play-state: running; }
+@keyframes fx-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes fx-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes fx-swap-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fx-swap-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes fx-ring { from { stroke-dashoffset: 100; } to { stroke-dashoffset: var(--fill, 0); } }
+@keyframes fx-dash { to { stroke-dashoffset: -24; } }
+
+.fx-marquee { animation: fx-marquee 48s linear infinite; }
+.fx-marquee[data-reverse] { animation-direction: reverse; animation-duration: 56s; }
+.fx-marquee:hover { animation-play-state: paused; }
+@keyframes fx-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .fx .fx-in, .fx .fx-pop, .fx .fx-bar, .fx .fx-grow-y, .fx .fx-stamp, .fx .fx-swap-in, .fx .fx-ring, .fx .fx-flow, .fx-marquee { animation: none !important; }
+    .fx .fx-swap-out { animation: none !important; opacity: 0; }
+}
+
+/* Pricing: animated border on the plan that matches the selected volume */
+@property --pa { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.price-active {
+    padding: 1px;
+    background: conic-gradient(from var(--pa), hsl(var(--primary) / 0.15) 0deg, hsl(var(--primary)) 70deg, #b8ffdc 110deg, hsl(var(--primary) / 0.15) 180deg, hsl(var(--primary) / 0.15) 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: price-spin 4s linear infinite;
+    filter: drop-shadow(0 0 14px hsl(var(--primary) / 0.45));
+}
+@keyframes price-spin { to { --pa: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .price-active { animation: none; } }
+
+/* Contact: paper plane while the message is sending */
+.contact-fly { animation: contact-fly 900ms var(--ease-out) infinite; }
+@keyframes contact-fly {
+    0% { transform: translate(-6px, 4px) rotate(-12deg); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate(10px, -8px) rotate(-12deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .contact-fly { animation: none; } }
+
+/* Status: live probe pulse */
+.status-orb-ring { animation: status-ring 2.4s var(--ease-out) infinite; }
+.status-orb-ring:nth-child(2) { animation-delay: 0.8s; }
+.status-orb-ring:nth-child(3) { animation-delay: 1.6s; }
+@keyframes status-ring { from { transform: scale(0.6); opacity: 0.7; } to { transform: scale(2.2); opacity: 0; } }
+.status-sweep { animation: status-sweep 3s linear infinite; }
+@keyframes status-sweep { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .status-orb-ring, .status-sweep { animation: none; display: none; } }
+
+/* Auth screens (AuthLayout): page headings + primary submit, without touching each page */
+.auth-scope h1 {
+    font-size: clamp(1.9rem, 2.6vw, 2.4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: #fff;
+}
+.auth-scope h1 + p { color: rgba(255, 255, 255, 0.5); font-size: 15px; line-height: 1.6; }
+.auth-scope form button[type="submit"] {
+    height: 2.875rem;
+    border-radius: 9999px;
+    font-size: 14.5px;
+    box-shadow: 0 0 28px -6px hsl(var(--primary) / 0.6);
+    transition: box-shadow 300ms var(--ease-out), transform 200ms var(--ease-out), opacity 200ms;
+}
+.auth-scope form button[type="submit"]:not(:disabled):hover { box-shadow: 0 0 40px -4px hsl(var(--primary) / 0.85); }
+
+/* Hero assistant: "checking" dots */
+@keyframes chat-dot { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+.chat-dot { display: inline-block; width: 3px; height: 3px; border-radius: 9999px; background: hsl(var(--primary)); animation: chat-dot 1s infinite; }
+
+/* Life of a send: the track fills behind a beating head with a fading tail. --p is 0..1. */
+.journey-track { clip-path: inset(0 -24px -14px -24px); }
+.journey-fill { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--p) * 100%); background: var(--pulse); opacity: 0.55; transition: background-color 0.5s; }
+.journey-head { position: absolute; left: 50%; top: calc(var(--p) * 100%); width: 9px; height: 9px; border-radius: 9999px; background: #fff; transform: translate(-50%, -50%); transition: background-color 0.5s, box-shadow 0.5s; box-shadow: 0 0 0 3px color-mix(in srgb, var(--pulse) 35%, transparent), 0 0 18px 4px var(--pulse); animation: journey-beat 1.2s ease-out infinite; }
+.journey-head::before { content: ""; position: absolute; left: 50%; bottom: 50%; width: 2px; height: 110px; transform: translateX(-50%); background: linear-gradient(to bottom, transparent, var(--pulse)); }
+@media (min-width: 1024px) {
+  .journey-track { clip-path: inset(-24px -14px -24px 0); }
+  .journey-fill { height: 100%; width: calc(var(--p) * 100%); }
+  .journey-head { left: calc(var(--p) * 100%); top: 50%; }
+  .journey-head::before { left: auto; right: 50%; bottom: auto; top: 50%; width: 130px; height: 2px; transform: translateY(-50%); background: linear-gradient(to right, transparent, var(--pulse)); }
+}
+@keyframes journey-beat { 0%, 40%, 100% { scale: 1; } 10% { scale: 1.45; } 22% { scale: 1.1; } 30% { scale: 1.3; } }
+@media (prefers-reduced-motion: reduce) { .journey-head { animation: none; } }
+
+/* Same pulse, always horizontal, gliding between stations (failure cases panel). */
+.journey-h { clip-path: inset(-24px -14px -24px 0); }
+.journey-h .journey-fill { height: 100%; width: calc(var(--p) * 100%); transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s; }
+.journey-h .journey-head { left: calc(var(--p) * 100%); top: 50%; transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s, box-shadow 0.5s; }
+.journey-h .journey-head::before { left: auto; right: 50%; bottom: auto; top: 50%; width: 130px; height: 2px; transform: translateY(-50%); background: linear-gradient(to right, transparent, var(--pulse)); }
+
+/* A quieter pulse: smaller glow, shorter fainter tail. */
+.journey-soft .journey-head { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pulse) 22%, transparent), 0 0 6px 1px color-mix(in srgb, var(--pulse) 45%, transparent); animation: none; }
+.journey-soft .journey-head::before { width: 70px; opacity: 0.4; }
+.journey-soft .journey-fill { opacity: 0.32; }
+
+/* Failure case cards: the trace draws itself in. Needs pathLength="1" on the path. */
+.spark-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: spark-draw 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.15s forwards; }
+@keyframes spark-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .spark-draw { animation: none; stroke-dashoffset: 0; } }
+
+/* Sandbox: the caught email drops in, and the stamp presses onto it */
+@keyframes sandbox-catch {
+  0% { opacity: 0; transform: translateY(-18px) rotate(-1.2deg) scale(0.985); }
+  60% { opacity: 1; transform: translateY(3px) rotate(0.2deg) scale(1); }
+  100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes sandbox-stamp {
+  0%, 35% { opacity: 0; transform: rotate(-14deg) scale(1.6); }
+  70% { opacity: 1; transform: rotate(-14deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-14deg) scale(1); }
+}
+.sandbox-catch { animation: sandbox-catch 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sandbox-stamp { transform: rotate(-14deg); animation: sandbox-stamp 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .sandbox-catch, .sandbox-stamp { animation: none; }
+}
+
+/* Free-tier dot matrix: a few background dots flicker like commit activity */
+@keyframes dot-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.dot-twinkle { animation: dot-twinkle 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .dot-twinkle { animation: none; } }
+
+/* Developer experience: the keyboard drops onto the page and settles */
+@keyframes kb-drop {
+  0% { opacity: 0; transform: translateY(-160px) rotate(-6deg); }
+  55% { opacity: 1; transform: translateY(10px) rotate(0.6deg); }
+  75% { transform: translateY(-4px) rotate(-0.2deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0); }
+}
+.kb-drop { animation: kb-drop 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .kb-drop { animation: none; } }
+
+/* Home closing section: a pulse runs in, the button beats, the pulse runs on */
+.pulse-cta-in,
+.pulse-cta-out {
+  position: absolute;
+  top: 0;
+  height: 1px;
+  width: 140px;
+  opacity: 0;
+}
+.pulse-cta-in { left: -140px; background: linear-gradient(90deg, transparent, hsl(var(--primary))); }
+.pulse-cta-out { left: -140px; background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.6)); }
+@keyframes pulse-cta-in {
+  0% { left: -140px; opacity: 0; }
+  5% { opacity: 1; }
+  38% { left: 100%; opacity: 1; }
+  39%, 100% { left: 100%; opacity: 0; }
+}
+@keyframes pulse-cta-out {
+  0%, 42% { left: -140px; opacity: 0; }
+  46% { opacity: 1; }
+  78% { left: 100%; opacity: 0.8; }
+  79%, 100% { left: 100%; opacity: 0; }
+}
+@keyframes pulse-cta-beat {
+  0%, 36% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); filter: brightness(1); }
+  40% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.55); filter: brightness(1.25); }
+  48% { filter: brightness(1); }
+  58%, 100% { box-shadow: 0 0 0 14px hsl(var(--primary) / 0); }
+}
+.pulse-cta[data-live] .pulse-cta-in { animation: pulse-cta-in 4.2s cubic-bezier(0.55, 0, 0.45, 1) infinite; }
+.pulse-cta[data-live] .pulse-cta-out { animation: pulse-cta-out 4.2s cubic-bezier(0.3, 0, 0.6, 1) infinite; }
+.pulse-cta[data-live] .pulse-cta-beat { display: inline-flex; animation: pulse-cta-beat 4.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pulse-cta-in, .pulse-cta-out, .pulse-cta-beat { animation: none !important; }
 }

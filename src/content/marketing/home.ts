@@ -9,7 +9,7 @@ export function mailSendUrl(): string {
 export const HOME_HERO = {
   eyebrow: {
     label: 'New',
-    text: 'Open and click tracking on every HTML send',
+    text: 'Open and click tracking for HTML sends',
     href: '/features',
   },
   title: 'Email infrastructure',
@@ -18,6 +18,75 @@ export const HOME_HERO = {
     'Send transactional mail from a REST API or SMTP relay, test in a sandbox inbox, and trace every delivery — webhooks, logs, and analytics in one dashboard.',
   bullets: ['No credit card', `${FREE_SENDS_PER_MONTH} sends free every month`, 'API keys in under a minute'],
 };
+
+/** Homepage hero: text on the left, the whole product in one diagram on the right. */
+export const FLOW_HERO = {
+  eyebrow: 'Email API · Sandbox · MCP',
+  title: 'Send, test and track every email your app sends',
+  subtitle:
+    'Send over a REST API or SMTP. Catch test mail in a sandbox inbox with a spam check before it reaches anyone, then follow every live email to the inbox with logs and webhooks. Soon, your AI assistant can do it too, through MCP.',
+  primaryCta: 'Start sending free',
+  secondaryCta: 'Read the docs',
+  note: `${FREE_SENDS_PER_MONTH} emails free every month. No card required.`,
+  diagram: {
+    label:
+      'One email sent through the MailVoidr API: with a test key it is caught in the sandbox and spam-checked, with a live key it is queued, sent, delivered and opened, and a webhook reports it. An AI assistant connected over MCP (coming soon) answers questions about it.',
+    request: {
+      title: 'POST /v1/mail/send',
+      status: '202 Accepted',
+      rows: [
+        ['From', 'orders@yourapp.com'],
+        ['To', 'ada@example.com'],
+        ['Subject', 'Order #4821 confirmed'],
+        ['Via', 'REST API or SMTP'],
+      ],
+    },
+    sandbox: {
+      key: 'Test key',
+      title: 'Sandbox',
+      score: 1.2,
+      rows: [
+        ['SPF', 'Pass'],
+        ['DKIM', 'Pass'],
+        ['Text part', 'Included'],
+      ],
+      note: 'Caught here. Nothing reached a real inbox.',
+    },
+    live: {
+      key: 'Live key',
+      title: 'Delivery',
+      timeline: [
+        ['09:41:02', 'Queued', ''],
+        ['09:41:03', 'Sent', ''],
+        ['09:41:04', 'Delivered', '250 OK'],
+        ['09:58:10', 'Opened', ''],
+      ],
+      webhook: 'email.delivered',
+    },
+    agent: {
+      title: 'AI assistant · MCP',
+      ask: 'Did the order email reach Ada?',
+      tool: 'get_email_status',
+      answer: 'Yes. Delivered at 09:41 and opened at 09:58.',
+      placeholder: 'Ask about this email',
+      suggestions: ['Was it opened?', 'Spam score?', 'Did the webhook fire?', 'Any bounces?'],
+      /** Preview answers about the example email. First match wins; focus lights that part of the diagram. */
+      replies: [
+        { match: ['bounce', 'fail', 'error', 'reject'], tool: 'get_email_events', focus: 'delivered', text: 'No bounces. It was delivered on the first try, and the receiving server replied 250 OK.' },
+        { match: ['open', 'read', 'seen', 'view'], tool: 'get_email_events', focus: 'opened', text: 'Yes. Ada opened it at 09:58, 17 minutes after it was delivered.' },
+        { match: ['spam', 'score', 'junk'], tool: 'get_sandbox_report', focus: 'score', text: 'It scored 1.2 out of 10 in the sandbox. Lower is better, so it passed.' },
+        { match: ['spf', 'dkim', 'dns', 'domain', 'auth', 'sign', 'verif'], tool: 'get_domain', focus: 'checks', text: 'SPF and DKIM both passed for yourapp.com, so inboxes can tell it really came from you.' },
+        { match: ['webhook', 'hook', 'notif', 'callback', 'endpoint'], tool: 'list_webhook_deliveries', focus: 'webhook', text: 'Yes. email.delivered went to your endpoint and it answered 200.' },
+        { match: ['test', 'sandbox', 'catch'], tool: 'get_sandbox_report', focus: 'sandbox', text: 'The test copy was caught in the sandbox, so nobody received it. Spam score 1.2, SPF and DKIM passed.' },
+        { match: ['deliver', 'arriv', 'reach', 'land', 'status', 'receiv', 'inbox', 'get there', 'sent'], tool: 'get_email_status', focus: 'delivered', text: 'Yes. Delivered at 09:41:04, one second after it was sent.' },
+        { match: ['send', 'resend', 'again', 'another'], tool: 'send_email', focus: 'request', text: 'With MCP live, I can send it again with your API key. In this preview, the card at the top shows that send.' },
+        { match: ['mcp', 'claude', 'cursor', 'codex', 'assistant', 'agent', 'ai'], tool: undefined, focus: null, text: 'When the MailVoidr MCP server launches, Claude, Cursor or any MCP client can send mail and check delivery like this.' },
+        { match: ['hi', 'hello', 'hey', 'thanks', 'thank'], tool: undefined, focus: null, text: 'Hi. Ask me about this email: delivery, opens, the spam score or the webhook.' },
+      ],
+      fallback: { match: [], tool: undefined, focus: null, text: 'This preview only knows the example email. Try asking if it was delivered, opened, or how it scored in the sandbox.' },
+    },
+  },
+} as const;
 
 export const HOME_TRUST_INTRO = 'Built for how you already send.';
 
@@ -61,7 +130,7 @@ export const HOME_BENTO = {
   },
   testing: {
     title: 'Break it in private.',
-    desc: 'Catch mail on :587. Spam and HTML checks before anyone else sees it.',
+    desc: 'Catch test mail in a sandbox inbox. Spam and HTML checks before anyone else sees it.',
   },
   inboxes: {
     title: 'Fake addresses. Real mail.',

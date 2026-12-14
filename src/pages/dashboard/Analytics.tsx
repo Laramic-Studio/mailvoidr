@@ -23,14 +23,16 @@ import { PageHeader } from '@/components/PageHeader';
 import { downloadAnalyticsExport } from '@/lib/api/analytics';
 import { toastError, toastSuccess } from '@/lib/toast';
 import {
+  useAnalyticsApiUsage,
   useAnalyticsDomains,
   useAnalyticsEngagement,
   useAnalyticsOverview,
   useAnalyticsTemplates,
 } from '@/hooks/useAnalytics';
+import { ApiUsagePanel } from '@/components/analytics/ApiUsagePanel';
 import type { DashboardPeriod } from '@/types';
 
-const TABS = ['Overview', 'Deliverability', 'Engagement', 'Domains', 'Templates', 'Reports'] as const;
+const TABS = ['Overview', 'Deliverability', 'Engagement', 'Domains', 'Templates', 'API', 'Reports'] as const;
 type AnalyticsTab = (typeof TABS)[number];
 const PERIODS: DashboardPeriod[] = ['24h', '7d', '30d', '90d'];
 
@@ -395,11 +397,14 @@ export default function Analytics() {
   const engagementQuery = useAnalyticsEngagement(period, needsEngagement);
   const domainsQuery = useAnalyticsDomains(period, needsDomains);
   const templatesQuery = useAnalyticsTemplates(period, needsTemplates);
+  const apiQuery = useAnalyticsApiUsage(period, tab === 'API');
 
   const activeQuery =
     tab === 'Reports'
       ? null
-      : tab === 'Engagement'
+      : tab === 'API'
+        ? apiQuery
+        : tab === 'Engagement'
         ? engagementQuery
         : tab === 'Domains'
           ? domainsQuery
@@ -488,6 +493,18 @@ export default function Analytics() {
       ];
     }
 
+    if (tab === 'API') {
+      const summary = apiQuery.data?.summary;
+      if (!summary || summary.requests === 0) return [];
+
+      return [
+        ['Requests', formatNumber(summary.requests)],
+        ['Error rate', formatRate(summary.error_rate, '0%')],
+        ['Median time', summary.p50_ms == null ? '—' : `${summary.p50_ms} ms`],
+        ['95th percentile', summary.p95_ms == null ? '—' : `${summary.p95_ms} ms`],
+      ];
+    }
+
     if (tab === 'Templates') {
       if (!templateSummary) return [];
 
@@ -500,7 +517,7 @@ export default function Analytics() {
     }
 
     return [];
-  }, [tab, overviewQuery.data?.summary, engagementQuery.data?.summary, domainSummary, templateSummary]);
+  }, [tab, overviewQuery.data?.summary, engagementQuery.data?.summary, apiQuery.data?.summary, domainSummary, templateSummary]);
 
   return (
     <DashboardLayout>
@@ -676,6 +693,8 @@ export default function Analytics() {
               <TemplateTable rows={templatesQuery.data?.data ?? []} />
             </div>
           ) : null}
+
+          {tab === 'API' && apiQuery.data ? <ApiUsagePanel data={apiQuery.data} /> : null}
         </>
       )}
     </DashboardLayout>

@@ -18,6 +18,9 @@ module.exports = {
         caption: ['var(--font-caption)'],
         introvert: ['var(--font-introvert)'],
         code: ['var(--font-code)', 'ui-monospace', 'monospace'],
+        mona: ['"Mona Sans"', 'system-ui', 'sans-serif'],
+        martian: ['"Martian Mono"', 'ui-monospace', 'monospace'],
+        editorial: ['"Instrument Serif"', 'ui-serif', 'Georgia', 'serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -58,6 +61,18 @@ module.exports = {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
+        // v3 marketing palette (src/v3)
+        night: '#0c0f0d',
+        desk: '#131715',
+        tray: '#1c221f',
+        paper: '#e4ebe6',
+        ink: '#0c1410',
+        mint: '#3ecf8e',
+        pine: '#0f3527',
+        fog: '#eef3ef',
+        ash: '#a3ada7',
+        dim: '#7d8882',
+        signal: '#ff6b3d',
         chart: {
           '1': 'hsl(var(--chart-1))',
           '2': 'hsl(var(--chart-2))',

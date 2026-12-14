@@ -7,6 +7,36 @@ import type {
 } from '@/types';
 import { api } from '@/lib/api';
 
+export interface AnalyticsApiUsageResponse {
+  period: DashboardPeriod;
+  summary: {
+    requests: number;
+    error_rate: number;
+    client_errors: number;
+    server_errors: number;
+    p50_ms: number | null;
+    p95_ms: number | null;
+  };
+  chart: Array<{ date: string; requests: number; errors: number }>;
+  endpoints: Array<{
+    method: string;
+    endpoint: string;
+    requests: number;
+    errors: number;
+    avg_ms: number | null;
+  }>;
+  statuses: Array<{ status: number; requests: number }>;
+}
+
+export async function fetchAnalyticsApiUsage(
+  period: DashboardPeriod = '30d',
+): Promise<AnalyticsApiUsageResponse> {
+  const { data } = await api.get<AnalyticsApiUsageResponse>('/analytics/api', {
+    params: { period },
+  });
+  return data;
+}
+
 export async function fetchAnalyticsOverview(
   period: DashboardPeriod = '30d',
 ): Promise<AnalyticsOverviewResponse> {

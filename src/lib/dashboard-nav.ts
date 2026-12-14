@@ -49,6 +49,7 @@ export const DASHBOARD_NAV_GROUPS: DashboardNavGroup[] = [
     label: 'Account',
     items: [
       { to: '/dashboard/teams', label: 'Team' },
+      { to: '/dashboard/audit-log', label: 'Audit log' },
       { to: '/dashboard/billing', label: 'Billing' },
       { to: '/dashboard/settings', label: 'Settings' },
     ],

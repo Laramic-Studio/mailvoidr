@@ -136,8 +136,8 @@ function CopyBtn({ code }: { code: string }) {
   return (
     <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={copy}>
       {copied
-        ? <Check className="h-3.5 w-3.5 text-teal-400" />
-        : <Copy className="h-3.5 w-3.5" />}
+        ? <Check className="pop-in h-3.5 w-3.5 text-primary" />
+        : <Copy className="animate-fade h-3.5 w-3.5" />}
     </Button>
   );
 }

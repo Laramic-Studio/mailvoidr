@@ -51,7 +51,7 @@ export function EmptyState({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.08),transparent_55%)]"
       />
 
-      <div className="relative mx-auto max-w-lg">
+      <div className="animate-fade relative mx-auto max-w-lg">
         {eyebrow ? <span className="label-mono">{eyebrow}</span> : null}
         <h3
           className={cn(
@@ -101,9 +101,9 @@ export function EmptyStateButton({
   testId,
 }: EmptyStateButtonProps) {
   const className = cn(
-    'inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-[13px] font-medium disabled:opacity-50',
+    'inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-[13px] font-medium transition-[background-color,box-shadow,scale] duration-150 disabled:opacity-50',
     variant === 'primary'
-      ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+      ? 'bg-primary text-primary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.18)] hover:bg-primary/90 hover:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.22),0_4px_14px_-4px_hsl(var(--primary)/0.5)]'
       : 'border border-border hover:bg-accent',
   );
   const content = (
@@ -115,7 +115,7 @@ export function EmptyStateButton({
 
   if (to) {
     return (
-      <Link to={to} data-testid={testId} className={className}>
+      <Link to={to} data-testid={testId} data-press className={className}>
         {content}
       </Link>
     );

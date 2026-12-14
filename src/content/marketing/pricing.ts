@@ -66,13 +66,14 @@ export const PRICING_TIERS: PricingTier[] = [
     popular: true,
     features: [
       '50,000 emails / month',
-      'No send rate limit',
+      '60 sends / minute',
       '10 verified domains',
       '100 virtual inboxes',
       '3,000 sandbox tests / month',
       'Templates + marketplace',
       'Webhooks + replay',
       'Advanced analytics + geo',
+      'API usage analytics',
       'Email search',
       '30-day log retention',
       '5 team members',
@@ -87,16 +88,14 @@ export const PRICING_TIERS: PricingTier[] = [
     priceMonthly: 89,
     features: [
       '250,000 emails / month',
-      'No send rate limit',
+      '300 sends / minute',
       '100 verified domains',
       'Unlimited virtual inboxes',
       'Unlimited sandbox testing',
       'Team workspaces + roles',
       'Deliverability insights',
-      'API usage analytics',
       '90-day log retention',
       '25 team members',
-      'Optional dedicated IP',
       'Priority support',
     ],
   },
@@ -108,33 +107,28 @@ export const PRICING_TIERS: PricingTier[] = [
     priceMonthly: 199,
     features: [
       '750,000 emails / month',
-      'No send rate limit',
+      '1,000 sends / minute',
       'Unlimited domains + inboxes',
-      'Dedicated IP included',
-      'Audit logs',
-      'SAML SSO',
+      'Unlimited sandbox testing',
+      'Team workspaces + roles',
+      'Audit log',
       '180-day log retention',
       'Unlimited team members',
-      '99.9% SLA',
-      'Slack support',
+      'Priority support',
     ],
   },
   {
     slug: 'enterprise',
     name: 'Enterprise',
-    blurb: 'Regulated industries and custom infrastructure.',
+    blurb: 'Very high volume and custom terms.',
     includedEmails: 1_000_000,
     priceMonthly: null,
     features: [
       '1M+ emails / month',
-      'No send rate limit',
-      'Private SMTP clusters',
-      'Multi-region routing',
-      'SCIM + enterprise SSO',
-      'Custom SLAs + compliance',
-      'Dedicated success manager',
-      '24/7 support',
-      'Custom onboarding',
+      '2,000 sends / minute',
+      'Custom volume pricing',
+      'Everything in Scale',
+      'Hands-on onboarding',
     ],
   },
 ];
@@ -259,16 +253,17 @@ export const PRICING_COMPARE = [
       ['Domain verification', true, true, true, true, true],
       ['Templates + marketplace', false, true, true, true, true],
       ['Webhooks', false, true, true, true, true],
+      ['Newsletters + campaigns', true, true, true, true, true],
+      ['Newsletter subscribers', '3K', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited'],
     ],
   },
   {
     group: 'Sending',
     rows: [
       ['Monthly email volume', '3K', '50K', '250K', '750K', '1M+'],
-      ['Send rate limit', '5 / min', 'None', 'None', 'None', 'None'],
-      ['Verified domains', '1', '10', '100', 'Unlimited', 'Custom'],
+      ['Send rate limit', '5 / min', '60 / min', '300 / min', '1,000 / min', '2,000 / min'],
+      ['Verified domains', '1', '10', '100', 'Unlimited', 'Unlimited'],
       ['Virtual inbox limit', '5', '100', 'Unlimited', 'Unlimited', 'Unlimited'],
-      ['Dedicated IP', false, 'Add-on', 'Add-on', true, true],
     ],
   },
   {
@@ -278,7 +273,7 @@ export const PRICING_COMPARE = [
       ['Roles & permissions', false, false, true, true, true],
       ['Webhook replay', false, true, true, true, true],
       ['Email search', false, true, true, true, true],
-      ['Audit logs', false, false, false, true, true],
+      ['Audit log', false, false, false, true, true],
     ],
   },
   {
@@ -286,8 +281,6 @@ export const PRICING_COMPARE = [
     rows: [
       ['Log retention', '7 days', '30 days', '90 days', '180 days', 'Custom'],
       ['Analytics', false, 'Advanced', 'Advanced', 'Advanced', 'Advanced'],
-      ['SLA', false, false, false, '99.9%', 'Custom'],
-      ['SAML SSO', false, false, false, true, true],
     ],
   },
 ] as const;
@@ -303,35 +296,48 @@ export const PRICING_FAQ = [
   ],
   [
     'Is there a send rate limit?',
-    'Free plans can send up to 5 messages per minute across the dashboard, API, and SMTP. Paid plans have no rate limit.',
+    'Yes, every plan has a per-minute limit: 5 on Free, 60 on Starter, 300 on Growth, 1,000 on Scale, and 2,000 on Enterprise. Need more? Contact us.',
   ],
   [
     'How does the volume slider work?',
-    'Pick your monthly send volume. 3K is Free. Starter steps are 10K ($10), 30K ($15), and 50K ($20). Package steps like 500K ($150) beat overage math when cheaper. Otherwise overage is $8 per 10K, with snap-up to the next tier when that wins.',
+    'Pick your monthly send volume. 3K is Free. Starter steps are 10K ($10), 30K ($15), and 50K ($20). Package steps like 500K ($150) apply when cheaper. Between steps, each extra 10K adds $8 to the monthly price, and we move you to the next tier when that costs less. You choose your volume when you pay, and sending pauses at that volume until your next period or an upgrade.',
   ],
   [
     'Can I pick a volume between plan anchors?',
-    'Yes. The slider quotes an exact monthly price for every step — including overage volumes. Enterprise features (private clusters, custom SLAs) are still via sales.',
+    'Yes. The slider quotes an exact monthly price for every step. Above 1M emails a month, contact us for a custom price.',
   ],
   [
     'Is sandbox testing metered separately?',
     'Yes on Free and Starter — each plan includes 3,000 sandbox captures per month (API test sends and SMTP test inbox). Growth and above are unlimited. Production sends still drive the volume slider.',
   ],
   [
-    'What about marketing / broadcast email?',
-    'Broadcast campaigns are on the roadmap as a separate meter when they ship. Transactional and sandbox stay on this page.',
+    'Can I send newsletters and campaigns?',
+    "Yes, on every plan. Build audiences and send campaigns from the dashboard, and campaign sends don't count toward your monthly email volume. Free workspaces can keep up to 3,000 subscribers and always use double opt-in; paid plans have no subscriber limit. Campaign sending ramps up gradually for new workspaces.",
+  ],
+  [
+    'Can I add emails mid-month?',
+    'Yes, on paid plans. Extra emails cost $8 per 10,000 and last until your current billing period ends. Buy them from Billing.',
   ],
   [
     'Annual discount?',
     'Pay annually and get two months free on paid plans.',
   ],
+  [
+    'Do plans renew automatically?',
+    'Not yet. A paid plan runs for the month or year you pay for, and we remind you before it ends so you can renew from Billing.',
+  ],
 ] as const;
 
-export const PRICING_ADDONS = [
-  '10,000 extra emails — $8',
-  '50,000 extra emails — $30',
-  'Dedicated IP — $35/mo',
-  'Extra team member — $8/mo',
-  '25 extra domains — $10/mo',
-  '365-day log retention — $15/mo',
-] as const;
+/**
+ * Naira vs dollar billing on the pricing page. Dollar-billed amounts use these
+ * illustrative exchange rates (₦ per $1); our own Naira price comes from the API.
+ */
+export const DOLLAR_BILLED_RATES = [1488, 1512, 1530, 1497, 1546, 1521] as const;
+
+export const NAIRA_COMPARE = {
+  eyebrow: 'Paid in Naira',
+  title: 'Priced in Naira, so the exchange rate isn’t your problem.',
+  body: 'Pay on your Naira card through Paystack. A plan priced in dollars costs a different amount in Naira every month as the rate moves. Ours is set in Naira.',
+  oursLabel: 'MailVoidr Starter, billed in Naira',
+  note: 'Dollar-billed amounts use illustrative exchange rates and leave out card fees.',
+} as const;

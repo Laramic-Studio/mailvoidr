@@ -14,8 +14,7 @@ import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { inviteAcceptPath, postAuthDestination, storePendingInviteToken } from "@/lib/invite-flow";
 import { startOAuth, type OAuthProvider } from "@/lib/oauth";
 import { toastFailure } from "@/lib/toast";
-import { GitHubLight, Google, GitHubDark } from "developer-icons";
-import { useTheme } from "next-themes";
+import { GitHubLight, Google } from "developer-icons";
 
 export default function Login() {
   const nav = useNavigate();
@@ -45,8 +44,6 @@ export default function Login() {
   })();
   const { login } = useAuth();
   const { loading, run } = useAsyncAction();
-  const { theme } = useTheme();
-  const isDarkMode = theme === "dark";
   const recaptchaRef = useRef<RecaptchaFieldHandle>(null);
   useEffect(() => {
     if (inviteToken) {
@@ -100,7 +97,7 @@ export default function Login() {
       </div>
       <div className="mt-8 space-y-2.5">
         <SocialBtn
-          icon={!isDarkMode ? GitHubDark : GitHubLight}
+          icon={GitHubLight}
           label="Continue with GitHub"
           provider="github"
           inviteToken={inviteToken}
@@ -115,9 +112,9 @@ export default function Login() {
         />
       </div>
       <div className="my-6 flex items-center gap-3">
-        <div className="flex-1 h-px bg-border" />
+        <div className="h-px flex-1 bg-white/[0.08]" />
         <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">or</span>
-        <div className="flex-1 h-px bg-border" />
+        <div className="h-px flex-1 bg-white/[0.08]" />
       </div>
       <form data-testid="login-form" onSubmit={handleSubmit} className="space-y-4">
         <fieldset disabled={loading} className="space-y-4 border-0 p-0 m-0 min-w-0">
@@ -146,7 +143,7 @@ export default function Login() {
         </fieldset>
       </form>
       <p className="mt-6 text-center text-[13px] text-muted-foreground">
-        Don&apos;t have an account? <Link to={registerHref} className="text-foreground hover:underline">Create one</Link>
+        Don&apos;t have an account? <Link to={registerHref} className="text-primary underline-offset-4 hover:underline">Create one</Link>
       </p>
     </AuthLayout>
   );
@@ -171,9 +168,9 @@ function SocialBtn({
       disabled={disabled}
       onClick={() => startOAuth(provider, inviteToken)}
       data-testid={`social-${provider}`}
-      className="w-full flex items-center justify-center gap-2 border border-border bg-card hover:bg-accent rounded-md px-4 py-2 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+      className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-white/[0.04] px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] outline-none transition-[background-color,box-shadow,transform] duration-300 hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] focus-visible:shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.7),0_0_0_4px_hsl(var(--primary)/0.12)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
     >
-      <Icon className="h-3.5 w-3.5" /> {label}
+      <Icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" /> {label}
     </button>
   );
 }

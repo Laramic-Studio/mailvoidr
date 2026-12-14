@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useIsFetching } from "@tanstack/react-query";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import {
   SIDEBAR_EASE,
@@ -51,6 +52,10 @@ export function DashboardLayout({
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Only first loads (no cached data yet) — background refetches and polling stay quiet.
+  const initialLoads = useIsFetching({
+    predicate: (query) => query.state.status === "pending",
+  });
   const openSearch = useCallback(() => {
     if (emailSearchEnabled) {
       setSearchOpen(true);
@@ -109,7 +114,7 @@ export function DashboardLayout({
         </aside>
 
         <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden bg-background lg:my-2 lg:mr-2 lg:rounded-xl lg:border lg:border-border lg:shadow-sm">
-          <header className="z-30 flex items-center justify-between gap-4 px-4 border-b h-14 shrink-0 border-border bg-background/80 backdrop-blur lg:px-8">
+          <header className="relative z-30 flex items-center justify-between gap-4 px-4 border-b h-14 shrink-0 border-border bg-background/80 backdrop-blur lg:px-8">
             <div className="flex items-center flex-1 max-w-md gap-3">
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetTrigger asChild>
@@ -198,6 +203,16 @@ export function DashboardLayout({
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
+            {initialLoads > 0 ? (
+              <div
+                aria-hidden
+                data-testid="page-loading-bar"
+                className="animate-fade pointer-events-none absolute inset-x-0 -bottom-px h-px overflow-hidden"
+                style={{ animationDelay: "150ms" }}
+              >
+                <div className="loading-bar h-full w-full bg-primary" />
+              </div>
+            ) : null}
           </header>
 
           <main
@@ -210,7 +225,7 @@ export function DashboardLayout({
             <div className={flush ? "px-4 " : undefined}>
               <WorkspaceTwoFactorBanner />
             </div>
-            {children}
+            <div className="page-enter contents">{children}</div>
           </main>
         </div>
       </div>

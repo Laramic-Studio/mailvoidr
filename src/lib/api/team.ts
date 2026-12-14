@@ -33,6 +33,19 @@ export async function fetchTeamActivity(workspaceId: string): Promise<TeamActivi
   return data;
 }
 
+export async function fetchAuditLog(
+  workspaceId: string,
+  params: { category?: string; page?: number },
+): Promise<TeamActivityListResponse> {
+  const { data } = await api.get<TeamActivityListResponse>(`/workspaces/${workspaceId}/audit-log`, {
+    params: {
+      category: params.category || undefined,
+      page: params.page && params.page > 1 ? params.page : undefined,
+    },
+  });
+  return data;
+}
+
 export async function inviteTeamMembers(
   workspaceId: string,
   payload: InviteTeamMembersPayload,

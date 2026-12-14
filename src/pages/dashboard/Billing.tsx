@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { ExtraEmailsCard } from '@/components/billing/ExtraEmailsCard';
+import { RenewalCard } from '@/components/billing/RenewalCard';
 import { VolumeStepSlider } from '@/components/billing/VolumeStepSlider';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { PageHeader } from '@/components/PageHeader';
@@ -54,7 +56,7 @@ export default function Billing() {
   const [annual, setAnnual] = useState(
     () => searchParams.get('annual') === '1' || Boolean(readBillingIntent()?.annual),
   );
-  const [currency, setCurrency] = useState<PricingCurrency>('USD');
+  const [currency, setCurrency] = useState<PricingCurrency>('NGN');
   const confirmedRef = useRef<string | null>(null);
   const hydratedVolumeRef = useRef(false);
 
@@ -153,7 +155,6 @@ export default function Billing() {
   }
 
   const paymentOptions = billing?.payment_options ?? [
-    { provider: 'paystack' as const, currency: 'USD' as const, label: 'Pay in USD', usd_ngn_rate: 1300 },
     { provider: 'paystack' as const, currency: 'NGN' as const, label: 'Pay in NGN', usd_ngn_rate: 1300 },
   ];
 
@@ -223,7 +224,7 @@ export default function Billing() {
                 </h3>
                 <p className="mt-1 text-[13px] text-muted-foreground">
                   {subscriptionExpired
-                    ? 'Your paid plan has ended. Renew below to restore your volume and features. Auto-renew is not enabled yet — checkout again each billing period.'
+                    ? 'Your paid plan has ended. Renew below to restore your volume and features.'
                     : `Your plan ends on ${
                         subscription?.current_period_end
                           ? new Date(subscription.current_period_end).toLocaleDateString()
@@ -277,11 +278,15 @@ export default function Billing() {
                 <div className="mt-4 grid gap-3 sm:grid-cols-3 text-[13px]">
                   <Row
                     k="Volume"
-                    v={formatVolumeLabel(billing.subscription.monthly_volume ?? 0)}
+                    v={
+                      (billing.subscription.extra_emails ?? 0) > 0
+                        ? `${formatVolumeLabel(billing.subscription.monthly_volume ?? 0)} + ${formatVolumeLabel(billing.subscription.extra_emails ?? 0)} extra`
+                        : formatVolumeLabel(billing.subscription.monthly_volume ?? 0)
+                    }
                   />
                   <Row k="Provider" v={billing.subscription.provider ?? '—'} />
                   <Row
-                    k={subscriptionExpired ? 'Expired' : 'Renews'}
+                    k={subscriptionExpired ? 'Expired' : billing.subscription.auto_renew ? 'Renews' : 'Ends'}
                     v={
                       billing.subscription.current_period_end
                         ? new Date(billing.subscription.current_period_end).toLocaleDateString()
@@ -291,6 +296,17 @@ export default function Billing() {
                 </div>
               )}
             </div>
+
+            {subscription?.is_active && currentPlan?.slug !== 'free' && (
+              <RenewalCard
+                subscription={subscription}
+                autoRenewEnabled={billing?.auto_renew_enabled ?? false}
+              />
+            )}
+
+            {subscription?.is_active && billing?.topup && (
+              <ExtraEmailsCard offer={billing.topup} subscription={subscription} />
+            )}
 
             <NewsletterUsageCard />
 
@@ -323,28 +339,32 @@ export default function Billing() {
               <div className="mt-8">
                 <p className="label-mono text-muted-foreground">Checkout currency</p>
                 <p className="mt-1 text-[12px] text-muted-foreground">
-                  All payments are processed securely via Paystack.
+                  {paymentOptions.length > 1
+                    ? 'All payments are processed securely via Paystack.'
+                    : `You'll be charged in ${paymentOptions[0]?.currency ?? currency}. All payments are processed securely via Paystack.`}
                 </p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {paymentOptions.map((option) => (
-                    <button
-                      key={option.currency}
-                      type="button"
-                      data-testid={`billing-currency-${option.currency.toLowerCase()}`}
-                      onClick={() => setCurrency(option.currency)}
-                      className={`rounded-md border p-4 text-left transition-colors ${
-                        currency === option.currency
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border bg-background hover:bg-accent'
-                      }`}
-                    >
-                      <div className="text-sm font-medium">{option.label}</div>
-                      <p className="mt-1 text-[12px] text-muted-foreground">
-                        Paystack · {option.currency}
-                      </p>
-                    </button>
-                  ))}
-                </div>
+                {paymentOptions.length > 1 && (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {paymentOptions.map((option) => (
+                      <button
+                        key={option.currency}
+                        type="button"
+                        data-testid={`billing-currency-${option.currency.toLowerCase()}`}
+                        onClick={() => setCurrency(option.currency)}
+                        className={`rounded-md border p-4 text-left transition-colors ${
+                          currency === option.currency
+                            ? 'border-primary bg-primary/5'
+                            : 'border-border bg-background hover:bg-accent'
+                        }`}
+                      >
+                        <div className="text-sm font-medium">{option.label}</div>
+                        <p className="mt-1 text-[12px] text-muted-foreground">
+                          Paystack · {option.currency}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">

@@ -132,7 +132,7 @@ export default function VerifyEmail() {
         onClick={handleResend}
         disabled={inputsDisabled}
         data-testid="verify-resend"
-        className="mt-4 w-full border border-border bg-card rounded-md px-4 py-2.5 text-sm hover:bg-accent transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+        className="mt-4 h-11 w-full rounded-full bg-white/[0.04] px-4 text-[14px] text-white/80 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
       >
         {resending ? "Sending…" : "Resend code"}
       </button>

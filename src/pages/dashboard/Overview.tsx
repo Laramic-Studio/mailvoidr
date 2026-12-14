@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Area,
@@ -15,7 +16,6 @@ import {
   FileCode2,
   Globe,
   KeyRound,
-  Loader2,
   RefreshCw,
   Send,
   Sparkles,
@@ -28,6 +28,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
 import { StatCard } from '@/components/StatCard';
 import { StatusBadge } from '@/components/StatusBadge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useDashboardOverview } from '@/hooks/useDashboard';
 import type { DashboardPeriod } from '@/types';
 
@@ -70,6 +71,52 @@ function breakdownBarClass(tone: string): string {
   return 'bg-blue-500';
 }
 
+function OverviewSkeleton() {
+  return (
+    <div data-testid="overview-loading" aria-busy="true" aria-label="Loading overview">
+      <div className="grid grid-cols-2 gap-px border border-border bg-border md:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="flex flex-col gap-4 bg-card p-5">
+            <Skeleton className="h-3 w-20" />
+            <div className="flex items-end justify-between">
+              <Skeleton className="h-7 w-24" />
+              <Skeleton className="h-8 w-20" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="border border-border bg-card p-5 lg:col-span-2">
+          <Skeleton className="h-4 w-36" />
+          <Skeleton className="mt-2 h-3 w-52" />
+          <Skeleton className="mt-6 h-56 w-full" />
+        </div>
+        <div className="space-y-5 border border-border bg-card p-5">
+          <Skeleton className="h-4 w-32" />
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-2">
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-1 w-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ViewAllLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className="group/link inline-flex items-center gap-0.5 text-[12.5px] text-primary hover:underline"
+    >
+      {children}
+      <ArrowUpRight className="h-3 w-3 transition-transform duration-200 group-hover/link:-translate-y-px group-hover/link:translate-x-px" />
+    </Link>
+  );
+}
+
 export default function DashboardOverview() {
   const [period, setPeriod] = useState<DashboardPeriod>('30d');
   const { data, isLoading, isError, error: loadError, refetch, isFetching } = useDashboardOverview(period);
@@ -93,38 +140,34 @@ export default function DashboardOverview() {
               data-testid="overview-refresh"
               disabled={isFetching}
               onClick={() => refetch()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] transition-colors hover:bg-accent disabled:opacity-60"
             >
-              {isFetching ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : (
-                <RefreshCw className="h-3 w-3" />
-              )}
+              <RefreshCw className={`h-3 w-3 ${isFetching ? 'animate-spin' : ''}`} />
               Refresh
             </button>
             <Link
               to="/dashboard/send"
               data-testid="overview-send-btn"
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
+              data-press
+              className="group/send inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.18)] transition-[background-color,box-shadow] duration-200 hover:bg-primary/90 hover:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.22),0_4px_14px_-4px_hsl(var(--primary)/0.5)]"
             >
-              <Send className="h-3 w-3" /> Send email
+              <Send className="h-3 w-3 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/send:-translate-y-px group-hover/send:translate-x-0.5" /> Send email
             </Link>
           </>
         }
       />
 
       {isLoading ? (
-        <div className="flex items-center justify-center border border-border bg-card p-16 text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-        </div>
+        <OverviewSkeleton />
       ) : isError || !data ? (
         <QueryErrorState framed error={loadError} subject="dashboard overview" onRetry={() => void refetch()} retrying={isFetching} />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-px border border-border bg-border md:grid-cols-4">
-            {data.stats.map((stat) => (
+            {data.stats.map((stat, index) => (
               <StatCard
                 key={stat.key}
+                index={index}
                 label={stat.label}
                 value={stat.value}
                 delta={stat.delta ?? undefined}
@@ -150,14 +193,22 @@ export default function DashboardOverview() {
                       key={item}
                       type="button"
                       data-testid={`overview-period-${item}`}
+                      aria-pressed={period === item}
                       onClick={() => setPeriod(item)}
-                      className={`rounded px-2 py-1 ${
+                      className={`relative rounded px-2 py-1 transition-colors duration-150 ${
                         period === item
-                          ? 'bg-accent text-foreground'
+                          ? 'text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      {item}
+                      {period === item && (
+                        <motion.span
+                          layoutId="overview-period-pill"
+                          className="absolute inset-0 rounded bg-accent"
+                          transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                        />
+                      )}
+                      <span className="relative">{item}</span>
                     </button>
                   ))}
                 </div>
@@ -192,9 +243,15 @@ export default function DashboardOverview() {
                         tickLine={false}
                         axisLine={false}
                       />
-                      <Tooltip contentStyle={tooltipStyle} />
+                      <Tooltip
+                        contentStyle={tooltipStyle}
+                        cursor={{ stroke: 'hsl(var(--muted-foreground))', strokeDasharray: '3 3', strokeOpacity: 0.5 }}
+                      />
                       <Area
                         type="monotone"
+                        animationDuration={900}
+                        animationEasing="ease-out"
+                        activeDot={{ r: 3.5, strokeWidth: 2, stroke: 'hsl(var(--background))' }}
                         dataKey="sent"
                         stroke="hsl(var(--primary))"
                         strokeWidth={1.5}
@@ -215,16 +272,19 @@ export default function DashboardOverview() {
                 {data.delivery_breakdown.length === 0 ? (
                   <p className="text-[13px] text-muted-foreground">No delivery data yet.</p>
                 ) : (
-                  data.delivery_breakdown.map((item) => (
-                    <div key={item.key}>
+                  data.delivery_breakdown.map((item, index) => (
+                    <div key={`${period}-${item.key}`}>
                       <div className="flex items-center justify-between text-[13px]">
                         <span className="text-muted-foreground">{item.label}</span>
-                        <span className="font-mono">{item.percent}%</span>
+                        <span className="font-mono tabular">{item.percent}%</span>
                       </div>
                       <div className="mt-1.5 h-1 overflow-hidden bg-muted">
                         <div
-                          className={`h-full ${breakdownBarClass(item.tone)}`}
-                          style={{ width: `${Math.min(item.percent, 100)}%` }}
+                          className={`grow-x h-full ${breakdownBarClass(item.tone)}`}
+                          style={{
+                            width: `${Math.min(item.percent, 100)}%`,
+                            animationDelay: `${200 + index * 80}ms`,
+                          }}
                         />
                       </div>
                     </div>
@@ -238,12 +298,7 @@ export default function DashboardOverview() {
             <div className="border border-border bg-card lg:col-span-2">
               <div className="flex items-center justify-between border-b border-border p-5">
                 <h3 className="text-base font-medium">Recent email logs</h3>
-                <Link
-                  to="/dashboard/logs"
-                  className="inline-flex items-center gap-0.5 text-[12.5px] text-primary hover:underline"
-                >
-                  View all <ArrowUpRight className="h-3 w-3" />
-                </Link>
+                <ViewAllLink to="/dashboard/logs">View all</ViewAllLink>
               </div>
               <div className="overflow-x-auto">
                 {data.recent_sends.length === 0 ? (
@@ -263,10 +318,11 @@ export default function DashboardOverview() {
                       </tr>
                     </thead>
                     <tbody>
-                      {data.recent_sends.map((entry) => (
+                      {data.recent_sends.map((entry, index) => (
                         <tr
                           key={entry.id}
-                          className="border-b border-border last:border-0 hover:bg-accent/30"
+                          className="stagger-item border-b border-border transition-colors duration-150 last:border-0 hover:bg-accent/30"
+                          style={{ ['--i' as string]: index }}
                         >
                           <td className="px-5 py-2 font-mono text-muted-foreground">
                             {entry.created_at
@@ -301,12 +357,16 @@ export default function DashboardOverview() {
                 />
               ) : (
                 <ul className="divide-y divide-border">
-                  {data.activity.map((item) => {
+                  {data.activity.map((item, index) => {
                     const Icon = ACTIVITY_ICONS[item.type as keyof typeof ACTIVITY_ICONS] || Sparkles;
                     return (
-                      <li key={item.id} className="flex items-start gap-3 p-4">
-                        <div className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background">
-                          <Icon className="h-3 w-3 text-muted-foreground" />
+                      <li
+                        key={item.id}
+                        className="stagger-item group/act flex items-start gap-3 p-4 transition-colors duration-150 hover:bg-accent/30"
+                        style={{ ['--i' as string]: index }}
+                      >
+                        <div className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background transition-colors duration-150 group-hover/act:border-primary/40">
+                          <Icon className="h-3 w-3 text-muted-foreground transition-colors duration-150 group-hover/act:text-primary" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-[12.5px]">{item.summary}</div>
@@ -326,12 +386,7 @@ export default function DashboardOverview() {
             <div className="border border-border bg-card">
               <div className="flex items-center justify-between border-b border-border p-5">
                 <h3 className="text-base font-medium">Top domains</h3>
-                <Link
-                  to="/dashboard/domains"
-                  className="inline-flex items-center gap-0.5 text-[12.5px] text-primary hover:underline"
-                >
-                  All <ArrowUpRight className="h-3 w-3" />
-                </Link>
+                <ViewAllLink to="/dashboard/domains">All</ViewAllLink>
               </div>
               {data.top_domains.length === 0 ? (
                 <EmptyState size="compact" title="No domain sends yet" />
@@ -341,7 +396,7 @@ export default function DashboardOverview() {
                     {data.top_domains.map((domain) => (
                       <tr
                         key={domain.domain}
-                        className="border-b border-border last:border-0 hover:bg-accent/30"
+                        className="border-b border-border transition-colors duration-150 last:border-0 hover:bg-accent/30"
                       >
                         <td className="px-5 py-2.5">{domain.domain}</td>
                         <td className="px-5 py-2.5 font-mono text-muted-foreground">
@@ -360,12 +415,7 @@ export default function DashboardOverview() {
             <div className="border border-border bg-card">
               <div className="flex items-center justify-between border-b border-border p-5">
                 <h3 className="text-base font-medium">Top templates</h3>
-                <Link
-                  to="/dashboard/templates"
-                  className="inline-flex items-center gap-0.5 text-[12.5px] text-primary hover:underline"
-                >
-                  All <ArrowUpRight className="h-3 w-3" />
-                </Link>
+                <ViewAllLink to="/dashboard/templates">All</ViewAllLink>
               </div>
               {data.top_templates.length === 0 ? (
                 <EmptyState
@@ -379,7 +429,7 @@ export default function DashboardOverview() {
                     {data.top_templates.map((template) => (
                       <tr
                         key={template.id}
-                        className="border-b border-border last:border-0 hover:bg-accent/30"
+                        className="border-b border-border transition-colors duration-150 last:border-0 hover:bg-accent/30"
                       >
                         <td className="max-w-[200px] truncate px-5 py-2.5">{template.name}</td>
                         <td className="px-5 py-2.5 font-mono text-muted-foreground">

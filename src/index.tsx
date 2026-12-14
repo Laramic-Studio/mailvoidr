@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
+import { MotionConfig } from "framer-motion";
 import "@/index.css";
 import App from "@/App";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -33,10 +34,12 @@ root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <AppProviders>
-          <App />
-          <Toaster />
-        </AppProviders>
+        <MotionConfig reducedMotion="user">
+          <AppProviders>
+            <App />
+            <Toaster />
+          </AppProviders>
+        </MotionConfig>
       </ThemeProvider>
     </QueryClientProvider>
   </React.StrictMode>,

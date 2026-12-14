@@ -187,7 +187,7 @@ export function CodeBlock({
               data-testid="code-copy-btn"
               className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] text-zinc-500 transition-colors hover:text-zinc-100"
             >
-              {copied ? <Check className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
+              {copied ? <Check className="pop-in h-3 w-3 text-primary" /> : <Copy className="animate-fade h-3 w-3" />}
               {copied ? "Copied" : "Copy"}
             </button>
           </div>

@@ -78,6 +78,8 @@ export const queryKeys = {
     members: (workspaceId: string) => ['team', workspaceId, 'members'] as const,
     invitations: (workspaceId: string) => ['team', workspaceId, 'invitations'] as const,
     activity: (workspaceId: string) => ['team', workspaceId, 'activity'] as const,
+    auditLog: (workspaceId: string, category: string, page: number) =>
+      ['team', workspaceId, 'audit-log', category, page] as const,
   },
   templates: {
     list: (search?: string) => ['templates', 'list', search ?? ''] as const,
@@ -101,6 +103,7 @@ export const queryKeys = {
     engagement: (period: string) => ['analytics', 'engagement', period] as const,
     domains: (period: string) => ['analytics', 'domains', period] as const,
     templates: (period: string) => ['analytics', 'templates', period] as const,
+    api: (period: string) => ['analytics', 'api', period] as const,
   },
   notifications: {
     list: ['notifications', 'list'] as const,

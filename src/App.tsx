@@ -1,4 +1,5 @@
 import "@/App.css";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import { GuestLayout, OnboardingLayout, ProtectedLayout } from "@/routes/guards";
@@ -32,6 +33,7 @@ import APIKeys from "@/pages/dashboard/APIKeys";
 import SMTP from "@/pages/dashboard/SMTP";
 import Webhooks from "@/pages/dashboard/Webhooks";
 import Teams from "@/pages/dashboard/Teams";
+import AuditLog from "@/pages/dashboard/AuditLog";
 import Billing from "@/pages/dashboard/Billing";
 import Settings from "@/pages/dashboard/Settings";
 import Audiences from "@/pages/dashboard/Audiences";
@@ -59,6 +61,9 @@ import Contact from "@/pages/marketing/Contact";
 import Terms from "@/pages/marketing/Terms";
 import Privacy from "@/pages/marketing/Privacy";
 
+// v3 marketing redesign. Off in production until VITE_V3_PREVIEW=true.
+const V3_PREVIEW = import.meta.env.DEV || import.meta.env.VITE_V3_PREVIEW === "true";
+const V3Site = lazy(() => import("@/v3/V3Site"));
 
 function LegacyVirtualEmailDetailRedirect() {
   const { id } = useParams();
@@ -90,6 +95,17 @@ function App() {
           <Route path="/unsubscribe/:token" element={<UnsubscribePage />} />
           <Route path="/unsubscribed/:token" element={<UnsubscribePage />} />
           <Route path="/preferences/:token" element={<UnsubscribePage preference />} />
+
+          {V3_PREVIEW ? (
+            <Route
+              path="/v3/*"
+              element={
+                <Suspense fallback={<div className="min-h-screen bg-night" />}>
+                  <V3Site />
+                </Suspense>
+              }
+            />
+          ) : null}
 
           {/* Guest-only — signed-in users are redirected */}
           <Route element={<GuestLayout />}>
@@ -135,6 +151,7 @@ function App() {
               <Route path="/dashboard/smtp" element={<SMTP />} />
               <Route path="/dashboard/webhooks" element={<Webhooks />} />
               <Route path="/dashboard/teams" element={<Teams />} />
+              <Route path="/dashboard/audit-log" element={<AuditLog />} />
               <Route path="/dashboard/billing" element={<Billing />} />
               <Route path="/dashboard/settings" element={<Settings />} />
               <Route path="/dashboard/audiences" element={<Audiences />} />

@@ -35,7 +35,7 @@ export const FEATURES_LIST: MarketingFeature[] = [
   {
     icon: 'flask-conical',
     title: 'Sandbox inbox',
-    desc: 'Capture mail on SMTP :2525, inspect HTML, and run spam and render checks before you enable live sending.',
+    desc: 'Capture mail on SMTP :587, inspect HTML, and run spam and render checks before you enable live sending.',
     docHref: '/docs/testing-overview',
   },
   {
@@ -59,7 +59,7 @@ export const FEATURES_LIST: MarketingFeature[] = [
   {
     icon: 'webhook',
     title: 'Webhooks',
-    desc: 'Subscribe to lifecycle events — queued, sent, delivered, bounced, opened, clicked — with signed payloads and replay.',
+    desc: 'Subscribe to lifecycle events — queued, sent, delivered, deferred, bounced, failed, complained, opened, clicked — with signed payloads and replay.',
     docHref: '/docs/webhooks',
   },
   {
@@ -117,7 +117,7 @@ export const FEATURES_PILLARS = [
     body:
       'Every send gets a lifecycle timeline. Dashboard analytics summarize volume and engagement. Webhooks push the same events to your app with HMAC signatures.',
     stats: [
-      ['8 events', 'lifecycle + engagement'],
+      ['9 email events', 'lifecycle + engagement'],
       ['Replay', 'failed deliveries'],
     ] as const,
   },
@@ -133,8 +133,55 @@ export const FEATURES_PILLARS = [
   },
 ] as const;
 
+export interface FeatureChapter {
+  id: string;
+  kicker: string;
+  title: string;
+  body: string;
+  /** Titles from FEATURES_LIST covered by this chapter. */
+  features: string[];
+}
+
+export const FEATURES_CHAPTERS: FeatureChapter[] = [
+  {
+    id: 'send',
+    kicker: 'Send',
+    title: 'Two ways in. One pipeline.',
+    body: 'Call the REST API or point any SMTP client at port 2525. Both land in the same queue, the same suppression checks and the same logs.',
+    features: ['Send', 'Live SMTP', 'API keys'],
+  },
+  {
+    id: 'test',
+    kicker: 'Test',
+    title: 'Catch it before a customer does.',
+    body: 'Staging talks to a sandbox inbox on port 587. Nothing leaves. Every message gets a spam score and an HTML support check, and disposable addresses expire on their own.',
+    features: ['Sandbox inbox', 'Virtual inboxes'],
+  },
+  {
+    id: 'verify',
+    kicker: 'Verify',
+    title: 'Mail that proves where it came from.',
+    body: 'Add your domain, copy the SPF and DKIM records, verify from the dashboard. Bounces route back through VERP and hard-bounced recipients are suppressed automatically.',
+    features: ['Domain verification'],
+  },
+  {
+    id: 'observe',
+    kicker: 'Observe',
+    title: 'See every message, end to end.',
+    body: 'Each send gets a lifecycle timeline. Webhooks push the same events to your app with HMAC signatures, and failed deliveries can be replayed.',
+    features: ['Email logs', 'Webhooks', 'Analytics', 'Open & click tracking'],
+  },
+  {
+    id: 'team',
+    kicker: 'Collaborate',
+    title: 'Built for the whole team.',
+    body: 'Shared workspaces with role-based access, scoped keys and a versioned template library everyone builds from.',
+    features: ['Teams', 'Templates'],
+  },
+];
+
 export const FEATURES_CTA = {
-  title: 'See it in your workspace',
+  title: 'See it in your workspace.',
   body: 'Create an account, verify a domain, and send your first message in minutes.',
   primaryHref: '/register',
   primaryLabel: 'Start for free',

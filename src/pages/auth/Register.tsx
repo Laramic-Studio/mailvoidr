@@ -17,8 +17,7 @@ import { writeBillingIntent } from "@/lib/billing-intent";
 import { storePendingInviteToken, verifyEmailPath } from "@/lib/invite-flow";
 import { startOAuth } from "@/lib/oauth";
 import { toastFailure } from "@/lib/toast";
-import { GitHubLight, Google, GitHubDark } from "developer-icons";
-import { useTheme } from "next-themes";
+import { GitHubLight, Google } from "developer-icons";
 
 
 export default function Register() {
@@ -31,9 +30,7 @@ export default function Register() {
   const { register } = useAuth();
   const { loading, run } = useAsyncAction();
   const [password, setPassword] = useState("");
-  const { theme } = useTheme();
-  const isDarkMode = theme === "dark";
-  const GithubIcon = !isDarkMode ? GitHubDark : GitHubLight;
+  const GithubIcon = GitHubLight;
   const recaptchaRef = useRef<RecaptchaFieldHandle>(null);
   useEffect(() => {
     if (inviteToken) {
@@ -101,24 +98,24 @@ export default function Register() {
           disabled={loading}
           onClick={() => startOAuth("github", inviteToken)}
           data-testid="social-github"
-          className="w-full flex items-center justify-center gap-2 border border-border bg-card hover:bg-accent rounded-md px-4 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+          className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-white/[0.04] px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] outline-none transition-[background-color,box-shadow,transform] duration-300 hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] focus-visible:shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.7),0_0_0_4px_hsl(var(--primary)/0.12)] disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          <GithubIcon className="h-3.5 w-3.5" /> Continue with GitHub
+          <GithubIcon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" /> Continue with GitHub
         </button>
         <button
           type="button"
           disabled={loading}
           onClick={() => startOAuth("google", inviteToken)}
           data-testid="social-google"
-          className="w-full flex items-center justify-center gap-2 border border-border bg-card hover:bg-accent rounded-md px-4 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+          className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-white/[0.04] px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] outline-none transition-[background-color,box-shadow,transform] duration-300 hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] focus-visible:shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.7),0_0_0_4px_hsl(var(--primary)/0.12)] disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          <Google className="h-3.5 w-3.5" /> Continue with Google
+          <Google className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" /> Continue with Google
         </button>
       </div>
       <div className="my-6 flex items-center gap-3">
-        <div className="flex-1 h-px bg-border" />
+        <div className="h-px flex-1 bg-white/[0.08]" />
         <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">or</span>
-        <div className="flex-1 h-px bg-border" />
+        <div className="h-px flex-1 bg-white/[0.08]" />
       </div>
       <form data-testid="register-form" onSubmit={handleSubmit} className="space-y-4">
         <fieldset disabled={loading} className="space-y-4 border-0 p-0 m-0 min-w-0">
@@ -162,11 +159,11 @@ export default function Register() {
           </SubmitButton>
           <p className="text-[11.5px] text-muted-foreground text-center">
             By signing up, you agree to our{" "}
-            <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline">
+            <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
               Terms
             </Link>{" "}
             and{" "}
-            <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline">
+            <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
               Privacy Policy
             </Link>
             .
@@ -174,7 +171,7 @@ export default function Register() {
         </fieldset>
       </form>
       <p className="mt-6 text-center text-[13px] text-muted-foreground">
-        Already have an account? <Link to={loginHref} className="text-foreground hover:underline">Sign in</Link>
+        Already have an account? <Link to={loginHref} className="text-primary underline-offset-4 hover:underline">Sign in</Link>
       </p>
     </AuthLayout>
   );

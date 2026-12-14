@@ -78,7 +78,7 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       id: "billing",
       title: "6. Plans, billing & payment",
       paragraphs: [
-        "Paid plans, usage limits, and overage rules are described at mailvoidr.com/pricing. Free tiers may change with reasonable notice.",
+        "Paid plans and usage limits are described at mailvoidr.com/pricing. Free tiers may change with reasonable notice.",
         "Subscriptions and one-time charges are processed by our payment provider (currently Paystack). By subscribing, you authorize recurring charges according to your selected plan until you cancel or we terminate access.",
         "Fees are non-refundable except where required by law or explicitly stated otherwise. Downgrades take effect at the next billing period unless we agree otherwise.",
         "Failure to pay may result in suspension of sending, API access, or the entire workspace after notice where practicable.",

@@ -936,8 +936,31 @@ export interface BillingSubscription {
   provider: string | null;
   currency: string;
   monthly_volume: number | null;
+  /** Extra emails bought for the current period, on top of monthly_volume. */
+  extra_emails?: number;
+  annual?: boolean;
   current_period_start?: string | null;
   current_period_end?: string | null;
+  /** True when the saved card will be charged before the period ends. */
+  auto_renew?: boolean;
+  /** Auto-renew can be switched on: the feature is live and a card is saved. */
+  auto_renew_available?: boolean;
+  can_manage_auto_renew?: boolean;
+  renewal_amount?: string | null;
+  last_renewal_error?: string | null;
+  card?: BillingSavedCard | null;
+}
+
+export interface BillingSavedCard {
+  brand: string | null;
+  last4: string;
+  expires: string | null;
+}
+
+export interface BillingTopupOffer {
+  block_size: number;
+  max_blocks: number;
+  block_price: BillingPlanPrice;
 }
 
 export interface BillingUsage {
@@ -952,6 +975,10 @@ export interface BillingContextResponse {
   payment_options: BillingRegion[];
   live_sending_enabled: boolean;
   subscription: BillingSubscription | null;
+  /** BILLING_AUTO_RENEW on the server. */
+  auto_renew_enabled?: boolean;
+  /** Extra emails for this period; null unless on an active paid plan. */
+  topup?: BillingTopupOffer | null;
   plan: BillingPlan | null;
   usage: BillingUsage;
 }

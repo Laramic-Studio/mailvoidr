@@ -32,10 +32,25 @@ export async function startBillingCheckout(payload: {
   return data;
 }
 
+export async function startBillingTopup(payload: {
+  blocks: number;
+}): Promise<BillingCheckoutResponse> {
+  const { data } = await api.post<BillingCheckoutResponse>('/billing/topup', payload);
+  return data;
+}
+
+export async function setBillingAutoRenew(payload: {
+  enabled: boolean;
+}): Promise<{ auto_renew: boolean; message: string }> {
+  const { data } = await api.patch('/billing/auto-renew', payload);
+  return data;
+}
+
 export async function confirmBillingCheckout(payload: {
   reference: string;
 }): Promise<{
   message: string;
+  kind?: 'plan' | 'renewal' | 'topup';
   plan_slug: string;
   subscription: BillingContextResponse['subscription'];
 }> {

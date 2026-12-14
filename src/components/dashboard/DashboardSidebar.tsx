@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { LayoutDashboardIcon } from "@/components/icons/layout-dashboard";
-import { ClipboardList, Mails, Megaphone } from "lucide-react";
+import { ClipboardList, Mails, Megaphone, ScrollText } from "lucide-react";
 import { createNavIcon } from "@/components/icons/lucide-nav-icon";
 import { InboxIcon } from "@/components/icons/inbox";
 import { MailIcon } from "@/components/icons/mail";
@@ -45,6 +45,7 @@ type NavItemConfig = {
 const AudiencesIcon = createNavIcon(Mails);
 const FormsIcon = createNavIcon(ClipboardList);
 const CampaignsIcon = createNavIcon(Megaphone);
+const AuditLogIcon = createNavIcon(ScrollText);
 
 const NAV_GROUPS: { label: string; items: NavItemConfig[] }[] = [
   {
@@ -113,6 +114,12 @@ const NAV_GROUPS: { label: string; items: NavItemConfig[] }[] = [
     label: "Account",
     items: [
       { to: "/dashboard/teams", icon: UsersIcon, label: "Team" },
+      {
+        to: "/dashboard/audit-log",
+        icon: AuditLogIcon,
+        label: "Audit log",
+        feature: "audit_logs",
+      },
       { to: "/dashboard/billing", icon: CreditCardIcon, label: "Billing" },
       { to: "/dashboard/settings", icon: SettingsIcon, label: "Settings" },
     ],
@@ -153,7 +160,7 @@ function NavItem({
       data-testid={`side-nav-${label.toLowerCase().replace(/\s+/g, "-")}`}
       className={({ isActive }) =>
         cn(
-          "flex items-center rounded-md text-[13px] transition-colors",
+          "relative flex items-center rounded-md text-[13px] transition-colors duration-150",
           expanded
             ? "mx-2 h-9 gap-2 px-2 w-auto"
             : "h-9 w-9 justify-center mx-auto",
@@ -163,14 +170,31 @@ function NavItem({
         )
       }
     >
-      <Icon ref={iconRef} size={16} className="shrink-0" />
-      {expanded && (
+      {({ isActive }) => (
         <>
-          <span className="flex-1 min-w-0 truncate">{label}</span>
-          {badge && (
-            <span className="shrink-0 rounded border border-border px-1.5 font-mono text-[10px] text-muted-foreground">
-              {badge}
-            </span>
+          {isActive && (
+            <span
+              aria-hidden
+              className="nav-indicator absolute -left-2 top-1/2 -mt-2 h-4 w-[2px] rounded-full bg-primary"
+            />
+          )}
+          <Icon
+            ref={iconRef}
+            size={16}
+            className={cn(
+              "shrink-0 transition-colors duration-150",
+              isActive && "text-primary",
+            )}
+          />
+          {expanded && (
+            <>
+              <span className="flex-1 min-w-0 truncate">{label}</span>
+              {badge && (
+                <span className="shrink-0 rounded border border-border px-1.5 font-mono text-[10px] text-muted-foreground">
+                  {badge}
+                </span>
+              )}
+            </>
           )}
         </>
       )}
@@ -197,14 +221,16 @@ export function DashboardSidebar({
   const hasAnalytics = usePlanFeature("analytics");
   const hasTemplates = usePlanFeature("templates");
   const hasWebhooks = usePlanFeature("webhooks");
+  const hasAuditLogs = usePlanFeature("audit_logs");
 
   const featureFlags = useMemo(
     () => ({
       analytics: hasAnalytics,
       templates: hasTemplates,
       webhooks: hasWebhooks,
+      audit_logs: hasAuditLogs,
     }),
-    [hasAnalytics, hasTemplates, hasWebhooks],
+    [hasAnalytics, hasTemplates, hasWebhooks, hasAuditLogs],
   );
 
   const groups = useMemo(

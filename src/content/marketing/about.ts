@@ -13,7 +13,7 @@ export const ABOUT_HERO = {
 export const ABOUT_METRICS = [
   [`${FREE_SENDS_PER_MONTH}`, 'free sends / month'],
   ['REST + SMTP', 'two send paths'],
-  ['8 events', 'webhook lifecycle'],
+  ['9 email events', 'webhook lifecycle'],
   ['One workspace', 'send · test · trace'],
 ] as const;
 
@@ -24,7 +24,7 @@ export const ABOUT_FOCUS = [
   },
   {
     title: 'Test before live',
-    body: 'Sandbox SMTP on :2525 and disposable virtual inboxes so staging never hits real inboxes or spends credits by accident.',
+    body: 'Sandbox SMTP on :587 and disposable virtual inboxes so staging never hits real inboxes or spends credits by accident.',
   },
   {
     title: 'Observable by default',
