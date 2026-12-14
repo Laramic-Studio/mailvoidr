@@ -17,19 +17,23 @@ export interface MarketingFeature {
   title: string;
   desc: string;
   docHref: string;
+  /** Not on the Free plan (see PlanSeeder). Shown as a "Paid plans" tag. */
+  paid?: boolean;
 }
 
 export const FEATURES_HERO = {
-  title: 'Everything in one email workspace.',
+  eyebrow: 'Features',
+  title: 'Everything in one',
+  titleMuted: 'email workspace.',
   subtitle:
-    'Send production mail, capture test traffic, verify domains, and watch deliveries — without gluing together a relay, an inbox tool, and a webhook debugger.',
+    'Send production mail, capture test traffic, verify domains and follow every delivery, without gluing together a relay, an inbox tool and a webhook debugger.',
 };
 
 export const FEATURES_LIST: MarketingFeature[] = [
   {
     icon: 'send',
     title: 'Send',
-    desc: 'Queue mail from the dashboard or `POST /api/v1/mail/send`. Credits, suppression checks, and async relay built in.',
+    desc: 'Queue mail from the dashboard or `POST /api/v1/mail/send`. Suppression checks and an async relay are built in.',
     docHref: '/docs/send-first-email',
   },
   {
@@ -53,14 +57,16 @@ export const FEATURES_LIST: MarketingFeature[] = [
   {
     icon: 'line-chart',
     title: 'Analytics',
-    desc: 'Volume, deliverability, opens, and clicks broken down by domain and template inside each workspace.',
+    desc: 'Volume, delivery, opens and clicks for each workspace, in the dashboard.',
     docHref: '/docs/api-reference',
+    paid: true,
   },
   {
     icon: 'webhook',
     title: 'Webhooks',
     desc: 'Subscribe to lifecycle events — queued, sent, delivered, deferred, bounced, failed, complained, opened, clicked — with signed payloads and replay.',
     docHref: '/docs/webhooks',
+    paid: true,
   },
   {
     icon: 'key-round',
@@ -79,6 +85,7 @@ export const FEATURES_LIST: MarketingFeature[] = [
     title: 'Templates',
     desc: 'Versioned HTML templates with variables, a workspace library, and a free marketplace to copy starter designs.',
     docHref: '/docs/templates',
+    paid: true,
   },
   {
     icon: 'list-checks',
@@ -89,7 +96,7 @@ export const FEATURES_LIST: MarketingFeature[] = [
   {
     icon: 'users',
     title: 'Teams',
-    desc: 'Invite developers with role-based access — owner, admin, developer, billing, viewer — inside shared workspaces.',
+    desc: 'Invite developers with role-based access — owner, admin, developer, billing manager, viewer — inside shared workspaces.',
     docHref: '/docs/authentication',
   },
   {
@@ -97,6 +104,7 @@ export const FEATURES_LIST: MarketingFeature[] = [
     title: 'Open & click tracking',
     desc: 'Optional pixel and link wrapping on HTML sends. Events flow to analytics and webhook subscribers.',
     docHref: '/docs/send-first-email',
+    paid: true,
   },
 ];
 
@@ -182,9 +190,5 @@ export const FEATURES_CHAPTERS: FeatureChapter[] = [
 
 export const FEATURES_CTA = {
   title: 'See it in your workspace.',
-  body: 'Create an account, verify a domain, and send your first message in minutes.',
-  primaryHref: '/register',
-  primaryLabel: 'Start for free',
-  secondaryHref: '/docs/quickstart',
-  secondaryLabel: 'Read the quickstart',
+  note: '3,000 emails free every month. No card required.',
 };

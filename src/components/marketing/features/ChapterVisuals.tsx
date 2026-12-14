@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactElement, ReactNode } from "react";
-import { Check, Clock3, FlaskConical, GitBranch, Lock, Server, ShieldCheck } from "lucide-react";
+import { Check, Clock3, FlaskConical, GitBranch, Lock, Server } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 function Frame({ title, right, children, className }: { title: string; right?: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-hidden rounded-[20px] bg-[#0a0a0a] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_50px_100px_-50px_rgba(62,207,142,0.35)]", className)}>
-      <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
+    <div className={cn("overflow-hidden rounded-xl border border-[#2b2b2b] bg-[#161616] shadow-[0_30px_70px_-30px_rgba(0,0,0,0.95)]", className)}>
+      <div className="flex items-center gap-2 border-b border-[#262626] bg-[#1a1a1a] px-4 py-3">
         <span className="h-2 w-2 rounded-full bg-white/10" />
         <span className="h-2 w-2 rounded-full bg-white/10" />
         <span className="h-2 w-2 rounded-full bg-white/10" />
@@ -30,7 +30,7 @@ export function SendVisual({ on }: { on: boolean }) {
     <Frame title="two paths · one pipeline" right="same queue">
       <div data-on={on || undefined} className="fx relative">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="fx-in rounded-xl bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" style={d(0)}>
+          <div className="fx-in rounded-lg border border-[#262626] bg-[#1c1c1c] p-4" style={d(0)}>
             <div className="flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.14em] text-white/40">
               <span className="rounded bg-primary px-1.5 py-0.5 text-[9.5px] font-semibold text-black">REST</span> HTTPS
             </div>
@@ -40,7 +40,7 @@ export function SendVisual({ on }: { on: boolean }) {
               <div className="text-primary">← 202 queued</div>
             </div>
           </div>
-          <div className="fx-in rounded-xl bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" style={d(120)}>
+          <div className="fx-in rounded-lg border border-[#262626] bg-[#1c1c1c] p-4" style={d(120)}>
             <div className="flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.14em] text-white/40">
               <Server className="h-3 w-3 text-primary" /> SMTP relay
             </div>
@@ -58,7 +58,7 @@ export function SendVisual({ on }: { on: boolean }) {
           <path d="M300 0 C300 40 200 30 200 70" className="fx-flow" fill="none" stroke="hsl(var(--primary))" strokeWidth="1.5" vectorEffect="non-scaling-stroke" style={d(300)} />
         </svg>
 
-        <div className="fx-in rounded-xl bg-primary/[0.07] p-4 shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.35)]" style={d(500)}>
+        <div className="fx-in rounded-lg border border-primary/35 bg-primary/[0.06] p-4" style={d(500)}>
           <div className="grid grid-cols-3 gap-3 text-center font-code text-[11px]">
             {["suppression check", "DKIM sign", "logs + webhooks"].map((s, i) => (
               <div key={s} className="fx-pop rounded-lg bg-black/40 px-2 py-2.5 text-white/70" style={d(700 + i * 150)}>
@@ -93,7 +93,7 @@ export function TestVisual({ on }: { on: boolean }) {
   return (
     <Frame title="sandbox · port 587" right="capturing">
       <div data-on={on || undefined} className="fx">
-        <div className="fx-in flex items-center gap-3 rounded-xl bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" style={d(0)}>
+        <div className="fx-in flex items-center gap-3 rounded-lg border border-[#262626] bg-[#1c1c1c] p-4" style={d(0)}>
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/12 text-primary">
             <FlaskConical className="h-4 w-4" />
           </span>
@@ -112,7 +112,7 @@ export function TestVisual({ on }: { on: boolean }) {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
           {INBOXES.map((b, i) => (
-            <div key={b.addr} className="fx-in flex items-center gap-3 rounded-xl bg-white/[0.03] p-3.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" style={d(650 + i * 110)}>
+            <div key={b.addr} className="fx-in flex items-center gap-3 rounded-lg border border-[#262626] bg-[#1c1c1c] p-3.5" style={d(650 + i * 110)}>
               <svg viewBox="0 0 36 36" className="h-9 w-9 shrink-0 -rotate-90">
                 <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="3" />
                 <circle
@@ -153,7 +153,7 @@ export function VerifyVisual({ on }: { on: boolean }) {
   return (
     <Frame title="domains · yourdomain.com" right="verified">
       <div data-on={on || undefined} className="fx">
-        <div className="overflow-hidden rounded-xl shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
+        <div className="overflow-hidden rounded-lg border border-[#262626]">
           <div className="grid grid-cols-[60px_1fr_auto] gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5 font-code text-[10px] uppercase tracking-[0.14em] text-white/35">
             <span>Type</span>
             <span>Record</span>
@@ -179,20 +179,16 @@ export function VerifyVisual({ on }: { on: boolean }) {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="fx-in rounded-xl bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" style={d(1700)}>
+          <div className="fx-in rounded-lg border border-[#262626] bg-[#1c1c1c] p-4" style={d(1700)}>
             <div className="font-code text-[10.5px] uppercase tracking-[0.14em] text-white/35">Bounce routing</div>
             <div className="mt-2 font-code text-[11.5px] text-white/70">VERP return-path</div>
             <div className="truncate font-code text-[10.5px] text-white/35">bounce+&lt;send id&gt;@…</div>
           </div>
-          <div className="fx-in rounded-xl bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" style={d(1850)}>
+          <div className="fx-in rounded-lg border border-[#262626] bg-[#1c1c1c] p-4" style={d(1850)}>
             <div className="font-code text-[10.5px] uppercase tracking-[0.14em] text-white/35">Hard bounce</div>
             <div className="mt-2 font-code text-[11.5px] text-white/70">auto-suppressed</div>
             <div className="font-code text-[10.5px] text-[#ff8a8a]/80">never retried</div>
           </div>
-        </div>
-
-        <div className="fx-stamp pointer-events-none absolute -right-3 -top-3 grid h-20 w-20 place-items-center rounded-full bg-primary text-black shadow-[0_0_50px_hsl(var(--primary)/0.6)]" style={d(2100)}>
-          <ShieldCheck className="h-8 w-8" />
         </div>
       </div>
     </Frame>
@@ -218,7 +214,7 @@ export function ObserveVisual({ on }: { on: boolean }) {
           </span>
           {LIFECYCLE.map((e, i) => (
             <li key={e.ev} className="fx-in relative pb-4 last:pb-0" style={d(150 + i * 220)}>
-              <span className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-[#0a0a0a] shadow-[inset_0_0_0_2px_hsl(var(--primary))]" />
+              <span className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-[#161616] shadow-[inset_0_0_0_2px_hsl(var(--primary))]" />
               <div className="font-code text-[12px] text-white/85">{e.ev}</div>
               <div className="font-code text-[10.5px] text-white/35">+{e.t}</div>
             </li>
@@ -226,7 +222,7 @@ export function ObserveVisual({ on }: { on: boolean }) {
         </ol>
 
         <div className="space-y-3">
-          <div className="fx-in rounded-xl bg-black/50 p-4 font-code text-[11px] leading-[1.75] shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.3)]" style={d(700)}>
+          <div className="fx-in rounded-lg border border-primary/30 bg-[#121212] p-4 font-code text-[11px] leading-[1.75]" style={d(700)}>
             <div className="text-[#9dffd0]">POST your-app.com/webhooks</div>
             <div className="text-white/35">Mailvoidr-Signature: t=…,v1=…</div>
             <div className="mt-1 text-white/70">
@@ -237,7 +233,7 @@ export function ObserveVisual({ on }: { on: boolean }) {
               <Check className="h-3 w-3" /> 200 · signature valid
             </div>
           </div>
-          <div className="fx-in rounded-xl bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" style={d(900)}>
+          <div className="fx-in rounded-lg border border-[#262626] bg-[#1c1c1c] p-4" style={d(900)}>
             <div className="flex items-baseline justify-between font-code text-[10.5px] uppercase tracking-[0.14em] text-white/35">
               Opens · 7 days <span className="normal-case tracking-normal text-white/25">illustrative</span>
             </div>
@@ -258,7 +254,7 @@ const MEMBERS = [
   { name: "Ada", role: "owner" },
   { name: "Tunde", role: "admin" },
   { name: "Riya", role: "developer" },
-  { name: "Sam", role: "billing" },
+  { name: "Sam", role: "billing manager" },
   { name: "Lee", role: "viewer" },
 ];
 
@@ -268,7 +264,7 @@ export function TeamVisual({ on }: { on: boolean }) {
       <div data-on={on || undefined} className="fx grid gap-5 sm:grid-cols-2">
         <ul className="space-y-2">
           {MEMBERS.map((m, i) => (
-            <li key={m.name} className="fx-in flex items-center gap-3 rounded-xl bg-white/[0.03] px-3.5 py-2.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]" style={d(i * 110)}>
+            <li key={m.name} className="fx-in flex items-center gap-3 rounded-lg border border-[#262626] bg-[#1c1c1c] px-3.5 py-2.5" style={d(i * 110)}>
               <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-primary/40 to-primary/10 text-[11px] font-semibold text-white">
                 {m.name[0]}
               </span>
@@ -280,7 +276,7 @@ export function TeamVisual({ on }: { on: boolean }) {
           ))}
         </ul>
 
-        <div className="fx-in rounded-xl bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" style={d(300)}>
+        <div className="fx-in rounded-lg border border-[#262626] bg-[#1c1c1c] p-4" style={d(300)}>
           <div className="flex items-center gap-2 text-[13px] font-medium text-white">
             <GitBranch className="h-3.5 w-3.5 text-primary" /> welcome-email
           </div>
@@ -291,7 +287,7 @@ export function TeamVisual({ on }: { on: boolean }) {
               { v: "v1", note: "Initial template", who: "Ada" },
             ].map((t, i) => (
               <li key={t.v} className="fx-in relative" style={d(500 + i * 160)}>
-                <span className={cn("absolute -left-[21px] top-1.5 h-2 w-2 rounded-full", t.current ? "bg-primary shadow-[0_0_10px_hsl(var(--primary))]" : "bg-white/25")} />
+                <span className={cn("absolute -left-[21px] top-1.5 h-2 w-2 rounded-full", t.current ? "bg-primary" : "bg-white/25")} />
                 <div className="flex items-center gap-2 font-code text-[11.5px]">
                   <span className={t.current ? "text-primary" : "text-white/50"}>{t.v}</span>
                   <span className="text-white/75">{t.note}</span>

@@ -265,7 +265,7 @@ export function MarketingLayout({
       {immersive ? (
         <>
           <main className="flex-1">{children}</main>
-          <div className="border-t border-white/[0.07] bg-black">
+          <div className="bg-black">
             <div className="page-canvas">
               <Footer
                 MARKETING_SOCIAL={MARKETING_SOCIAL}

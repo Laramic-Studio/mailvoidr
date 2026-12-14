@@ -1,9 +1,41 @@
 export const PRICING_HERO = {
   eyebrow: 'Pricing',
-  title: 'Simple pricing that grows with your business.',
+  title: 'Pay for what you send.',
+  titleMuted: 'Testing comes with it.',
   subtitle:
-    'Production sending, sandbox testing, and virtual inboxes — one platform, one bill. Drag the slider to your volume or pick a plan.',
+    'Every plan includes the sandbox inbox, virtual inboxes and domain verification. Pay in dollars, or in Naira on your local card through Paystack.',
 };
+
+export const PRICING_ESTIMATE = {
+  eyebrow: 'Estimate your bill',
+  title: 'Slide to your monthly volume.',
+  body: 'We quote the cheapest plan for that volume. Above a plan’s included emails, each extra 10,000 adds $8, and we move you up a plan when that costs less.',
+};
+
+export const PRICING_EXTRAS = {
+  topup: {
+    title: 'Extra emails',
+    price: '$8',
+    unit: 'per 10,000 emails',
+    lines: [
+      'Buy them from Billing on any paid plan.',
+      'They last until your current billing period ends.',
+      'Sending pauses at your volume until you top up or upgrade.',
+    ],
+  },
+  enterprise: {
+    title: 'Sending more than a million a month?',
+    body: 'Tell us your volume and we’ll put together a custom price.',
+    lines: ['Custom volume pricing.', '2,000 sends a minute.', 'Hands-on onboarding.'],
+  },
+} as const;
+
+export const BILLING_CHECK = {
+  eyebrow: 'Billing',
+  title: 'A bill you can check.',
+  body: 'Billing in your dashboard shows the same numbers we charge on: emails used against your plan, domains and virtual inboxes. We email you 5, 3 and 1 day before your plan ends, so you can renew in time.',
+  note: 'Sample workspace. Figures are illustrative.',
+} as const;
 
 export const OVERAGE_PER_10K = 8;
 export const ANNUAL_MONTHS_CHARGED = 10;
@@ -36,6 +68,8 @@ export interface PricingTier {
   includedEmails: number;
   priceMonthly: number | null;
   popular?: boolean;
+  /** Three short lines for the plan card. The full list is in the table. */
+  highlights: string[];
   features: string[];
 }
 
@@ -46,6 +80,7 @@ export const PRICING_TIERS: PricingTier[] = [
     blurb: 'Students, personal projects, and prototypes.',
     includedEmails: 3_000,
     priceMonthly: 0,
+    highlights: ['5 sends a minute', '1 verified domain', '7-day email logs'],
     features: [
       '3,000 emails / month',
       '5 sends / minute',
@@ -64,6 +99,7 @@ export const PRICING_TIERS: PricingTier[] = [
     includedEmails: 50_000,
     priceMonthly: 20,
     popular: true,
+    highlights: ['60 sends a minute', 'Webhooks, templates and analytics', '30-day email logs'],
     features: [
       '50,000 emails / month',
       '60 sends / minute',
@@ -86,6 +122,7 @@ export const PRICING_TIERS: PricingTier[] = [
     blurb: 'Growing SaaS teams and agencies.',
     includedEmails: 250_000,
     priceMonthly: 89,
+    highlights: ['300 sends a minute', 'Unlimited sandbox testing', 'Team roles, 90-day logs'],
     features: [
       '250,000 emails / month',
       '300 sends / minute',
@@ -105,6 +142,7 @@ export const PRICING_TIERS: PricingTier[] = [
     blurb: 'High-volume production systems.',
     includedEmails: 750_000,
     priceMonthly: 199,
+    highlights: ['1,000 sends a minute', 'Unlimited domains and inboxes', 'Audit log, 180-day logs'],
     features: [
       '750,000 emails / month',
       '1,000 sends / minute',
@@ -123,6 +161,7 @@ export const PRICING_TIERS: PricingTier[] = [
     blurb: 'Very high volume and custom terms.',
     includedEmails: 1_000_000,
     priceMonthly: null,
+    highlights: ['2,000 sends a minute', 'Custom volume pricing', 'Hands-on onboarding'],
     features: [
       '1M+ emails / month',
       '2,000 sends / minute',

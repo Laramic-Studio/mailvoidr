@@ -998,20 +998,6 @@ html.lenis, html.lenis body { height: auto; }
     .fx .fx-swap-out { animation: none !important; opacity: 0; }
 }
 
-/* Pricing: animated border on the plan that matches the selected volume */
-@property --pa { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-.price-active {
-    padding: 1px;
-    background: conic-gradient(from var(--pa), hsl(var(--primary) / 0.15) 0deg, hsl(var(--primary)) 70deg, #b8ffdc 110deg, hsl(var(--primary) / 0.15) 180deg, hsl(var(--primary) / 0.15) 360deg);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: price-spin 4s linear infinite;
-    filter: drop-shadow(0 0 14px hsl(var(--primary) / 0.45));
-}
-@keyframes price-spin { to { --pa: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .price-active { animation: none; } }
-
 /* Contact: paper plane while the message is sending */
 .contact-fly { animation: contact-fly 900ms var(--ease-out) infinite; }
 @keyframes contact-fly {
@@ -1151,4 +1137,30 @@ html.lenis, html.lenis body { height: auto; }
 .pulse-cta[data-live] .pulse-cta-beat { display: inline-flex; animation: pulse-cta-beat 4.2s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .pulse-cta-in, .pulse-cta-out, .pulse-cta-beat { animation: none !important; }
+}
+
+
+/* Product menu drawings: pieces rise in, the event line flows, the letter floats */
+@keyframes iso-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.iso-in > * { animation: iso-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.iso-in > *:nth-child(2) { animation-delay: 60ms; }
+.iso-in > *:nth-child(3) { animation-delay: 120ms; }
+.iso-in > *:nth-child(4) { animation-delay: 180ms; }
+.iso-in > *:nth-child(5) { animation-delay: 260ms; }
+.iso-in > *:nth-child(6) { animation-delay: 340ms; }
+.iso-in > *:nth-child(n + 7) { animation-delay: 420ms; }
+@keyframes iso-flow { to { stroke-dashoffset: -12; } }
+.iso-flow { animation: iso-flow 0.8s linear infinite; }
+@keyframes iso-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.iso-float { animation: iso-float 3s ease-in-out infinite; }
+@keyframes iso-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.iso-tick { stroke-dasharray: 1; animation: iso-tick 0.6s 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .iso-in > *, .iso-flow, .iso-float, .iso-tick { animation: none; }
 }

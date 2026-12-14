@@ -1,5 +1,5 @@
 import { usePlans } from "@/hooks/usePlans";
-import { Reveal, RevealText } from "@/components/marketing/landing/RevealText";
+import { Reveal, RevealText, SectionLabel } from "@/components/marketing/landing/RevealText";
 import { cn } from "@/lib/utils";
 import { DOLLAR_BILLED_RATES, NAIRA_COMPARE } from "@/content/marketing/pricing";
 
@@ -18,21 +18,21 @@ export function NairaCompare() {
   const dollar = DOLLAR_BILLED_RATES.map((r) => usd * r);
 
   return (
-    <section data-testid="pricing-naira" className="relative px-5 py-24 text-white md:px-10">
+    <section data-testid="pricing-naira" className="relative px-5 py-24 text-white md:px-10 md:py-32">
       <div className="mx-auto max-w-[1400px]">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div>
-            <p className="font-code text-[11px] uppercase tracking-[0.16em] text-primary/80">{NAIRA_COMPARE.eyebrow}</p>
+            <SectionLabel>{NAIRA_COMPARE.eyebrow}</SectionLabel>
             <RevealText
               as="h2"
-              className="mt-4 max-w-[18ch] font-sora text-[clamp(2rem,4.2vw,3.5rem)] font-medium leading-[1.02] tracking-[-0.045em]"
+              className="mt-4 max-w-[18ch] font-sora text-[clamp(2.1rem,3.8vw,3.4rem)] font-medium leading-[1.04] tracking-[-0.045em]"
               text={NAIRA_COMPARE.title}
             />
           </div>
           <p className="max-w-md text-[15px] leading-relaxed text-white/50 lg:justify-self-end">{NAIRA_COMPARE.body}</p>
         </div>
 
-        <Reveal className="mt-12 overflow-hidden rounded-[22px] bg-white/[0.02] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+        <Reveal className="mt-12 overflow-hidden rounded-xl border border-[#2b2b2b] bg-[#161616]">
           <div className="grid md:grid-cols-2">
             <div className="p-6 md:p-8">
               <p className="text-[14px] text-white/55">{`A $${usd} plan, billed in dollars`}</p>
@@ -41,7 +41,7 @@ export function NairaCompare() {
                 at ₦{DOLLAR_BILLED_RATES[0].toLocaleString("en-US")} to the dollar, before card fees
               </p>
             </div>
-            <div className="border-t border-white/[0.08] p-6 md:border-l md:border-t-0 md:p-8">
+            <div className="border-t border-[#2b2b2b] p-6 md:border-l md:border-t-0 md:p-8">
               <p className="text-[14px] text-white/55">{NAIRA_COMPARE.oursLabel}</p>
               <p className="mt-5 flex items-center gap-4 font-sora text-[clamp(2.75rem,5vw,4.5rem)] font-medium leading-none tracking-[-0.05em] text-white">
                 <span aria-hidden className="h-3 w-3 shrink-0 rounded-full bg-primary" />
@@ -53,10 +53,10 @@ export function NairaCompare() {
             </div>
           </div>
 
-          <div className="overflow-x-auto border-t border-white/[0.08]">
+          <div className="overflow-x-auto border-t border-[#2b2b2b]">
             <table className="w-full min-w-[720px] text-[13.5px]">
               <thead>
-                <tr className="border-b border-white/[0.06]">
+                <tr className="border-b border-[#262626]">
                   <th className="p-4 pl-6 text-left md:pl-8">
                     <span className="sr-only">Plan</span>
                   </th>
@@ -68,7 +68,7 @@ export function NairaCompare() {
                 </tr>
               </thead>
               <tbody className="font-code">
-                <tr className="border-b border-white/[0.06]">
+                <tr className="border-b border-[#262626]">
                   <td className="p-4 pl-6 font-sans text-white/55 md:pl-8">${usd}, billed in dollars</td>
                   {dollar.map((d, i) => (
                     <td key={i} className={cn("p-4", i > 0 && d > dollar[i - 1] ? "text-amber-200/80" : "text-white/45")}>

@@ -27,7 +27,7 @@ export const PRODUCT_MENU: ReadonlyArray<{
   to?: string;
   soon?: boolean;
 }> = [
-  { icon: 'send', title: 'Send', desc: 'REST API and SMTP relay, one pipeline.', to: '/features#chapter-send' },
+  { icon: 'send', title: 'Send', desc: 'One REST call per email, from any stack.', to: '/features#chapter-send' },
   { icon: 'test', title: 'Sandbox', desc: 'Catch test mail and check its spam score.', to: '/features#chapter-test' },
   { icon: 'verify', title: 'Domains', desc: 'SPF and DKIM set up for your domain.', to: '/features#chapter-verify' },
   { icon: 'observe', title: 'Logs and webhooks', desc: 'Follow every email to the inbox.', to: '/features#chapter-observe' },

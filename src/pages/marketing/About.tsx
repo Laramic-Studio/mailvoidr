@@ -1,247 +1,182 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Bug, Check, FlaskConical, Globe, Send, Terminal } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useRef } from "react";
+import { Check } from "lucide-react";
 import { MarketingLayout } from "@/components/layouts/MarketingLayout";
-import { FinalCta } from "@/components/marketing/landing/FinalCta";
-import { MagneticButton } from "@/components/marketing/landing/MagneticButton";
-import { PageHero, SpotlightCard } from "@/components/marketing/landing/PageHero";
-import { Reveal, RevealText } from "@/components/marketing/landing/RevealText";
-import { Statement } from "@/components/marketing/landing/Statement";
-import { isDesktopPointer, prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
+import { FounderLetter } from "@/components/marketing/about/FounderLetter";
+import { SimpleCta } from "@/components/marketing/SimpleCta";
+import { Reveal, RevealText, SectionLabel } from "@/components/marketing/landing/RevealText";
+import { useInView } from "@/components/marketing/landing/useInView";
 import { useScrollTriggerRefresh } from "@/components/marketing/landing/useScrollTriggerRefresh";
-import { ABOUT_CTA, ABOUT_FOCUS, ABOUT_HERO, ABOUT_METRICS } from "@/content/marketing/about";
+import { cn } from "@/lib/utils";
+import { ABOUT_BEFORE, ABOUT_CTA, ABOUT_FACTS, ABOUT_FOCUS, ABOUT_HERO, ABOUT_SHIPPED } from "@/content/marketing/about";
 
-gsap.registerPlugin(ScrollTrigger);
+const H2 = "font-sora text-[clamp(2.1rem,3.8vw,3.4rem)] font-medium leading-[1.04] tracking-[-0.045em]";
+const CARD = "rounded-xl border border-[#2b2b2b] bg-[#161616]";
 
-// Shipped features only (ABOUT_HERO paragraph 3 plus the sandbox, see features.ts).
-const SHIPPED = ["REST + SMTP sending", "Sandbox inbox", "Virtual inboxes", "Templates", "Teams", "Lifecycle webhooks"];
-
-function ShippedCard() {
-  return (
-    <div className="relative overflow-hidden rounded-[28px] bg-[#0a0a0a]/90 p-7 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_60px_140px_-60px_rgba(62,207,142,0.4)] md:p-9">
-      <div aria-hidden className="pointer-events-none absolute -top-24 right-0 h-56 w-72 rounded-full bg-primary/[0.12] blur-[90px]" />
-      <div className="relative flex items-center justify-between font-code text-[10.5px] uppercase tracking-[0.16em]">
-        <span className="text-white/40">What ships today</span>
-        <span className="inline-flex items-center gap-1.5 text-primary">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" /> live
-        </span>
-      </div>
-      <ul className="relative mt-6 space-y-2">
-        {SHIPPED.map((item, i) => (
-          <li
-            key={item}
-            className="jr-in flex items-center gap-3 rounded-xl bg-white/[0.03] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]"
-            style={{ ["--d" as string]: `${500 + i * 110}ms` }}
-          >
-            <span className="jr-pop grid h-5 w-5 place-items-center rounded-full bg-primary/15 text-primary" style={{ ["--d" as string]: `${700 + i * 110}ms` }}>
-              <Check className="h-3 w-3" />
-            </span>
-            <span className="text-[14.5px] text-white/85">{item}</span>
-            <span className="ml-auto font-code text-[10.5px] text-white/30">shipped</span>
-          </li>
-        ))}
-      </ul>
-      <div className="relative mt-5 font-code text-[11px] text-white/35">Early, real, and expanding in the open.</div>
-    </div>
-  );
-}
-
-// The four tools the founding paragraph names, scattered, then merged.
-const TOOLS = [
-  { icon: Send, name: "A relay", sub: "SMTP credentials", from: { x: -340, y: -150, r: -14 } },
-  { icon: FlaskConical, name: "A test inbox", sub: "separate login", from: { x: 330, y: -170, r: 12 } },
-  { icon: Globe, name: "DNS scripts", sub: "copy, paste, hope", from: { x: -320, y: 170, r: 10 } },
-  { icon: Bug, name: "A webhook debugger", sub: "different logs", from: { x: 350, y: 150, r: -10 } },
-];
-
-function Convergence() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const coreRef = useRef<HTMLDivElement>(null);
-  const linesRef = useRef<SVGSVGElement>(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    if (prefersReducedMotion()) {
-      // Show the merged state only.
-      cardRefs.current.forEach((c) => c && (c.style.opacity = "0"));
-      if (linesRef.current) linesRef.current.style.opacity = "0";
-      return;
-    }
-    const desktop = isDesktopPointer();
-    const k = Math.min(1, window.innerWidth / 1000);
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: desktop ? "top top" : "top 70%",
-          end: desktop ? "+=140%" : "bottom 60%",
-          scrub: 0.8,
-          pin: desktop,
-        },
-      });
-      cardRefs.current.forEach((card, i) => {
-        const f = TOOLS[i].from;
-        tl.fromTo(
-          card,
-          { x: f.x * k, y: f.y * (0.6 + 0.4 * k), rotate: f.r, opacity: 1, scale: 0.8 + 0.2 * k },
-          { x: 0, y: 0, rotate: 0, opacity: 0, scale: 0.6, ease: "power2.in", duration: 1 },
-          0,
-        );
-      });
-      tl.fromTo(linesRef.current, { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.2);
-      tl.fromTo(
-        coreRef.current,
-        { scale: 0.55, opacity: 0.25, filter: "blur(6px)" },
-        { scale: 1, opacity: 1, filter: "blur(0px)", ease: "back.out(1.6)", duration: 0.6 },
-        0.75,
-      );
-    }, section);
-    return () => ctx.revert();
-  }, []);
+/** Before: four scattered tools. After: one email, followed in one log. The log fills in on scroll. */
+function BeforeAfter() {
+  const ref = useRef<HTMLDivElement>(null);
+  const on = useInView(ref, { threshold: 0.35 });
 
   return (
-    <section ref={sectionRef} data-testid="about-convergence" className="relative flex min-h-[100svh] items-center overflow-hidden px-5 py-24 text-white md:px-10">
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.1] blur-[120px]" />
-      <div className="relative mx-auto w-full max-w-[1400px]">
-        <div className="text-center">
-          <div className="font-code text-[11px] uppercase tracking-[0.18em] text-white/40">Why Mailvoidr exists</div>
-          <RevealText
-            as="h2"
-            className="mx-auto mt-5 max-w-[18ch] font-sora text-[clamp(2rem,4.2vw,3.5rem)] font-medium leading-[1.02] tracking-[-0.045em]"
-            text="Four tools, four logins, zero shared logs."
-          />
+    <div ref={ref} className="mt-12 grid gap-3 lg:grid-cols-2">
+      <div className={cn(CARD, "overflow-hidden")}>
+        <div className="flex items-center justify-between border-b border-[#262626] px-5 py-3.5">
+          <span className="font-code text-[11px] uppercase tracking-[0.12em] text-white/45">Before</span>
+          <span className="font-code text-[11px] text-white/30">4 tools · 4 logins</span>
         </div>
-
-        <div className="relative mx-auto mt-10 h-[460px] max-w-[900px]">
-          <svg ref={linesRef} aria-hidden viewBox="0 0 900 460" className="absolute inset-0 h-full w-full">
-            {[
-              [110, 80],
-              [790, 60],
-              [130, 400],
-              [800, 380],
-            ].map(([x, y], i) => (
-              <line key={i} x1={x} y1={y} x2={450} y2={230} stroke="hsl(var(--primary))" strokeOpacity="0.25" strokeDasharray="4 6" />
-            ))}
-          </svg>
-
-          {TOOLS.map((t, i) => (
-            <div
+        <ul className="divide-y divide-[#262626]">
+          {ABOUT_BEFORE.tools.map((t, i) => (
+            <li
               key={t.name}
-              ref={(el) => {
-                cardRefs.current[i] = el;
-              }}
-              className="absolute left-1/2 top-1/2 -ml-[110px] -mt-[42px] flex h-[84px] w-[220px] items-center gap-3 rounded-2xl bg-[#0d0d0d] px-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
-              style={{ transform: `translate(${t.from.x}px, ${t.from.y}px) rotate(${t.from.r}deg)` }}
+              className="flex items-center justify-between gap-4 px-5 py-4 transition-opacity duration-700"
+              style={{ opacity: on ? 0.55 : 1, transitionDelay: `${900 + i * 120}ms` }}
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-white/60">
-                <t.icon className="h-4 w-4" />
-              </span>
               <div>
-                <div className="text-[14px] font-medium text-white/85">{t.name}</div>
-                <div className="font-code text-[10.5px] text-white/35">{t.sub}</div>
+                <p className="text-[14.5px] text-white/85">{t.name}</p>
+                <p className="mt-0.5 font-code text-[11.5px] text-white/40">{t.detail}</p>
               </div>
-            </div>
+              <span className="rounded border border-dashed border-white/15 px-2 py-0.5 font-code text-[10.5px] text-white/40">{t.logs}</span>
+            </li>
           ))}
-
-          <div ref={coreRef} className="absolute left-1/2 top-1/2 w-[min(420px,90%)] -translate-x-1/2 -translate-y-1/2">
-            <div className="rounded-[24px] bg-[#0a0a0a] p-6 shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.45),0_0_80px_-10px_hsl(var(--primary)/0.5)]">
-              <div className="flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.16em] text-primary">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" /> One workspace
-              </div>
-              <div className="mt-3 font-sora text-[24px] font-medium tracking-[-0.03em]">Send · test · verify · trace</div>
-              <div className="mt-4 grid grid-cols-4 gap-2">
-                {TOOLS.map((t) => (
-                  <span key={t.name} className="grid h-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                    <t.icon className="h-4 w-4" />
-                  </span>
-                ))}
-              </div>
-              <div className="mt-4 font-code text-[11px] text-white/40">one set of logs for all of it</div>
-            </div>
-          </div>
-        </div>
+        </ul>
       </div>
-    </section>
+
+      <div className={cn(CARD, "overflow-hidden border-primary/40")}>
+        <div className="flex items-center justify-between border-b border-[#262626] px-5 py-3.5">
+          <span className="font-code text-[11px] uppercase tracking-[0.12em] text-primary">In MailVoidr</span>
+          <span className="font-code text-[11px] text-white/30">1 workspace · 1 log</span>
+        </div>
+        <ol className="relative px-5 py-4">
+          <span aria-hidden className="absolute bottom-7 left-[27px] top-7 w-px bg-[#2b2b2b]" />
+          {ABOUT_BEFORE.after.map((row, i) => (
+            <li
+              key={row.event}
+              className="relative flex items-center gap-4 py-2.5 transition-[opacity,transform] duration-500"
+              style={{
+                opacity: on ? 1 : 0,
+                transform: on ? "none" : "translateY(6px)",
+                transitionDelay: `${i * 160}ms`,
+              }}
+            >
+              <span className="relative z-10 h-[9px] w-[9px] shrink-0 rounded-full bg-primary shadow-[0_0_0_4px_#161616]" />
+              <span className="w-[68px] shrink-0 font-code text-[11.5px] text-white/35">{row.time}</span>
+              <span className="min-w-0 flex-1 truncate font-code text-[12.5px] text-white/90">{row.event}</span>
+              <span className="hidden shrink-0 font-code text-[11.5px] text-primary sm:inline">{row.note}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="border-t border-[#262626] px-5 py-3 text-[11.5px] text-white/30">Example email.</p>
+      </div>
+    </div>
   );
 }
 
 export default function About() {
   useScrollTriggerRefresh();
-  const [origin, building, early] = ABOUT_HERO.paragraphs;
 
   return (
     <MarketingLayout immersive>
-      <PageHero
-        testId="about-hero"
-        eyebrow="About"
-        title={ABOUT_HERO.title}
-        muted={ABOUT_HERO.titleMuted}
-        subtitle={origin}
-        visual={<ShippedCard />}
-        actions={
-          <>
-            <MagneticButton to={ABOUT_CTA.primaryHref}>
-              {ABOUT_CTA.primaryLabel} <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-            </MagneticButton>
-            <MagneticButton to={ABOUT_CTA.contactHref} variant="ghost">
-              {ABOUT_CTA.contactLabel}
-            </MagneticButton>
-          </>
-        }
-      />
+      {/* Hero: the founder's letter */}
+      <section data-testid="about-hero" className="relative px-5 pb-16 pt-36 text-white md:px-10 md:pt-44">
+        <div className="mx-auto max-w-[1400px]">
+          <SectionLabel>{ABOUT_HERO.eyebrow}</SectionLabel>
+          <h1 className="mt-6 font-sora text-[clamp(2.5rem,5.2vw,4.25rem)] font-medium leading-[1.04] tracking-[-0.045em]">
+            <RevealText as="span" onMount delay={0.05} className="block" text={ABOUT_HERO.title} />
+            <RevealText as="span" onMount delay={0.2} className="block text-white/40" text={ABOUT_HERO.titleMuted} />
+          </h1>
+          <div className="mt-20 md:mt-28">
+            <FounderLetter />
+          </div>
+        </div>
 
-      <Convergence />
+        <Reveal className="mx-auto mt-24 max-w-[1400px] md:mt-32">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#2b2b2b] bg-[#2b2b2b] lg:grid-cols-4">
+            {ABOUT_FACTS.map(([value, label]) => (
+              <div key={label} className="bg-[#161616] px-5 py-6 md:px-6">
+                <dt className="sr-only">{label}</dt>
+                <dd className="font-sora text-[clamp(1.6rem,2.6vw,2.2rem)] font-medium leading-none tracking-[-0.04em]">{value}</dd>
+                <dd className="mt-2.5 text-[13px] text-white/45">{label}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </section>
 
-      <Statement text={building} highlight={new Set(["one", "workspace", "signed", "webhooks."])} testId="about-statement" />
-
-      <section className="relative px-5 pb-24 text-white md:px-10">
-        <div className="mx-auto grid max-w-[1400px] gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {ABOUT_METRICS.map(([value, label], i) => (
-            <Reveal key={label} delay={i * 0.07}>
-              <SpotlightCard className="h-full">
-                <div className="font-sora text-[clamp(1.9rem,3vw,2.6rem)] font-medium leading-none tracking-[-0.04em] text-white">{value}</div>
-                <div className="mt-3 font-code text-[11px] uppercase tracking-[0.14em] text-white/40">{label}</div>
-              </SpotlightCard>
-            </Reveal>
-          ))}
+      {/* Why it exists */}
+      <section data-testid="about-why" className="relative px-5 py-24 text-white md:px-10 md:py-32">
+        <div className="mx-auto max-w-[1400px]">
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+            <div>
+              <SectionLabel>{ABOUT_BEFORE.eyebrow}</SectionLabel>
+              <RevealText as="h2" className={cn("mt-4 max-w-[16ch]", H2)} text={ABOUT_BEFORE.title} />
+            </div>
+            <p className="max-w-md text-[15px] leading-relaxed text-white/50 lg:justify-self-end">{ABOUT_BEFORE.body}</p>
+          </div>
+          <BeforeAfter />
         </div>
       </section>
 
-      <section className="relative px-5 py-24 text-white md:px-10">
-        <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-end">
-            <RevealText
-              as="h2"
-              className="max-w-[14ch] font-sora text-[clamp(2rem,4.2vw,3.5rem)] font-medium leading-[1.02] tracking-[-0.045em]"
-              text="What we focus on."
-            />
-            <p className="max-w-md text-[15.5px] leading-relaxed text-white/50 lg:ml-auto">{early}</p>
+      {/* What works today */}
+      <section data-testid="about-shipped" className="relative px-5 py-24 text-white md:px-10 md:py-32">
+        <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div>
+            <div className="lg:sticky lg:top-32">
+              <SectionLabel>{ABOUT_SHIPPED.eyebrow}</SectionLabel>
+              <RevealText as="h2" className={cn("mt-4 max-w-[12ch]", H2)} text={ABOUT_SHIPPED.title} />
+              <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/50">{ABOUT_SHIPPED.body}</p>
+            </div>
           </div>
-          <div className="mt-14 grid gap-3 md:grid-cols-3">
-            {ABOUT_FOCUS.map((item, i) => (
-              <Reveal key={item.title} delay={i * 0.08}>
-                <SpotlightCard className="h-full">
-                  <div className="font-code text-[11px] text-primary">{String(i + 1).padStart(2, "0")}</div>
-                  <h3 className="mt-5 font-sora text-[20px] font-medium tracking-[-0.02em]">{item.title}</h3>
+          <Reveal>
+            <ul className={cn(CARD, "divide-y divide-[#262626]")}>
+              {ABOUT_SHIPPED.items.map((item) => {
+                const shipped = item.status === "shipped";
+                return (
+                  <li key={item.name} className="flex items-center gap-3 px-5 py-4">
+                    <span
+                      className={cn(
+                        "grid h-5 w-5 shrink-0 place-items-center rounded-full",
+                        shipped ? "bg-primary/15 text-primary" : "border border-dashed border-white/25",
+                      )}
+                    >
+                      {shipped ? <Check className="h-3 w-3" /> : null}
+                    </span>
+                    <span className={cn("text-[14.5px]", shipped ? "text-white/85" : "text-white/55")}>{item.name}</span>
+                    <span
+                      className={cn(
+                        "ml-auto shrink-0 rounded border px-1.5 py-0.5 font-code text-[10px] uppercase tracking-wider",
+                        shipped ? "border-primary/30 text-primary" : "border-amber-300/30 text-amber-200/80",
+                      )}
+                    >
+                      {shipped ? "Shipped" : "Coming"}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* How we build */}
+      <section data-testid="about-focus" className="relative px-5 py-24 text-white md:px-10 md:py-32">
+        <div className="mx-auto max-w-[1400px]">
+          <SectionLabel>{ABOUT_FOCUS.eyebrow}</SectionLabel>
+          <RevealText as="h2" className={cn("mt-4", H2)} text={ABOUT_FOCUS.title} />
+          <div className="mt-12 grid gap-3 md:grid-cols-3">
+            {ABOUT_FOCUS.items.map((item, i) => (
+              <Reveal key={item.title} delay={i * 0.06} className="h-full">
+                <div className={cn(CARD, "h-full p-6 transition-colors duration-300 hover:border-white/20 md:p-7")}>
+                  <p className="font-code text-[11.5px] text-primary">{String(i + 1).padStart(2, "0")}</p>
+                  <h3 className="mt-6 text-[18px] font-medium tracking-[-0.01em]">{item.title}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-white/50">{item.body}</p>
-                </SpotlightCard>
+                </div>
               </Reveal>
             ))}
           </div>
-          <p className="mt-10 text-[14px] text-white/45">
-            Prefer to read first?{" "}
-            <Link to={ABOUT_CTA.secondaryHref} className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
-              <Terminal className="h-3.5 w-3.5" /> {ABOUT_CTA.secondaryLabel}
-            </Link>
-          </p>
         </div>
       </section>
 
-      <FinalCta title={`${ABOUT_CTA.title}.`} body={ABOUT_CTA.body} testId="about-cta" />
+      <SimpleCta testId="about-cta" title={ABOUT_CTA.title} note={ABOUT_CTA.note} secondary={{ to: "/contact", label: "Contact us" }} />
     </MarketingLayout>
   );
 }
