@@ -138,7 +138,7 @@ export default function EmailLogs() {
               data-testid="logs-export"
               disabled={exporting}
               onClick={handleExport}
-              className="inline-flex items-center gap-1.5 border border-border bg-card rounded-md px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 border border-border rounded-md px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-60 bg-muted/70 hover:border-foreground/25"
             >
               {exporting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
               Export
@@ -147,7 +147,7 @@ export default function EmailLogs() {
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="inline-flex items-center gap-1.5 border border-border bg-card rounded-md px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 border border-border rounded-md px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-60 bg-muted/70 hover:border-foreground/25"
             >
               {isFetching ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
               Refresh
@@ -314,7 +314,7 @@ export default function EmailLogs() {
               data-testid="logs-page-prev"
               disabled={currentPage <= 1 || isFetching}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1.5 border border-border bg-card rounded-md px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 border border-border rounded-md px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed bg-muted/70 hover:border-foreground/25"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Previous
@@ -324,7 +324,7 @@ export default function EmailLogs() {
               data-testid="logs-page-next"
               disabled={currentPage >= lastPage || isFetching}
               onClick={() => setPage((p) => p + 1)}
-              className="inline-flex items-center gap-1.5 border border-border bg-card rounded-md px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 border border-border rounded-md px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed bg-muted/70 hover:border-foreground/25"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" />
@@ -417,7 +417,7 @@ function LogDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             data-testid="log-retry"
             disabled={!canRetry || retry.isPending}
             onClick={handleRetry}
-            className="inline-flex items-center gap-1.5 border border-border rounded-md px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 border border-border rounded-md px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed bg-muted/70 hover:border-foreground/25"
           >
             {retry.isPending && <Loader2 className="h-3 w-3 animate-spin" />}
             Retry

@@ -7,7 +7,7 @@ import { BILLING_CHECK } from "@/content/marketing/pricing";
 const SAMPLE = {
   plan: "Starter",
   renews: "Ends 14 Jan 2027",
-  price: "$20 / mo",
+  price: "$15 / mo",
   rows: [
     { label: "Emails", used: 31_204, limit: 50_000 },
     { label: "Domains", used: 3, limit: 10 },

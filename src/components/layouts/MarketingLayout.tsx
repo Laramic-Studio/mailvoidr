@@ -26,7 +26,7 @@ import { ProductMenu } from "@/components/marketing/ProductMenu";
 import { LayoutDashboard, Menu } from "lucide-react";
 import Footer from "./footer";
 import { PageFrame } from "@/components/marketing/PageFrame";
-import { Blobatar } from "blobatar/react";
+import { UserAvatar } from "@/components/BoringAvatar";
 import { useSmoothScroll } from "@/components/marketing/landing/useSmoothScroll";
 
 export function MarketingLayout({
@@ -216,12 +216,7 @@ export function MarketingLayout({
                           <AvatarImage src={user.avatar_url} alt={user.name} />
                         </Avatar>
                       ) : (
-                        <Blobatar
-                          name={"keanu"}
-                          animate="always"
-                          className=""
-                          size={40}
-                        />
+                        <UserAvatar name={user?.email ?? user?.name ?? "user"} size={32} />
                       )}
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56">

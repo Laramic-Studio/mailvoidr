@@ -303,7 +303,7 @@ export default function Pricing() {
                   <Fragment key={g.group}>
                     <tr>
                       <td className="sticky left-0 z-10 bg-[#161616] px-5 pb-2 pt-7 text-[13px] font-medium text-white">{g.group}</td>
-                      <td colSpan={5} />
+                      <td colSpan={PRICING_TIERS.length} />
                     </tr>
                     {g.rows.map((row) => (
                       <tr key={row[0]} className="border-b border-[#222] transition-colors last:border-0 hover:bg-white/[0.02]">

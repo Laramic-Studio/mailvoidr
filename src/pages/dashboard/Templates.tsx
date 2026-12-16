@@ -93,7 +93,7 @@ export default function Templates() {
           <>
             <Link
               to="/dashboard/templates/marketplace"
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] hover:bg-accent"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
             >
               <Store className="h-3 w-3" /> Marketplace
             </Link>
@@ -101,7 +101,7 @@ export default function Templates() {
               type="button"
               data-testid="template-create"
               onClick={() => setShowCreate(true)}
-              className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-[13px] font-medium hover:bg-primary/90"
+              className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
             >
               <Plus className="h-3 w-3" /> New template
             </button>
@@ -265,7 +265,7 @@ export default function Templates() {
                 type="button"
                 disabled={create.isPending}
                 onClick={handleCreate}
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium disabled:opacity-60 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
               >
                 {create.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
                 Create &amp; open editor

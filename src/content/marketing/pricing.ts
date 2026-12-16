@@ -1,3 +1,4 @@
+/** Prices mirror server/config/billing.php (tiers), which does the real quoting. */
 export const PRICING_HERO = {
   eyebrow: 'Pricing',
   title: 'Pay for what you send.',
@@ -9,14 +10,14 @@ export const PRICING_HERO = {
 export const PRICING_ESTIMATE = {
   eyebrow: 'Estimate your bill',
   title: 'Slide to your monthly volume.',
-  body: 'We quote the cheapest plan for that volume. Above a plan’s included emails, each extra 10,000 adds $8, and we move you up a plan when that costs less.',
+  body: 'We quote the cheapest plan for that volume. Above a plan’s included emails, each extra 10,000 adds $3 (₦4,000), and we move you up a plan when that costs less.',
 };
 
 export const PRICING_EXTRAS = {
   topup: {
     title: 'Extra emails',
-    price: '$8',
-    unit: 'per 10,000 emails',
+    price: '$3',
+    unit: 'per 10,000 emails (₦4,000)',
     lines: [
       'Buy them from Billing on any paid plan.',
       'They last until your current billing period ends.',
@@ -37,29 +38,20 @@ export const BILLING_CHECK = {
   note: 'Sample workspace. Figures are illustrative.',
 } as const;
 
-export const OVERAGE_PER_10K = 8;
+export const OVERAGE_PER_10K = 3;
 export const ANNUAL_MONTHS_CHARGED = 10;
 export const FREE_VOLUME_LIMIT = 3_000;
-export const ENTERPRISE_VOLUME_THRESHOLD = 1_000_000;
+/** Scale includes 1M, so Enterprise starts past it (the "1M+" step). */
+export const ENTERPRISE_VOLUME_THRESHOLD = 1_500_000;
 
-export const VOLUME_STEPS = [
-  3_000,
-  10_000,
-  30_000,
-  50_000,
-  75_000,
-  100_000,
-  250_000,
-  300_000,
-  500_000,
-  750_000,
-  1_000_000,
-] as const;
+export const VOLUME_STEPS: readonly number[] = [
+  3_000, 10_000, 30_000, 50_000, 100_000, 250_000, 500_000, 750_000, 1_000_000, 1_500_000,
+];
 
 /** Default slider step — 50K / Starter anchor. */
 export const DEFAULT_VOLUME_STEP_INDEX = 3;
 
-export type PlanSlug = 'free' | 'starter' | 'growth' | 'scale' | 'enterprise';
+export type PlanSlug = 'free' | 'lite' | 'starter' | 'growth' | 'scale' | 'enterprise';
 
 export interface PricingTier {
   slug: PlanSlug;
@@ -93,11 +85,31 @@ export const PRICING_TIERS: PricingTier[] = [
     ],
   },
   {
+    slug: 'lite',
+    name: 'Lite',
+    blurb: 'Side projects and small apps going live.',
+    includedEmails: 10_000,
+    priceMonthly: 3,
+    highlights: ['30 sends a minute', 'Webhooks and templates', '14-day email logs'],
+    features: [
+      '10,000 emails / month',
+      '30 sends / minute',
+      '3 verified domains',
+      '20 virtual inboxes',
+      '3,000 sandbox tests / month',
+      'Templates + marketplace',
+      'Webhooks',
+      'Advanced analytics + geo',
+      '14-day log retention',
+      '2 team members',
+    ],
+  },
+  {
     slug: 'starter',
     name: 'Starter',
     blurb: 'Production apps and early-stage startups.',
     includedEmails: 50_000,
-    priceMonthly: 20,
+    priceMonthly: 15,
     popular: true,
     highlights: ['60 sends a minute', 'Webhooks, templates and analytics', '30-day email logs'],
     features: [
@@ -121,7 +133,7 @@ export const PRICING_TIERS: PricingTier[] = [
     name: 'Growth',
     blurb: 'Growing SaaS teams and agencies.',
     includedEmails: 250_000,
-    priceMonthly: 89,
+    priceMonthly: 59,
     highlights: ['300 sends a minute', 'Unlimited sandbox testing', 'Team roles, 90-day logs'],
     features: [
       '250,000 emails / month',
@@ -140,11 +152,11 @@ export const PRICING_TIERS: PricingTier[] = [
     slug: 'scale',
     name: 'Scale',
     blurb: 'High-volume production systems.',
-    includedEmails: 750_000,
-    priceMonthly: 199,
+    includedEmails: 1_000_000,
+    priceMonthly: 179,
     highlights: ['1,000 sends a minute', 'Unlimited domains and inboxes', 'Audit log, 180-day logs'],
     features: [
-      '750,000 emails / month',
+      '1,000,000 emails / month',
       '1,000 sends / minute',
       'Unlimited domains + inboxes',
       'Unlimited sandbox testing',
@@ -159,7 +171,7 @@ export const PRICING_TIERS: PricingTier[] = [
     slug: 'enterprise',
     name: 'Enterprise',
     blurb: 'Very high volume and custom terms.',
-    includedEmails: 1_000_000,
+    includedEmails: 1_500_000,
     priceMonthly: null,
     highlights: ['2,000 sends a minute', 'Custom volume pricing', 'Hands-on onboarding'],
     features: [
@@ -172,84 +184,29 @@ export const PRICING_TIERS: PricingTier[] = [
   },
 ];
 
-const STARTER_ANCHOR = { volume: 50_000, price: 20 };
-const GROWTH_ANCHOR = { volume: 250_000, price: 89 };
-const SCALE_ANCHOR = { volume: 750_000, price: 199 };
-
-/** Starter band step prices (volume → monthly USD). */
-export const STARTER_STEP_PRICES: ReadonlyArray<{ volume: number; price: number }> = [
-  { volume: 10_000, price: 10 },
-  { volume: 30_000, price: 15 },
-  { volume: 50_000, price: 20 },
+/** Paid tiers in quote order: included volume and monthly USD. */
+const QUOTE_TIERS: ReadonlyArray<{ tier: PlanSlug; volume: number; price: number }> = [
+  { tier: 'lite', volume: 10_000, price: 3 },
+  { tier: 'starter', volume: 50_000, price: 15 },
+  { tier: 'growth', volume: 250_000, price: 59 },
+  { tier: 'scale', volume: 1_000_000, price: 179 },
 ];
-
-/** Exact-volume package prices that beat formula/overage quotes. */
-export const VOLUME_STEP_OVERRIDES: ReadonlyArray<{
-  volume: number;
-  price: number;
-  tier: PlanSlug;
-}> = [{ volume: 500_000, price: 150, tier: 'growth' }];
 
 export interface PricingQuote {
   price: number | null;
   tier: PlanSlug;
 }
 
-function starterBandPrice(volume: number): number {
-  for (const step of STARTER_STEP_PRICES) {
-    if (volume <= step.volume) return step.price;
-  }
-  return STARTER_ANCHOR.price;
-}
-
-function overagePrice(base: number, fromVolume: number, volume: number): number {
-  return base + Math.ceil((volume - fromVolume) / 10_000) * OVERAGE_PER_10K;
-}
-
-/** Pick the cheapest valid plan quote — snaps up when the next tier is cheaper than overage. */
+/** Mirrors PlanQuoteService::quote — cheapest wins, the bigger tier on a tie. */
 export function resolvePricingQuote(volume: number): PricingQuote {
   if (volume <= FREE_VOLUME_LIMIT) return { price: 0, tier: 'free' };
-
-  const options: PricingQuote[] = [];
-
-  if (volume <= STARTER_ANCHOR.volume) {
-    options.push({ tier: 'starter', price: starterBandPrice(volume) });
-  } else {
-    options.push({
-      tier: 'starter',
-      price: overagePrice(STARTER_ANCHOR.price, STARTER_ANCHOR.volume, volume),
-    });
+  if (volume > QUOTE_TIERS[QUOTE_TIERS.length - 1].volume) return { price: null, tier: 'enterprise' };
+  let best: PricingQuote = { price: Infinity, tier: 'lite' };
+  for (const t of QUOTE_TIERS) {
+    const price = t.price + Math.max(0, Math.ceil((volume - t.volume) / 10_000)) * OVERAGE_PER_10K;
+    if (best.price === null || price <= best.price) best = { price, tier: t.tier };
   }
-
-  if (volume >= STARTER_ANCHOR.volume) {
-    if (volume <= GROWTH_ANCHOR.volume) {
-      options.push({ tier: 'growth', price: GROWTH_ANCHOR.price });
-    } else {
-      options.push({
-        tier: 'growth',
-        price: overagePrice(GROWTH_ANCHOR.price, GROWTH_ANCHOR.volume, volume),
-      });
-    }
-  }
-
-  if (volume >= GROWTH_ANCHOR.volume && volume <= SCALE_ANCHOR.volume) {
-    options.push({ tier: 'scale', price: SCALE_ANCHOR.price });
-  } else if (volume > SCALE_ANCHOR.volume) {
-    options.push({
-      tier: 'scale',
-      price: overagePrice(SCALE_ANCHOR.price, SCALE_ANCHOR.volume, volume),
-    });
-  }
-
-  for (const override of VOLUME_STEP_OVERRIDES) {
-    if (override.volume === volume) {
-      options.push({ tier: override.tier, price: override.price });
-    }
-  }
-
-  return options.reduce((best, option) =>
-    option.price !== null && best.price !== null && option.price < best.price ? option : best,
-  );
+  return best;
 }
 
 export function priceForVolume(volume: number): number | null {
@@ -281,50 +238,52 @@ export function displayPrice(monthly: number | null, annual: boolean): string {
   return `$${amount}`;
 }
 
-export const PRICING_COMPARE = [
+type CompareGroup = { group: string; rows: ReadonlyArray<readonly [string, ...(string | boolean)[]]> };
+
+export const PRICING_COMPARE: ReadonlyArray<CompareGroup> = [
   {
     group: 'Platform',
     rows: [
-      ['Production send (API + SMTP)', true, true, true, true, true],
-      ['Sandbox inbox + spam/HTML checks', true, true, true, true, true],
-      ['Sandbox tests / month', '3K', '3K', 'Unlimited', 'Unlimited', 'Unlimited'],
-      ['Virtual inboxes', true, true, true, true, true],
-      ['Domain verification', true, true, true, true, true],
-      ['Templates + marketplace', false, true, true, true, true],
-      ['Webhooks', false, true, true, true, true],
-      ['Newsletters + campaigns', true, true, true, true, true],
-      ['Newsletter subscribers', '3K', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited'],
+      ['Production send (API + SMTP)', true, true, true, true, true, true],
+      ['Sandbox inbox + spam/HTML checks', true, true, true, true, true, true],
+      ['Sandbox tests / month', '3K', '3K', '3K', 'Unlimited', 'Unlimited', 'Unlimited'],
+      ['Virtual inboxes', true, true, true, true, true, true],
+      ['Domain verification', true, true, true, true, true, true],
+      ['Templates + marketplace', false, true, true, true, true, true],
+      ['Webhooks', false, true, true, true, true, true],
+      ['Newsletters + campaigns', true, true, true, true, true, true],
+      ['Newsletter subscribers', '3K', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited'],
     ],
   },
   {
     group: 'Sending',
     rows: [
-      ['Monthly email volume', '3K', '50K', '250K', '750K', '1M+'],
-      ['Send rate limit', '5 / min', '60 / min', '300 / min', '1,000 / min', '2,000 / min'],
-      ['Verified domains', '1', '10', '100', 'Unlimited', 'Unlimited'],
-      ['Virtual inbox limit', '5', '100', 'Unlimited', 'Unlimited', 'Unlimited'],
+      ['Monthly email volume', '3K', '10K', '50K', '250K', '1M', '1M+'],
+      ['Send rate limit', '5 / min', '30 / min', '60 / min', '300 / min', '1,000 / min', '2,000 / min'],
+      ['Verified domains', '1', '3', '10', '100', 'Unlimited', 'Unlimited'],
+      ['Virtual inbox limit', '5', '20', '100', 'Unlimited', 'Unlimited', 'Unlimited'],
     ],
   },
   {
     group: 'Team & ops',
     rows: [
-      ['Team members', '1', '5', '25', 'Unlimited', 'Unlimited'],
-      ['Roles & permissions', false, false, true, true, true],
-      ['Webhook replay', false, true, true, true, true],
-      ['Email search', false, true, true, true, true],
-      ['Audit log', false, false, false, true, true],
+      ['Team members', '1', '2', '5', '25', 'Unlimited', 'Unlimited'],
+      ['Roles & permissions', false, false, false, true, true, true],
+      ['Webhook replay', false, false, true, true, true, true],
+      ['Email search', false, false, true, true, true, true],
+      ['Audit log', false, false, false, false, true, true],
     ],
   },
   {
     group: 'Reliability',
     rows: [
-      ['Log retention', '7 days', '30 days', '90 days', '180 days', 'Custom'],
-      ['Analytics', false, 'Advanced', 'Advanced', 'Advanced', 'Advanced'],
+      ['Log retention', '7 days', '14 days', '30 days', '90 days', '180 days', 'Custom'],
+      ['Analytics', false, 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced'],
     ],
   },
-] as const;
+];
 
-export const PRICING_FAQ = [
+export const PRICING_FAQ: ReadonlyArray<readonly [string, string]> = [
   [
     'Why one pricing page instead of separate send / sandbox tabs?',
     'Mailvoidr bundles production delivery, sandbox testing, and virtual inboxes. Competitors like Mailtrap split those into separate products — we include sandbox and virtual inboxes so you do not pay twice.',
@@ -335,11 +294,11 @@ export const PRICING_FAQ = [
   ],
   [
     'Is there a send rate limit?',
-    'Yes, every plan has a per-minute limit: 5 on Free, 60 on Starter, 300 on Growth, 1,000 on Scale, and 2,000 on Enterprise. Need more? Contact us.',
+    'Yes, every plan has a per-minute limit: 5 on Free, 30 on Lite, 60 on Starter, 300 on Growth, 1,000 on Scale, and 2,000 on Enterprise. Need more? Contact us.',
   ],
   [
     'How does the volume slider work?',
-    'Pick your monthly send volume. 3K is Free. Starter steps are 10K ($10), 30K ($15), and 50K ($20). Package steps like 500K ($150) apply when cheaper. Between steps, each extra 10K adds $8 to the monthly price, and we move you to the next tier when that costs less. You choose your volume when you pay, and sending pauses at that volume until your next period or an upgrade.',
+    'Pick your monthly send volume. 3K is Free. Lite is 10K for $3 (₦3,000), Starter 50K for $15 (₦18,000), Growth 250K for $59 (₦70,000) and Scale 1M for $179 (₦220,000). Between plans, each extra 10K adds $3 (₦4,000), and we move you up a plan when that costs less. You choose your volume when you pay, and sending pauses at that volume until your next period or an upgrade.',
   ],
   [
     'Can I pick a volume between plan anchors?',
@@ -347,7 +306,7 @@ export const PRICING_FAQ = [
   ],
   [
     'Is sandbox testing metered separately?',
-    'Yes on Free and Starter — each plan includes 3,000 sandbox captures per month (API test sends and SMTP test inbox). Growth and above are unlimited. Production sends still drive the volume slider.',
+    'Yes on Free, Lite and Starter — each plan includes 3,000 sandbox captures per month (API test sends and SMTP test inbox). Growth and above are unlimited. Production sends still drive the volume slider.',
   ],
   [
     'Can I send newsletters and campaigns?',
@@ -355,7 +314,7 @@ export const PRICING_FAQ = [
   ],
   [
     'Can I add emails mid-month?',
-    'Yes, on paid plans. Extra emails cost $8 per 10,000 and last until your current billing period ends. Buy them from Billing.',
+    'Yes, on paid plans. Extra emails cost $3 (₦4,000) per 10,000 and last until your current billing period ends. Buy them from Billing.',
   ],
   [
     'Annual discount?',
@@ -365,7 +324,8 @@ export const PRICING_FAQ = [
     'Do plans renew automatically?',
     'Not yet. A paid plan runs for the month or year you pay for, and we remind you before it ends so you can renew from Billing.',
   ],
-] as const;
+];
+
 
 /**
  * Naira vs dollar billing on the pricing page. Dollar-billed amounts use these

@@ -16,8 +16,6 @@ import {
   FileCode2,
   Globe,
   KeyRound,
-  RefreshCw,
-  Send,
   Sparkles,
   Users,
   Webhook,
@@ -133,28 +131,6 @@ export default function DashboardOverview() {
         eyebrow="Dashboard"
         title="Overview"
         description="Real-time view of your sending, deliverability, and platform usage across all domains."
-        actions={
-          <>
-            <button
-              type="button"
-              data-testid="overview-refresh"
-              disabled={isFetching}
-              onClick={() => refetch()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] transition-colors hover:bg-accent disabled:opacity-60"
-            >
-              <RefreshCw className={`h-3 w-3 ${isFetching ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-            <Link
-              to="/dashboard/send"
-              data-testid="overview-send-btn"
-              data-press
-              className="group/send inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.18)] transition-[background-color,box-shadow] duration-200 hover:bg-primary/90 hover:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.22),0_4px_14px_-4px_hsl(var(--primary)/0.5)]"
-            >
-              <Send className="h-3 w-3 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/send:-translate-y-px group-hover/send:translate-x-0.5" /> Send email
-            </Link>
-          </>
-        }
       />
 
       {isLoading ? (

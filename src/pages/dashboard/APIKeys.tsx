@@ -7,9 +7,6 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { ApiKeyCreateDialog } from '@/components/dashboard/ApiKeyCreateDialog';
 import { ApiKeyRevealDialog } from '@/components/dashboard/ApiKeyRevealDialog';
-import { AgentConnectPanel } from '@/components/dashboard/AgentConnectPanel';
-import { ConnectedApps } from '@/components/dashboard/ConnectedApps';
-import { MCP_ENABLED } from '@/lib/mcp';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useApiKeyMutations, useApiKeys } from '@/hooks/useApiKeys';
 import type { ApiKeyEnvironment } from '@/constants/api-keys';
@@ -353,7 +350,7 @@ export default function APIKeys() {
                   ? 'Enable live sending first'
                   : 'Select a workspace first'
             }
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
           >
             <Plus className="h-3 w-3" />
             Create {tab} key
@@ -388,8 +385,6 @@ export default function APIKeys() {
         />
       </Tabs>
 
-      {MCP_ENABLED && <AgentConnectPanel />}
-      {MCP_ENABLED && <ConnectedApps />}
     </DashboardLayout>
   );
 }

@@ -194,7 +194,16 @@ function DottedPlane() {
 }
 
 /** `hillsOnly` leaves out the mailbox, its trail and the plane (the footer draws the wordmark there). */
-export function HalftoneScene({ className, hillsOnly = false }: { className?: string; hillsOnly?: boolean }) {
+export function HalftoneScene({
+  className,
+  hillsOnly = false,
+  fadeClass = "from-black",
+}: {
+  className?: string;
+  hillsOnly?: boolean;
+  /** Tailwind `from-*` colour the top edge fades from: the background behind the scene. */
+  fadeClass?: string;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -234,7 +243,7 @@ export function HalftoneScene({ className, hillsOnly = false }: { className?: st
         <DottedEnvelope className="w-6" style={{ left: 40, top: 0, animationDelay: '-1.1s' }} />
         <DottedEnvelope className="w-5" style={{ left: 74, top: 26, animationDelay: '-2.2s' }} />
       </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black to-transparent" />
+      <div className={cn('pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b to-transparent', fadeClass)} />
     </div>
   );
 }

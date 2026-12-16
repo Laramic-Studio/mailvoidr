@@ -11,8 +11,8 @@ import {
 import {
   useWorkspaceMutations,
   useWorkspaces,
-  workspaceInitials,
 } from '@/hooks/useWorkspaces';
+import { WorkspaceAvatar } from '@/components/BoringAvatar';
 import { toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import type { Workspace } from '@/types';
@@ -89,15 +89,13 @@ export function WorkspaceSwitcher({ expanded = false }: WorkspaceSwitcherProps) 
             expanded ? 'w-full gap-2 px-2 py-1.5' : 'h-9 w-9 justify-center',
           )}
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary font-heading text-[10px] text-primary-foreground">
-            {isLoading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : active ? (
-              workspaceInitials(active.name)
-            ) : (
-              '—'
-            )}
-          </div>
+          {active && !isLoading ? (
+            <WorkspaceAvatar seed={active.id} />
+          ) : (
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] text-muted-foreground">
+              {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : '—'}
+            </div>
+          )}
 
           {!expanded ? null : (
             <>
@@ -119,10 +117,10 @@ export function WorkspaceSwitcher({ expanded = false }: WorkspaceSwitcherProps) 
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
-        className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[220px]"
+        className="w-[260px]"
         align="start"
-        side={expanded ? 'bottom' : 'right'}
-        sideOffset={expanded ? 4 : 8}
+        side="right"
+        sideOffset={8}
       >
         <DropdownMenuLabel className="label-heading">Workspaces</DropdownMenuLabel>
         {isLoading ? (
@@ -156,9 +154,7 @@ export function WorkspaceSwitcher({ expanded = false }: WorkspaceSwitcherProps) 
                 void handleSwitch(workspace.id);
               }}
             >
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted font-heading text-[10px]">
-                {workspaceInitials(workspace.name)}
-              </div>
+              <WorkspaceAvatar seed={workspace.id} />
               <div className="min-w-0 flex-1">
                 <WorkspaceMeta workspace={workspace} />
               </div>

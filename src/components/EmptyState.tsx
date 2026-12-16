@@ -103,7 +103,7 @@ export function EmptyStateButton({
   const className = cn(
     'inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-[13px] font-medium transition-[background-color,box-shadow,scale] duration-150 disabled:opacity-50',
     variant === 'primary'
-      ? 'bg-primary text-primary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.18)] hover:bg-primary/90 hover:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.22),0_4px_14px_-4px_hsl(var(--primary)/0.5)]'
+      ? 'border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]'
       : 'border border-border hover:bg-accent',
   );
   const content = (

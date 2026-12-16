@@ -134,7 +134,7 @@ export default function WhitelistedIps() {
               type="submit"
               data-testid="ip-whitelist-add"
               disabled={create.isPending}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-4 text-[13px] font-medium disabled:opacity-50 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
             >
               {create.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
               Add IP

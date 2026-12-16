@@ -204,7 +204,7 @@ function ProfileSection({ snapshot }: { snapshot: import('@/types').SettingsSnap
         </Avatar>
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25">
               <Upload className="h-3.5 w-3.5" />
               {uploadAvatar.isPending ? 'Uploading…' : 'Upload photo'}
               <input
@@ -393,7 +393,7 @@ function SecuritySection({ snapshot }: { snapshot: import('@/types').SettingsSna
               type="button"
               onClick={handleConfirmTwoFactor}
               disabled={confirmTwoFactor.isPending || setupCode.length < 6}
-              className="rounded-md bg-primary px-3 py-1.5 text-[13px] text-primary-foreground disabled:opacity-50"
+              className="inline-flex h-[34px] items-center rounded-md px-3.5 text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)] disabled:opacity-50"
             >
               Confirm 2FA
             </button>
@@ -689,7 +689,7 @@ function SaveButton({
       type="button"
       onClick={onClick}
       disabled={pending}
-      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-[13px] font-medium disabled:opacity-50 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
     >
       {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
       {label}

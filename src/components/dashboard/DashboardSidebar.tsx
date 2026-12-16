@@ -1,7 +1,8 @@
 import { useMemo, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { LayoutDashboardIcon } from "@/components/icons/layout-dashboard";
-import { ClipboardList, Mails, Megaphone, ScrollText } from "lucide-react";
+import { Bot, ClipboardList, Mails, Megaphone, ScrollText } from "lucide-react";
+import { MCP_ENABLED } from "@/lib/mcp";
 import { createNavIcon } from "@/components/icons/lucide-nav-icon";
 import { InboxIcon } from "@/components/icons/inbox";
 import { MailIcon } from "@/components/icons/mail";
@@ -51,80 +52,55 @@ const AudiencesIcon = createNavIcon(Mails);
 const FormsIcon = createNavIcon(ClipboardList);
 const CampaignsIcon = createNavIcon(Megaphone);
 const AuditLogIcon = createNavIcon(ScrollText);
+const McpIcon = createNavIcon(Bot);
 
-const NAV_GROUPS: { label: string; items: NavItemConfig[] }[] = [
+/**
+ * The dashboard's pages in one list, grouped by what you're doing.
+ * A group with no label sits at the top on its own.
+ */
+const NAV_GROUPS: { label?: string; items: NavItemConfig[] }[] = [
   {
-    label: "Workspace",
+    items: [{ to: "/dashboard", icon: LayoutDashboardIcon, label: "Overview", end: true }],
+  },
+  {
+    label: "Sending",
     items: [
-      {
-        to: "/dashboard",
-        icon: LayoutDashboardIcon,
-        label: "Overview",
-        end: true,
-      },
-      { to: "/dashboard/inbox", icon: InboxIcon, label: "Inbox" },
-      {
-        to: "/dashboard/virtual-emails",
-        icon: MailIcon,
-        label: "Virtual emails",
-      },
+      { to: "/dashboard/logs", icon: ListChecksIcon, label: "Email logs" },
+      { to: "/dashboard/analytics", icon: ChartColumnIncreasingIcon, label: "Analytics", feature: "analytics" },
+      { to: "/dashboard/templates", icon: FileCodeIcon, label: "Templates", feature: "templates" },
+    ],
+  },
+  {
+    label: "Testing",
+    items: [
+      { to: "/dashboard/inbox", icon: InboxIcon, label: "Sandbox inbox" },
+      { to: "/dashboard/virtual-emails", icon: MailIcon, label: "Virtual emails" },
     ],
   },
   {
     label: "Newsletters",
     items: [
-      { to: "/dashboard/audiences", icon: AudiencesIcon, label: "Audiences" },
-      { to: "/dashboard/forms", icon: FormsIcon, label: "Forms" },
       { to: "/dashboard/campaigns", icon: CampaignsIcon, label: "Campaigns" },
+      { to: "/dashboard/audiences", icon: AudiencesIcon, label: "Audiences" },
+      { to: "/dashboard/forms", icon: FormsIcon, label: "Signup forms" },
     ],
   },
   {
-    label: "Operate",
+    label: "Developers",
     items: [
-      { to: "/dashboard/domains", icon: GlobeIcon, label: "Domains" },
-      {
-        to: "/dashboard/ip-whitelist",
-        icon: ShieldCheckIcon,
-        label: "IP whitelist",
-      },
-      {
-        to: "/dashboard/analytics",
-        icon: ChartColumnIncreasingIcon,
-        label: "Analytics",
-        feature: "analytics",
-      },
-      { to: "/dashboard/logs", icon: ListChecksIcon, label: "Email Logs" },
-      {
-        to: "/dashboard/templates",
-        icon: FileCodeIcon,
-        label: "Templates",
-        feature: "templates",
-      },
-    ],
-  },
-  {
-    label: "Developer",
-    items: [
-      { to: "/dashboard/api-keys", icon: KeyRoundIcon, label: "API Keys" },
+      { to: "/dashboard/api-keys", icon: KeyRoundIcon, label: "API keys" },
+      ...(MCP_ENABLED ? [{ to: "/dashboard/mcp", icon: McpIcon, label: "MCP" }] : []),
       { to: "/dashboard/smtp", icon: ServerIcon, label: "SMTP" },
-      {
-        to: "/dashboard/webhooks",
-        icon: WebhookIcon,
-        label: "Webhooks",
-        feature: "webhooks",
-      },
+      { to: "/dashboard/webhooks", icon: WebhookIcon, label: "Webhooks", feature: "webhooks" },
+      { to: "/dashboard/domains", icon: GlobeIcon, label: "Domains" },
+      { to: "/dashboard/ip-whitelist", icon: ShieldCheckIcon, label: "IP whitelist" },
     ],
   },
   {
-    label: "Account",
+    label: "Workspace",
     items: [
       { to: "/dashboard/teams", icon: UsersIcon, label: "Team" },
-      {
-        to: "/dashboard/audit-log",
-        icon: AuditLogIcon,
-        label: "Audit log",
-        feature: "audit_logs",
-      },
+      { to: "/dashboard/audit-log", icon: AuditLogIcon, label: "Audit log", feature: "audit_logs" },
       { to: "/dashboard/billing", icon: CreditCardIcon, label: "Billing" },
       { to: "/dashboard/settings", icon: SettingsIcon, label: "Settings" },
     ],
@@ -170,11 +146,9 @@ function NavItem({
         const isActive = active && !badge;
         return cn(
           "relative flex items-center rounded-md text-[13px] transition-colors duration-150",
-          expanded
-            ? "mx-2 h-9 gap-2 px-2 w-auto"
-            : "h-9 w-9 justify-center mx-auto",
+          expanded ? "mx-2 h-8 gap-2.5 px-2.5" : "mx-auto h-9 w-9 justify-center",
           isActive
-            ? "bg-accent text-foreground font-medium"
+            ? "bg-accent font-medium text-foreground"
             : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
         );
       }}
@@ -192,14 +166,11 @@ function NavItem({
             <Icon
               ref={iconRef}
               size={16}
-              className={cn(
-                "shrink-0 transition-colors duration-150",
-                isActive && "text-primary",
-              )}
+              className={cn("shrink-0 transition-colors duration-150", isActive && "text-primary")}
             />
             {expanded && (
               <>
-                <span className="flex-1 min-w-0 truncate">{label}</span>
+                <span className="min-w-0 flex-1 truncate">{label}</span>
                 {badge && (
                   <span className="shrink-0 rounded border border-border px-1.5 font-mono text-[10px] text-muted-foreground">
                     {badge}
@@ -216,7 +187,7 @@ function NavItem({
   if (expanded) return <li>{link}</li>;
 
   return (
-    <li className="flex justify-center w-full">
+    <li className="flex w-full justify-center">
       <Tooltip delayDuration={0}>
         <TooltipTrigger asChild>{link}</TooltipTrigger>
         <TooltipContent side="right">{tooltip ?? label}</TooltipContent>
@@ -251,9 +222,7 @@ export function DashboardSidebar({
         ...group,
         items: group.items.flatMap((item) => {
           if (!item.feature) return [item];
-          if (featureFlags[item.feature as keyof typeof featureFlags]) {
-            return [item];
-          }
+          if (featureFlags[item.feature as keyof typeof featureFlags]) return [item];
           if (!SHOW_LOCKED_FEATURES) return [];
           return [
             {
@@ -269,71 +238,50 @@ export function DashboardSidebar({
     [featureFlags],
   );
 
+  const fade = `${SIDEBAR_TRANSITION_MS}ms ${SIDEBAR_EASE}`;
+
   return (
     <div
-      className={cn(
-        "flex h-full min-h-0 w-full flex-col overflow-hidden",
-        className,
-      )}
+      className={cn("flex h-full min-h-0 w-full flex-col overflow-hidden", className)}
       style={{ ["--sidebar-ease" as string]: SIDEBAR_EASE }}
     >
       {/* Workspace switcher */}
-      <div
-        className={cn(
-          "flex h-14 shrink-0 items-center justify-center",
-          expanded ? "px-2.5" : "px-0",
-        )}
-      >
+      <div className={cn("flex h-14 shrink-0 items-center justify-center", expanded ? "px-2.5" : "px-0")}>
         <WorkspaceSwitcher expanded={expanded} />
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 min-h-0 py-3 overflow-x-hidden overflow-y-auto scrollbar-none">
-        <div className={expanded ? "space-y-5" : "space-y-3"}>
-          {groups.map((group) => (
-            <div key={group.label}>
-              {/* Label animates in/out without layout jump */}
+      <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-2 scrollbar-none">
+        {groups.map((group, index) => (
+          <div key={group.label ?? "top"} className={cn(index > 0 && (expanded ? "mt-5" : "mt-2"))}>
+            {/* Collapsed: a short rule between groups. Open: the group's name. */}
+            {index > 0 && !expanded ? (
+              <div aria-hidden className="mx-auto mb-2 h-px w-5 bg-border" />
+            ) : null}
+            {group.label ? (
               <div
-                className="px-4 overflow-hidden font-medium label-mono whitespace-nowrap"
+                className="overflow-hidden whitespace-nowrap px-[18px] text-[11.5px] font-medium text-muted-foreground/70"
                 style={{
-                  fontSize: 10,
-                  letterSpacing: "0.1em",
-                  marginBottom: expanded ? 6 : 0,
+                  marginBottom: expanded ? 4 : 0,
                   opacity: expanded ? 1 : 0,
-                  maxHeight: expanded ? 24 : 0,
-                  transition: `opacity ${SIDEBAR_TRANSITION_MS}ms ${SIDEBAR_EASE}, max-height ${SIDEBAR_TRANSITION_MS}ms ${SIDEBAR_EASE}, margin-bottom ${SIDEBAR_TRANSITION_MS}ms ${SIDEBAR_EASE}`,
+                  maxHeight: expanded ? 20 : 0,
+                  transition: `opacity ${fade}, max-height ${fade}, margin-bottom ${fade}`,
                 }}
               >
                 {group.label}
               </div>
-              {/* ✅ Only center items when collapsed */}
-              <ul
-                className={cn(
-                  "space-y-0.5",
-                  !expanded && "flex flex-col items-center w-full",
-                )}
-              >
-                {group.items.map((item) => (
-                  <NavItem
-                    key={item.to}
-                    {...item}
-                    expanded={expanded}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+            ) : null}
+            <ul className={cn("space-y-px", !expanded && "flex w-full flex-col items-center gap-0.5 space-y-0")}>
+              {group.items.map((item) => (
+                <NavItem key={item.to} {...item} expanded={expanded} onNavigate={onNavigate} />
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
 
       {/* Footer: theme switcher */}
-      <div
-        className={cn(
-          "flex shrink-0 flex-col items-center gap-1 py-2.5",
-          expanded ? "px-2.5" : "px-0",
-        )}
-      >
+      <div className={cn("flex shrink-0 flex-col items-center gap-1 py-2.5", expanded ? "px-2.5" : "px-0")}>
         <SidebarThemeSwitcher expanded={expanded} />
       </div>
     </div>

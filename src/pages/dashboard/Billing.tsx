@@ -180,7 +180,7 @@ export default function Billing() {
         actions={
           <Link
             to="/pricing"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] hover:bg-accent"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
           >
             Compare plans
           </Link>
@@ -245,7 +245,7 @@ export default function Billing() {
                   data-testid="billing-enable-sending"
                   disabled={enableSending.isPending}
                   onClick={handleEnableSending}
-                  className="mt-4 inline-flex items-center rounded-md bg-primary px-4 py-2 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                  className="mt-4 inline-flex items-center rounded-md px-4 py-2 text-[13px] font-medium disabled:opacity-50 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
                 >
                   {enableSending.isPending ? 'Enabling…' : 'Enable live sending'}
                 </button>
@@ -411,7 +411,7 @@ export default function Billing() {
                   || !liveSendingEnabled
                 }
                 onClick={handleSubscribe}
-                className="mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 sm:w-auto"
+                className="mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-md px-4 py-2.5 text-sm font-medium disabled:opacity-50 sm:w-auto border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
               >
                 {checkout.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

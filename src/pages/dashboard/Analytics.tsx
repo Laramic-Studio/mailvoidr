@@ -531,7 +531,7 @@ export default function Analytics() {
               type="button"
               data-testid="analytics-period-toggle"
               onClick={() => setPeriodOpen((open) => !open)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] hover:bg-accent"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
             >
               <Calendar className="h-3 w-3" /> Last {period}
             </button>
@@ -590,7 +590,7 @@ export default function Analytics() {
                 data-testid="analytics-export-sends"
                 disabled={exporting !== null}
                 onClick={() => handleExport('sends')}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-60 bg-muted/70 hover:border-foreground/25"
               >
                 {exporting === 'sends' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
                 Export sends
@@ -600,7 +600,7 @@ export default function Analytics() {
                 data-testid="analytics-export-engagement"
                 disabled={exporting !== null}
                 onClick={() => handleExport('engagement')}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-60 bg-muted/70 hover:border-foreground/25"
               >
                 {exporting === 'engagement' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
                 Export engagement

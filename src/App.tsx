@@ -31,6 +31,7 @@ import Templates from "@/pages/dashboard/Templates";
 import TemplateMarketplace from "@/pages/dashboard/TemplateMarketplace";
 import TemplateDetail from "@/pages/dashboard/TemplateDetail";
 import APIKeys from "@/pages/dashboard/APIKeys";
+import MCP from "@/pages/dashboard/MCP";
 import Connect from "@/pages/connect/Connect";
 import { MCP_ENABLED } from "@/lib/mcp";
 import SMTP from "@/pages/dashboard/SMTP";
@@ -153,6 +154,7 @@ function App() {
               <Route path="/dashboard/templates" element={<Templates />} />
               <Route path="/dashboard/templates/:id" element={<TemplateDetail />} />
               <Route path="/dashboard/api-keys" element={<APIKeys />} />
+              {MCP_ENABLED && <Route path="/dashboard/mcp" element={<MCP />} />}
               <Route path="/dashboard/smtp" element={<SMTP />} />
               <Route path="/dashboard/webhooks" element={<Webhooks />} />
               <Route path="/dashboard/teams" element={<Teams />} />

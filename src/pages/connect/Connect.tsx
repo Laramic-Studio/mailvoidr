@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
-import { ChatGPT, ClaudeAI, GitHubCopilot } from 'developer-icons';
+import { AgentLogo } from '@/components/mcp/AgentLogo';
 import { ConnectLayout } from '@/components/layouts/ConnectLayout';
 import { authSecondaryButtonClass } from '@/components/auth/AuthField';
 import { SubmitButton } from '@/components/SubmitButton';
@@ -31,32 +31,6 @@ const CAN_DO = [
   'Read your send logs, analytics, domains and webhooks',
   'Write templates and draft newsletter campaigns',
 ];
-
-/** Logos we ship for well-known AI apps, matched on the app's name or where it sends you back. */
-const KNOWN_AGENTS = [
-  { match: /claude|anthropic/i, Icon: ClaudeAI },
-  { match: /chatgpt|openai/i, Icon: ChatGPT },
-  { match: /copilot/i, Icon: GitHubCopilot },
-] as const;
-
-function AgentLogo({ name, host, logo }: { name: string; host: string; logo: string | null }) {
-  const [logoFailed, setLogoFailed] = useState(false);
-  const known = KNOWN_AGENTS.find((agent) => agent.match.test(name) || agent.match.test(host));
-
-  if (known) return <known.Icon size={26} />;
-  if (logo && !logoFailed) {
-    return (
-      <img
-        src={logo}
-        alt=""
-        referrerPolicy="no-referrer"
-        className="h-7 w-7 rounded-md object-contain"
-        onError={() => setLogoFailed(true)}
-      />
-    );
-  }
-  return <span className="text-[18px] font-medium text-white">{name.trim().charAt(0).toUpperCase() || '?'}</span>;
-}
 
 /** The AI app and Mailvoidr, joined by a dotted line. */
 function ConnectionMark({ request }: { request: McpOAuthRequest }) {
@@ -220,7 +194,7 @@ export default function Connect() {
       </div>
 
       <p className="mt-5 text-center text-[12px] leading-relaxed text-white/35">
-        What the app reads is shared with its AI provider. Disconnect anytime under API keys.
+        What the app reads is shared with its AI provider. Disconnect anytime from the MCP page in your dashboard.
       </p>
     </ConnectLayout>
   );

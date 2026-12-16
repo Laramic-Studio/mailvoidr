@@ -1,3 +1,4 @@
+import { MCP_ENABLED } from '@/lib/mcp';
 export interface DashboardNavItem {
   to: string;
   label: string;
@@ -41,6 +42,7 @@ export const DASHBOARD_NAV_GROUPS: DashboardNavGroup[] = [
     label: 'Developer',
     items: [
       { to: '/dashboard/api-keys', label: 'API Keys' },
+      ...(MCP_ENABLED ? [{ to: '/dashboard/mcp', label: 'MCP' }] : []),
       { to: '/dashboard/smtp', label: 'SMTP' },
       { to: '/dashboard/webhooks', label: 'Webhooks' },
     ],

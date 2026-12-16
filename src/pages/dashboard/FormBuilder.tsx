@@ -220,7 +220,7 @@ function EmailPreview({ form }: { form: NewsletterForm }) {
       {email.logo_url ? <img src={email.logo_url} alt="" className="h-10 object-contain" /> : null}
       <p className="font-medium">{email.subject || 'Confirm your subscription'}</p>
       <p className="whitespace-pre-wrap text-muted-foreground">{email.body || 'Thanks for signing up. Confirm to finish.'}</p>
-      <div className="flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-primary-foreground">
+      <div className="flex items-center justify-center gap-2 rounded-md px-3 py-2 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]">
         {email.button_label || 'Confirm subscription'}
         <span className="inline-flex items-center gap-1 rounded-full bg-background/20 px-1.5 py-0.5 text-[10px]">
           <Lock className="h-3 w-3" aria-hidden /> Locked

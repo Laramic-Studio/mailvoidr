@@ -31,7 +31,7 @@ import { useUiStore } from "@/stores/ui-store";
 import { NewsletterImportWatcher } from "@/components/newsletter/NewsletterImportWatcher";
 import { cn } from "@/lib/utils";
 import { WorkspaceTwoFactorBanner } from "@/components/dashboard/WorkspaceTwoFactorBanner";
-import { Blobatar } from "@blobatar/react";
+import { UserAvatar } from "@/components/BoringAvatar";
 
 export function DashboardLayout({
   children,
@@ -168,12 +168,7 @@ export function DashboardLayout({
                       <AvatarImage src={user.avatar_url} alt={user.name} />
                     </Avatar>
                   ) : (
-                    <Blobatar
-                      name={"keanu"}
-                      animate="always"
-                      className=""
-                      size={400}
-                    />
+                    <UserAvatar name={user?.email ?? user?.name ?? "user"} size={32} />
                   )}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">

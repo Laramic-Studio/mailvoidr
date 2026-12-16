@@ -169,7 +169,7 @@ export default function Teams() {
                 type="button"
                 data-testid="team-invite"
                 onClick={() => setShowInvite(true)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
+                className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
               >
                 <UserPlus className="h-3 w-3" /> Invite member
               </button>
@@ -184,7 +184,7 @@ export default function Teams() {
                   aria-disabled="true"
                   title={inviteBlockedReason ?? undefined}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground',
+                    'inline-flex h-[34px] items-center gap-1.5 rounded-md px-3.5 text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]',
                     'cursor-not-allowed opacity-60',
                   )}
                 >

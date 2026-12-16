@@ -236,7 +236,7 @@ export default function Inbox() {
             onClick={handleEnable}
             disabled={enable.isPending}
             data-testid="inbox-enable"
-            className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            className="mt-6 inline-flex items-center gap-2 rounded-md px-4 py-2 text-[13px] font-medium disabled:opacity-50 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
           >
             {enable.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Enable inbox

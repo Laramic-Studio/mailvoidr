@@ -159,7 +159,7 @@ export default function Webhooks() {
             type="button"
             data-testid="webhook-create"
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
+            className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
           >
             <Plus className="h-3 w-3" /> New endpoint
           </button>
@@ -256,28 +256,28 @@ export default function Webhooks() {
                     <button
                       type="button"
                       onClick={() => handleTest(endpoint)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[12px] hover:bg-accent"
+                      className="inline-flex items-center gap-1 rounded-md border border-border px-3.5 h-[34px] text-[12px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
                     >
                       <Play className="h-3 w-3" /> Send test
                     </button>
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(endpoint)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[12px] hover:bg-accent"
+                      className="inline-flex items-center gap-1 rounded-md border border-border px-3.5 h-[34px] text-[12px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
                     >
                       {endpoint.status === 'active' ? 'Pause' : 'Resume'}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRotateSecret(endpoint)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[12px] hover:bg-accent"
+                      className="inline-flex items-center gap-1 rounded-md border border-border px-3.5 h-[34px] text-[12px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
                     >
                       <RotateCw className="h-3 w-3" /> Rotate secret
                     </button>
                     <button
                       type="button"
                       onClick={() => setEndpointToDelete(endpoint)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[12px] text-destructive hover:bg-accent"
+                      className="inline-flex items-center gap-1 rounded-md border border-border px-3.5 h-[34px] text-[12px] text-destructive hover:bg-accent bg-muted/70 hover:border-foreground/25"
                     >
                       Delete
                     </button>
@@ -465,7 +465,7 @@ export default function Webhooks() {
                 type="button"
                 disabled={create.isPending}
                 onClick={handleCreate}
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium disabled:opacity-60 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
               >
                 {create.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
                 Create endpoint
@@ -490,7 +490,7 @@ export default function Webhooks() {
             </div>
             <button
               type="button"
-              className="mt-4 rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground"
+              className="mt-4 inline-flex h-[34px] items-center rounded-md px-3.5 text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
               onClick={() => setPlainSecret(null)}
             >
               Done
