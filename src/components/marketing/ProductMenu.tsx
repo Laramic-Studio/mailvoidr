@@ -125,16 +125,16 @@ function TeamArt() {
 }
 
 function AgentArt() {
-  // An assistant asking the API about a send. Not built yet, so drawn faint.
+  // An assistant asking the API about a send.
   return (
-    <svg viewBox="0 0 240 150" className="iso-in h-full w-full opacity-60">
+    <svg viewBox="0 0 240 150" className="iso-in h-full w-full">
       <rect x="28" y="40" width="92" height="34" rx="8" fill="#1d1d1d" stroke={STROKE} strokeWidth="1" />
       <line x1="40" y1="53" x2="104" y2="53" stroke="rgba(255,255,255,0.3)" strokeWidth="3" strokeLinecap="round" />
       <line x1="40" y1="63" x2="86" y2="63" stroke="rgba(255,255,255,0.2)" strokeWidth="3" strokeLinecap="round" />
       <path d="M120 60 C 145 60, 150 80, 168 84" fill="none" stroke={ANNOT} strokeWidth="1" strokeDasharray="3 3" className="iso-flow" />
       <IsoBox x={186} y={70} w={30} d={30} h={26} />
       <Note x1={74} y1={74} x2={50} y2={120} text="did it deliver?" anchor="end" />
-      <Note x1={196} y1={96} x2={214} y2={128} text="soon" anchor="end" />
+      <Note x1={196} y1={96} x2={214} y2={128} text="delivered" anchor="end" />
     </svg>
   );
 }
@@ -148,7 +148,7 @@ const PREVIEWS: Record<string, Preview> = {
   verify: { tag: "Domains", title: "Send as your brand with DKIM and SPF", art: <DomainArt /> },
   observe: { tag: "Logs and webhooks", title: "Every event, signed and replayable", art: <WebhookArt /> },
   team: { tag: "Teams", title: "Roles and access for everyone on the project", art: <TeamArt /> },
-  agent: { tag: "MCP · Coming soon", title: "Ask your AI assistant how a send went", art: <AgentArt /> },
+  agent: { tag: "MCP", title: "Ask your AI assistant how a send went", art: <AgentArt /> },
 };
 
 /* ---------- the menu ---------- */

@@ -1,7 +1,7 @@
 import { MarketingLayout } from "@/components/layouts/MarketingLayout";
 import { FlowHero } from "@/components/marketing/landing/FlowHero";
 import { FailureCases } from "@/components/marketing/landing/FailureCases";
-import { SandboxShowcase } from "@/components/marketing/landing/SandboxShowcase";
+import { AgentShowcase } from "@/components/marketing/landing/AgentShowcase";
 import { FeatureRail } from "@/components/marketing/landing/FeatureRail";
 import { FreeTier } from "@/components/marketing/landing/FreeTier";
 import { CodeShowcase } from "@/components/marketing/landing/CodeShowcase";
@@ -15,7 +15,7 @@ export default function Home() {
     <MarketingLayout immersive>
       <FlowHero />
       <FailureCases />
-      <SandboxShowcase />
+      <AgentShowcase />
       <FeatureRail />
       <FreeTier />
       <CodeShowcase />

@@ -370,7 +370,7 @@ export function CodeShowcase() {
   return (
     <section
       data-testid="landing-code"
-      className="relative overflow-x-clip py-28 text-white md:py-36"
+      className="relative overflow-x-clip py-24 text-white md:py-32"
     >
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div className="mx-auto max-w-2xl text-center">

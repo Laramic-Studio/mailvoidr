@@ -142,7 +142,7 @@ export function FreeTier() {
   return (
     <section
       data-testid="landing-free"
-      className="relative px-5 py-24 text-white md:px-10 md:py-32"
+      className="relative px-5 py-20 text-white md:px-10 md:py-28"
     >
       <div ref={ref} className="mx-auto max-w-[1100px]">
         <h2 className="sr-only">

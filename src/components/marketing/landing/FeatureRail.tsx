@@ -307,7 +307,7 @@ function BentoTile({ tile, delay }: { tile: Tile; delay: number }) {
 
 export function FeatureRail() {
   return (
-    <section data-testid="landing-rail" className="relative py-20 text-white md:py-24">
+    <section data-testid="landing-rail" className="relative py-[72px] text-white md:py-[86px]">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <SectionLabel>Platform</SectionLabel>
         <RevealText

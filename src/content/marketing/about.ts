@@ -59,7 +59,7 @@ export const ABOUT_SHIPPED = {
     { name: 'Teams and roles', status: 'shipped' },
     { name: 'Newsletters and campaigns', status: 'shipped' },
     { name: 'Billing in Naira through Paystack', status: 'shipped' },
-    { name: 'AI assistant over MCP', status: 'soon' },
+    { name: 'AI assistant over MCP', status: 'shipped' },
   ] satisfies { name: string; status: ShippedStatus }[],
 } as const;
 

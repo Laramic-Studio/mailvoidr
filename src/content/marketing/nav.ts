@@ -32,5 +32,5 @@ export const PRODUCT_MENU: ReadonlyArray<{
   { icon: 'verify', title: 'Domains', desc: 'SPF and DKIM set up for your domain.', to: '/features#chapter-verify' },
   { icon: 'observe', title: 'Logs and webhooks', desc: 'Follow every email to the inbox.', to: '/features#chapter-observe' },
   { icon: 'team', title: 'Teams', desc: 'Roles and access for everyone on the project.', to: '/features#chapter-team' },
-  { icon: 'agent', title: 'MCP for AI assistants', desc: 'Send and check mail from Claude or Cursor.', soon: true },
+  { icon: 'agent', title: 'MCP for AI assistants', desc: 'Send and check mail from Claude or Cursor.', to: '/docs/ai-agents' },
 ];

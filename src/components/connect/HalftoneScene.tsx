@@ -160,7 +160,7 @@ function renderDots(canvas: HTMLCanvasElement) {
 }
 
 /** One envelope drawn in dots (round caps on a near-zero dash). */
-function DottedEnvelope({ className, style }: { className?: string; style?: React.CSSProperties }) {
+export function DottedEnvelope({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <svg viewBox="0 0 34 22" className={className} style={style} aria-hidden>
       <g fill="none" stroke="rgba(250,250,250,0.7)" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="0.01 4.2">

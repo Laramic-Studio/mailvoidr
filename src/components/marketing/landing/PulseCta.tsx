@@ -26,7 +26,7 @@ export function PulseCta() {
       ref={ref}
       data-testid="landing-cta"
       data-live={live ? "" : undefined}
-      className="pulse-cta relative isolate overflow-x-clip px-5 py-32 text-center text-white md:px-10 md:py-44"
+      className="pulse-cta relative isolate overflow-x-clip px-5 py-28 text-center text-white md:px-10 md:py-40"
     >
       <div
         aria-hidden

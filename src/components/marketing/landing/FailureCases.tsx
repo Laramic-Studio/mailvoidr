@@ -162,7 +162,7 @@ export function FailureCases() {
   };
 
   return (
-    <section ref={section} data-testid="landing-failures" className="relative w-full py-24 text-white md:py-32">
+    <section ref={section} data-testid="landing-failures" className="relative w-full py-20 text-white md:py-28">
       <div className="mx-auto w-full max-w-[1400px] px-5 md:px-10">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>

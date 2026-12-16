@@ -191,8 +191,8 @@ function Chat({ onFocus, cardRef }: { onFocus: (f: Focus) => void; cardRef: Reac
       <CardHead
         title={D.agent.title}
         chip={
-          <Chip tone="amber">
-            <Sparkles className="h-2.5 w-2.5" /> Coming soon
+          <Chip>
+            <Sparkles className="h-2.5 w-2.5" /> Live
           </Chip>
         }
       />
