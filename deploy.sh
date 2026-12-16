@@ -51,7 +51,7 @@ git log --oneline HEAD..origin/"$BRANCH" || true
 git merge --ff-only --quiet origin/"$BRANCH"
 
 step "Installing dependencies"
-npm ci --no-audit --no-fund --loglevel=error
+npm ci --no-audit --no-fund --loglevel=error --legacy-peer-deps
 
 step "Building"
 rm -rf dist.new
