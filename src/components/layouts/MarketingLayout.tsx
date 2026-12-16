@@ -266,16 +266,14 @@ export function MarketingLayout({
         <>
           <main className="flex-1">{children}</main>
           <div className="bg-black">
-            <div className="page-canvas">
-              <Footer
-                MARKETING_SOCIAL={MARKETING_SOCIAL}
-                statusClass={statusClass}
-                statusLabel={statusLabel}
-                MARKETING_NAV={MARKETING_NAV}
-                apiHealthy={apiHealthy}
-                forceDark
-              />
-            </div>
+            <Footer
+              MARKETING_SOCIAL={MARKETING_SOCIAL}
+              statusClass={statusClass}
+              statusLabel={statusLabel}
+              MARKETING_NAV={MARKETING_NAV}
+              apiHealthy={apiHealthy}
+              forceDark
+            />
           </div>
         </>
       ) : (

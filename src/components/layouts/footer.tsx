@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { DotMatrix, padRows } from "@/components/marketing/DotMatrix";
+import { padRows } from "@/components/marketing/DotMatrix";
+import { RepelMatrix } from "@/components/marketing/RepelMatrix";
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { LEGAL_CONTACT } from "@/content/marketing/legal";
-import { DottedEnvelope } from "@/components/connect/HalftoneScene";
+import { HalftoneScene } from "@/components/connect/HalftoneScene";
 
 /* ---------- the wordmark, drawn as a dot matrix ---------- */
 
@@ -29,35 +30,26 @@ function wordRows(word: string) {
 }
 
 /**
- * The wordmark, large, fading out on every side, with the connect page's motion mixed in:
- * a dotted paper plane glides over the last letter and a few dotted envelopes fly across. The mouse still lights the dots under it.
+ * The wordmark, full width, sitting on the connect page's dotted hills with envelopes
+ * flying past and the green paper plane above. Its dots move out of the cursor's way
+ * and spring back. Sizes are in vw so it holds together on every screen.
  */
 function Wordmark() {
   const rows = useMemo(() => wordRows("MAILVOIDR"), []);
   return (
     <div className="relative">
       <style>{`
-        @keyframes ft-fly { from { transform: translateX(-10vw); } to { transform: translateX(110vw); } }
-        @keyframes ft-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
-        @keyframes ft-glide { 0%, 100% { transform: translate(-30%, -70%); } 50% { transform: translate(-22%, -88%); } }
-        .ft-flock { position: absolute; left: 0; top: 30%; pointer-events: none; animation: ft-fly 34s linear infinite; animation-delay: -9s; }
-        .ft-flock svg { position: absolute; animation: ft-bob 3.2s ease-in-out infinite; }
+        @keyframes ft-glide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6%, -14%); } }
         .ft-plane { animation: ft-glide 4s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .ft-flock { animation: none; transform: translateX(40vw); }
-          .ft-flock svg, .ft-plane { animation: none; }
-        }
+        @media (prefers-reduced-motion: reduce) { .ft-plane { animation: none; } }
       `}</style>
-      <DotMatrix
+      <RepelMatrix
         rows={rows}
-        litOpacity={0.22}
-        className="[mask-image:radial-gradient(ellipse_at_center,#000_40%,transparent_75%)]"
+        litOpacity={0.24}
+        className="relative z-[1] [mask-image:radial-gradient(ellipse_at_center,#000_45%,transparent_78%)]"
       />
-      <svg
-        viewBox="0 0 24 24"
-        className="ft-plane pointer-events-none absolute right-[2%] top-[14%] w-[5vw] min-w-8 max-w-20"
-        aria-hidden
-      >
+      <HalftoneScene hillsOnly className="pointer-events-none -mt-[19%] h-[22vw] min-h-[110px]" />
+      <svg viewBox="0 0 24 24" className="ft-plane pointer-events-none absolute right-[6%] top-[2%] z-[2] w-[4vw] min-w-7 max-w-16" aria-hidden>
         <g fill="none" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path
             d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
@@ -66,11 +58,6 @@ function Wordmark() {
           <path d="m21.854 2.147-10.94 10.939" strokeOpacity="0.55" strokeDasharray="0.01 1.9" />
         </g>
       </svg>
-      <div className="ft-flock" aria-hidden>
-        <DottedEnvelope className="w-10" style={{ left: 0, top: 22 }} />
-        <DottedEnvelope className="w-7" style={{ left: 52, top: 0, animationDelay: "-1.1s" }} />
-        <DottedEnvelope className="w-6" style={{ left: 94, top: 32, animationDelay: "-2.2s" }} />
-      </div>
     </div>
   );
 }

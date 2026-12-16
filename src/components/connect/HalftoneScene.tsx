@@ -50,7 +50,7 @@ function hillY(x: number, base: number, waves: [number, number, number][]) {
   return y;
 }
 
-function paintScene(o: CanvasRenderingContext2D, w: number, h: number) {
+function paintScene(o: CanvasRenderingContext2D, w: number, h: number, hillsOnly = false) {
   o.fillStyle = '#000';
   o.fillRect(0, 0, w, h);
   o.lineCap = 'round';
@@ -65,6 +65,8 @@ function paintScene(o: CanvasRenderingContext2D, w: number, h: number) {
   hills(o, w, h, h * 0.74, mid);
   grey(o, 0.78);
   hills(o, w, h, h * 0.88, near);
+
+  if (hillsOnly) return;
 
   // A mailbox on the near hill, flag up in green.
   const mx = w * 0.18;
@@ -102,7 +104,7 @@ function paintScene(o: CanvasRenderingContext2D, w: number, h: number) {
 
 }
 
-function renderDots(canvas: HTMLCanvasElement) {
+function renderDots(canvas: HTMLCanvasElement, hillsOnly = false) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (!w || !h) return;
@@ -124,7 +126,7 @@ function renderDots(canvas: HTMLCanvasElement) {
   const o = off.getContext('2d');
   if (!o) return;
   o.scale(SS, SS);
-  paintScene(o, w, h);
+  paintScene(o, w, h, hillsOnly);
 
   const cols = Math.ceil(w / CELL);
   const rows = Math.ceil(h / CELL);
@@ -160,7 +162,7 @@ function renderDots(canvas: HTMLCanvasElement) {
 }
 
 /** One envelope drawn in dots (round caps on a near-zero dash). */
-export function DottedEnvelope({ className, style }: { className?: string; style?: React.CSSProperties }) {
+function DottedEnvelope({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <svg viewBox="0 0 34 22" className={className} style={style} aria-hidden>
       <g fill="none" stroke="rgba(250,250,250,0.7)" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="0.01 4.2">
@@ -191,24 +193,25 @@ function DottedPlane() {
   );
 }
 
-export function HalftoneScene({ className }: { className?: string }) {
+/** `hillsOnly` leaves out the mailbox, its trail and the plane (the footer draws the wordmark there). */
+export function HalftoneScene({ className, hillsOnly = false }: { className?: string; hillsOnly?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    renderDots(canvas);
+    renderDots(canvas, hillsOnly);
     let frame = 0;
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => renderDots(canvas));
+      frame = requestAnimationFrame(() => renderDots(canvas, hillsOnly));
     });
     observer.observe(canvas);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, []);
+  }, [hillsOnly]);
 
   return (
     <div className={cn('relative overflow-hidden', className)} aria-hidden>
@@ -225,7 +228,7 @@ export function HalftoneScene({ className }: { className?: string }) {
         }
       `}</style>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      <DottedPlane />
+      {hillsOnly ? null : <DottedPlane />}
       <div className="mv-flock">
         <DottedEnvelope className="w-8" style={{ left: 0, top: 18 }} />
         <DottedEnvelope className="w-6" style={{ left: 40, top: 0, animationDelay: '-1.1s' }} />
