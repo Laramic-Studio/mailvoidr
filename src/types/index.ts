@@ -53,6 +53,7 @@ export interface NotificationPreferences {
   weekly_digest: boolean;
   product_updates: boolean;
   billing_alerts: boolean;
+  onboarding_tips: boolean;
 }
 
 export interface SettingsSnapshot {

@@ -1,4 +1,4 @@
-/** Prices mirror server/config/billing.php (tiers), which does the real quoting. */
+/** Prices mirror server/database/seeders/PlanSeeder.php, which the server quotes from. */
 export const PRICING_HERO = {
   eyebrow: 'Pricing',
   title: 'Pay for what you send.',

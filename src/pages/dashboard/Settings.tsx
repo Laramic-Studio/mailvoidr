@@ -447,15 +447,19 @@ function NotificationsSection({ snapshot }: { snapshot: import('@/types').Settin
   }
 
   const items: Array<[keyof NotificationPreferences, string, string]> = [
-    ['deliverability_alerts', 'Deliverability alerts', 'Drops below 95% for any domain'],
-    ['new_invitations', 'New invitations', 'When someone accepts an invite'],
-    ['weekly_digest', 'Weekly digest', 'Email volume summary every Monday'],
+    ['deliverability_alerts', 'Sending alerts', 'Delivery rate drops below 95%, or a webhook keeps failing'],
+    ['billing_alerts', 'Usage alerts', 'At 80% and 100% of your monthly limits'],
+    ['weekly_digest', 'Weekly summary', 'Emails sent, delivered and bounced, every Monday'],
+    ['new_invitations', 'Team changes', 'When someone accepts an invite'],
+    ['onboarding_tips', 'Getting started tips', 'A few short emails while you set up'],
     ['product_updates', 'Product updates', 'New features and changelog'],
-    ['billing_alerts', 'Billing alerts', 'Plan limits, payment failures'],
   ];
 
   return (
-    <Section title="Notifications" desc="Pick what you want to hear about">
+    <Section
+      title="Notifications"
+      desc="Security, payment and domain problems are always emailed. Pick what else you want to hear about."
+    >
       {items.map(([key, label, desc]) => (
         <Toggle
           key={key}
