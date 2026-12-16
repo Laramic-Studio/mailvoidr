@@ -55,16 +55,19 @@ const DEFAULT_NEXT = [
 
 const AI_AGENTS_PAGE: DocsPage = {
   title: 'AI agents (MCP)',
-  description: 'Connect Claude, Cursor or any MCP client to your MailVoidr sandbox.',
+  description: 'Connect Claude, Cursor or any MCP client to your MailVoidr workspace.',
   sections: [
     prose('intro', 'What it does', [
       'MailVoidr runs a Model Context Protocol (MCP) server. AI agents can send test emails to your sandbox, list and read captured mail, and check spam score and HTML client support.',
+      'Agents can also work with the rest of your workspace: read send logs and analytics, write templates, manage newsletter audiences and draft campaigns, and set up domains, webhooks, virtual emails and whitelisted IPs.',
+      'Agents never delete anything and never send or schedule a campaign. Campaigns are saved as drafts for you to review and send from the dashboard.',
       'Authenticate with a test API key (mvdr_test_…). Test keys only reach your sandbox, so nothing is delivered to real people.',
     ]),
     ...(MCP_OAUTH_ENABLED
       ? [
           prose('claude-ai', 'Claude.ai and ChatGPT', [
-            `Add a custom connector with the URL ${MCP_URL}. Your browser opens MailVoidr: sign in, choose Sandbox or Live, and click Allow. No API key needed.`,
+            `Add a custom connector with the URL ${MCP_URL}. Your browser opens MailVoidr: sign in and click Allow. No API key needed.`,
+            'If your account can send live email, the Allow page also has an "Allow sending real email" switch, off by default. With it on, the app can email real people, but it shows you each email first. Click Send on the preview, or tell the assistant to send it. Nothing goes out until you do.',
             'Each connected app shows under Dashboard → API keys → Connected apps, where you can disconnect it.',
           ]),
         ]
@@ -99,6 +102,46 @@ const AI_AGENTS_PAGE: DocsPage = {
         ['get_sandbox_inbox', 'sandbox.messages.read', 'Inbox name and counts'],
         ['mark_sandbox_messages_read', 'sandbox.messages.write', 'Mark all as read'],
       ],
+    ),
+    table(
+      'workspace-tools',
+      'Workspace tools',
+      ['Tool', 'Scope', 'What it does'],
+      [
+        ['list_email_sends', 'workspace.read', 'Send log with status filters'],
+        ['get_email_send', 'workspace.read', 'One send with its delivery timeline'],
+        ['get_dashboard_overview', 'workspace.read', 'Volume, delivery and bounce rates, plan usage'],
+        ['get_analytics', 'workspace.read', 'Overview, engagement, domain, template or API reports'],
+        ['search_workspace', 'workspace.read', 'Search sends, templates, domains and virtual emails'],
+        ['list_templates', 'workspace.read', 'Email templates'],
+        ['get_template', 'workspace.read', 'Template content and variables'],
+        ['preview_template', 'workspace.read', 'Render a template with sample variables'],
+        ['create_template', 'workspace.write', 'Create a template'],
+        ['update_template', 'workspace.write', 'Edit template details or content'],
+        ['list_audiences', 'workspace.read', 'Newsletter audiences'],
+        ['create_audience', 'workspace.write', 'Create an audience'],
+        ['list_subscribers', 'workspace.read', 'Subscribers by audience, status or tag'],
+        ['add_subscriber', 'workspace.write', 'Add one subscriber (double opt-in rules apply)'],
+        ['list_signup_forms', 'workspace.read', 'Signup forms'],
+        ['list_campaigns', 'workspace.read', 'Newsletter campaigns'],
+        ['get_campaign', 'workspace.read', 'One campaign, optionally with its report'],
+        ['create_campaign', 'workspace.write', 'Create a draft campaign'],
+        ['update_campaign', 'workspace.write', 'Edit a draft campaign'],
+        ['list_domains', 'workspace.read', 'Sending domains and their DNS records'],
+        ['add_domain', 'workspace.write', 'Add a sending domain'],
+        ['verify_domain', 'workspace.write', 'Check DNS and verify a domain'],
+        ['list_webhooks', 'workspace.read', 'Webhook endpoints and event types'],
+        ['list_webhook_deliveries', 'workspace.read', 'Recent webhook deliveries'],
+        ['create_webhook', 'workspace.write', 'Create a webhook endpoint'],
+        ['list_virtual_emails', 'workspace.read', 'Virtual email addresses'],
+        ['create_virtual_email', 'workspace.write', 'Create a virtual email address'],
+        ['list_virtual_email_messages', 'workspace.read', 'Mail received by a virtual email'],
+        ['get_virtual_email_message', 'workspace.read', 'Read one received email'],
+        ['list_whitelisted_ips', 'workspace.read', 'Whitelisted sending IPs'],
+        ['add_whitelisted_ip', 'workspace.write', 'Whitelist a sending IP'],
+        ['get_workspace', 'workspace.read', 'The workspace the agent works in'],
+      ],
+      'Workspace tools act on the API key\'s workspace and follow your plan limits. Keys created with all scopes, and apps connected with OAuth, get workspace.read and workspace.write.',
     ),
     prose('privacy', 'Privacy', [
       'Whatever a tool returns, including email content, is sent to your AI provider. Revoke the key at any time under Dashboard → API keys.',

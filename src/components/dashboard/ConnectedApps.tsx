@@ -6,9 +6,9 @@ import { toastError, toastSuccess } from '@/lib/toast';
 const QUERY_KEY = ['mcp-connections'] as const;
 
 const ENVIRONMENT_LABEL: Record<McpEnvironment, string> = {
-  test: 'Sandbox',
-  live: 'Live sending',
-  both: 'Sandbox + Live',
+  test: 'Connected',
+  live: 'Real sending on',
+  both: 'Real sending on',
 };
 
 function formatDate(value: string | null): string {

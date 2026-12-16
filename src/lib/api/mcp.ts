@@ -1,13 +1,16 @@
 import { api } from '@/lib/api';
 
-/** 'both' = one connection with sandbox and live tools. */
+/** 'both' = real sending allowed on top of sandbox and workspace tools. 'live' is from older connections. */
 export type McpEnvironment = 'test' | 'live' | 'both';
 
 export interface McpOAuthRequest {
   client_name: string;
+  /** https logo the app registered with, if any. */
+  client_logo: string | null;
   redirect_host: string;
   workspace: { id: string; name: string } | null;
-  environments: McpEnvironment[];
+  /** Whether "Allow sending real email" can be offered. */
+  can_send_live: boolean;
 }
 
 export interface McpConnection {
@@ -24,10 +27,10 @@ export async function fetchMcpOAuthRequest(requestId: string): Promise<McpOAuthR
   return data;
 }
 
-export async function approveMcpOAuthRequest(requestId: string, environment: McpEnvironment): Promise<string> {
+export async function approveMcpOAuthRequest(requestId: string, allowLiveSend: boolean): Promise<string> {
   const { data } = await api.post<{ redirect_url: string }>(
     `/mcp/oauth-requests/${encodeURIComponent(requestId)}/approve`,
-    { environment },
+    { allow_live_send: allowLiveSend },
   );
   return data.redirect_url;
 }
