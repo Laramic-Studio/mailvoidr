@@ -27,8 +27,27 @@ export async function startBillingCheckout(payload: {
   volume: number;
   currency: PricingCurrency;
   annual?: boolean;
-}): Promise<BillingCheckoutResponse> {
-  const { data } = await api.post<BillingCheckoutResponse>('/billing/checkout', payload);
+}): Promise<BillingCheckoutResponse | BillingScheduledChangeResponse> {
+  const { data } = await api.post<BillingCheckoutResponse | BillingScheduledChangeResponse>('/billing/checkout', payload);
+  return data;
+}
+
+/** A downgrade: nothing to pay now, it starts when the current period ends. */
+export interface BillingScheduledChangeResponse {
+  scheduled: true;
+  plan_slug: string;
+  starts_at: string | null;
+  message: string;
+}
+
+export async function cancelScheduledPlanChange(): Promise<{ message: string }> {
+  const { data } = await api.delete<{ message: string }>('/billing/scheduled-change');
+  return data;
+}
+
+/** Small card-only charge that saves a card for auto-renew; refunded once paid. */
+export async function startCardSetup(): Promise<BillingCheckoutResponse> {
+  const { data } = await api.post<BillingCheckoutResponse>('/billing/card-setup');
   return data;
 }
 
@@ -50,7 +69,7 @@ export async function confirmBillingCheckout(payload: {
   reference: string;
 }): Promise<{
   message: string;
-  kind?: 'plan' | 'renewal' | 'topup';
+  kind?: 'plan' | 'renewal' | 'topup' | 'card_setup';
   plan_slug: string;
   /** Set when this workspace is one of the first paying customers. */
   founding_customer?: { number: number; of: number; first_payment: boolean } | null;

@@ -950,6 +950,19 @@ export interface BillingSubscription {
   renewal_amount?: string | null;
   last_renewal_error?: string | null;
   card?: BillingSavedCard | null;
+  /** Current monthly price in minor units (kobo/cents). */
+  monthly_price_minor?: number;
+  /** Value of the unused part of this period, taken off an upgrade. Null when not on a running paid plan. */
+  change_credit_minor?: number | null;
+  /** A downgrade waiting for this period to end. */
+  scheduled_change?: {
+    plan_slug: string | null;
+    plan_name: string | null;
+    monthly_volume: number;
+    annual: boolean;
+    amount: string;
+    starts_at: string | null;
+  } | null;
 }
 
 export interface BillingSavedCard {
@@ -974,6 +987,8 @@ export interface BillingUsage {
 
 export interface BillingContextResponse {
   payment_options: BillingRegion[];
+  /** Offered when card billing is on and the paid plan has no saved card. */
+  card_setup?: { amount_minor: number; currency: string; formatted: string } | null;
   /** 1-based place among the first paying customers, or null. */
   founding_customer_number?: number | null;
   live_sending_enabled: boolean;

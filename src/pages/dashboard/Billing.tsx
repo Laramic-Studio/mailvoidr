@@ -20,6 +20,7 @@ import {
 } from '@/lib/billing-display';
 import type { BillingPlan, PricingCurrency } from '@/types';
 import {
+  ANNUAL_MONTHS_CHARGED,
   DEFAULT_VOLUME_STEP_INDEX,
   PRICING_COMPARE,
   PRICING_TIERS,
@@ -96,7 +97,7 @@ export default function Billing() {
 
   const { data: billing, isLoading: billingLoading } = useBilling();
   const { enableSending } = useCreditMutations();
-  const { checkout, confirmCheckout } = useBillingMutations();
+  const { checkout, confirmCheckout, cancelScheduledChange } = useBillingMutations();
 
   const volume = VOLUME_STEPS[stepIndex];
   const { data: plansData, isLoading: plansLoading } = usePlans(currency, volume);
@@ -130,6 +131,12 @@ export default function Billing() {
       hydratedRef.current = true;
     }
   }, [subscription?.monthly_volume]);
+
+  // A running plan can only be switched in the currency it is billed in.
+  const subscriptionCurrency = subscription?.is_active ? subscription.currency : null;
+  useEffect(() => {
+    if (subscriptionCurrency === 'NGN' || subscriptionCurrency === 'USD') setCurrency(subscriptionCurrency);
+  }, [subscriptionCurrency]);
 
   useEffect(() => {
     if (paymentOptions.length > 0 && !paymentOptions.some((o) => o.currency === currency)) {
@@ -189,6 +196,11 @@ export default function Billing() {
         currency,
         annual,
       });
+      if ('scheduled' in result) {
+        toastSuccess(result.message);
+        setPendingKey(null);
+        return;
+      }
       window.location.href = result.checkout_url;
     } catch (error) {
       toastError(error, 'Could not start checkout.');
@@ -196,17 +208,66 @@ export default function Billing() {
     }
   }
 
+  async function handleKeepPlan() {
+    try {
+      const result = await cancelScheduledChange.mutateAsync();
+      toastSuccess(result.message);
+    } catch (error) {
+      toastError(error, 'Could not cancel the plan change.');
+    }
+  }
+
+  // Switching from a running paid plan: upgrades get credit for unused days, downgrades wait.
+  const creditMinor = subscription?.change_credit_minor ?? null;
+  const running = creditMinor !== null && !subscriptionExpired;
+  const scheduled = subscription?.scheduled_change ?? null;
+  const periodEndLabel = subscription?.current_period_end
+    ? new Date(subscription.current_period_end).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    : 'the end of this period';
+  const monthsCharged = annual ? ANNUAL_MONTHS_CHARGED : 1;
+
+  function money(minor: number): string {
+    const major = minor / 100;
+    return currency === 'NGN'
+      ? `₦${Math.round(major).toLocaleString()}`
+      : `$${major.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  }
+
+  function changeKind(monthlyMinor: number | null | undefined): 'new' | 'upgrade' | 'downgrade' | 'same' {
+    if (!running || !monthlyMinor || !subscription) return 'new';
+    const current = subscription.monthly_price_minor ?? 0;
+    if (monthlyMinor > current) return 'upgrade';
+    if (monthlyMinor < current) return 'downgrade';
+    if (annual !== Boolean(subscription.annual)) return annual ? 'upgrade' : 'downgrade';
+    return 'same';
+  }
+
+  /** What an upgrade costs today, after the credit (mirrors PlanChangeService::upgradeCharge). */
+  function upgradeToday(monthlyMinor: number): { today: number; credit: number } {
+    const period = monthlyMinor * monthsCharged;
+    const minimum = currency === 'NGN' ? 5_000 : 100;
+    const credit = Math.min(creditMinor ?? 0, Math.max(0, period - minimum));
+    return { today: period - credit, credit };
+  }
+
   const isLoading = billingLoading || plansLoading;
   const isRenewalCase = needsRenewal || subscriptionExpired;
 
   function planButtonLabel(plan: BillingPlan): string {
     if (billingPriceIsCustom(plan.price)) return 'Talk to us';
-    if (plan.slug === currentSlug) return isRenewalCase ? 'Renew plan' : 'Current plan';
+    const kind = changeKind(plan.price.amount_minor);
+    if (plan.slug === currentSlug && (!running || kind === 'same')) return isRenewalCase ? 'Renew plan' : 'Current plan';
     if (billingPriceIsFree(plan.price)) return 'Free';
+    if (scheduled?.plan_slug === plan.slug) return `Starts ${periodEndLabel}`;
+    if (kind === 'upgrade') return `Upgrade to ${plan.name}`;
+    if (kind === 'downgrade') return `Switch on ${periodEndLabel}`;
     return currentSlug === 'free' ? `Get ${plan.name}` : `Switch to ${plan.name}`;
   }
 
-  const quotedIsCurrent = quotedPlan?.slug === currentSlug && subscription?.monthly_volume === volume && !isRenewalCase;
+  const quotedIsCurrent = quotedPlan?.slug === currentSlug && subscription?.monthly_volume === volume && !isRenewalCase
+    && (!running || changeKind(quote?.price?.amount_minor) === 'same');
+  const quoteKind = changeKind(quote?.price?.amount_minor);
+  const quoteUpgrade = quoteKind === 'upgrade' && quote?.price?.amount_minor ? upgradeToday(quote.price.amount_minor) : null;
 
   return (
     <DashboardLayout>
@@ -298,6 +359,26 @@ export default function Billing() {
           )}
         </div>
 
+        {scheduled && (
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-5 py-4"
+            data-testid="billing-scheduled-change"
+          >
+            <p className="text-[13px]">
+              You're moving to <span className="font-medium">{scheduled.plan_name}</span> ({formatVolumeLabel(scheduled.monthly_volume)} emails) on{' '}
+              {periodEndLabel}, when this plan ends. You'll be charged {scheduled.amount} then.
+            </p>
+            <button
+              type="button"
+              onClick={handleKeepPlan}
+              disabled={cancelScheduledChange.isPending}
+              className="inline-flex h-8 items-center rounded-md border border-border bg-background px-3 text-[12.5px] font-medium hover:bg-accent disabled:opacity-50"
+            >
+              Keep {currentPlan?.name ?? 'current plan'}
+            </button>
+          </div>
+        )}
+
         {/* Plans */}
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -308,7 +389,7 @@ export default function Billing() {
               </p>
               {billing?.auto_renew_enabled && (
                 <p className="mt-1 text-[13px] text-muted-foreground" data-testid="billing-card-notice">
-                  You pay by card. Paystack keeps it safe, and we charge it every {annual ? 'year' : 'month'} so your plan doesn't stop. You can turn this off on this page at any time.
+                  Pay by card, bank transfer or any method Paystack offers. If you pay by card, we charge it every {annual ? 'year' : 'month'} so your plan doesn't stop. You can turn this off on this page at any time.
                 </p>
               )}
             </div>
@@ -347,7 +428,11 @@ export default function Billing() {
                   const included = plan.included_emails ?? tier?.includedEmails ?? 0;
                   const key = `plan-${plan.slug}`;
                   const label = planButtonLabel(plan);
-                  const canBuy = !isCustom && !isFree && (!isCurrent || isRenewalCase);
+                  const kind = changeKind(plan.price.amount_minor);
+                  const isScheduled = scheduled?.plan_slug === plan.slug;
+                  const canBuy = !isCustom && !isFree && !isScheduled
+                    && (!isCurrent || isRenewalCase || (running && kind !== 'same'));
+                  const upgrade = kind === 'upgrade' && plan.price.amount_minor ? upgradeToday(plan.price.amount_minor) : null;
                   const emphasise = isTarget || (!targetSlug && plan.popular);
 
                   return (
@@ -376,6 +461,14 @@ export default function Billing() {
                         {!isCustom && !isFree && <span className="text-[13px] text-muted-foreground">/{annual ? 'yr' : 'mo'}</span>}
                       </div>
                       <p className="mt-2 font-mono text-[11.5px] text-muted-foreground">{formatVolumeLabel(included)} emails a month</p>
+                      {upgrade && upgrade.credit > 0 && (
+                        <p className="mt-2 text-[12px] text-primary" data-testid={`billing-upgrade-price-${plan.slug}`}>
+                          {money(upgrade.today)} today, after {money(upgrade.credit)} credit for your unused days
+                        </p>
+                      )}
+                      {kind === 'downgrade' && !isScheduled && (
+                        <p className="mt-2 text-[12px] text-muted-foreground">Nothing to pay now. Starts {periodEndLabel}.</p>
+                      )}
 
                       <ul className="mt-5 flex-1 space-y-2 border-t border-border pt-4 text-[12.5px] text-muted-foreground">
                         {(tier?.highlights ?? []).map((line) => (
@@ -472,7 +565,11 @@ export default function Billing() {
                     ? 'Included in Free'
                     : quotedIsCurrent
                       ? 'Your current volume'
-                      : `Check out ${formatVolumeLabel(volume)}`}
+                      : quoteKind === 'upgrade' && quoteUpgrade
+                        ? `Upgrade · ${money(quoteUpgrade.today)} today`
+                        : quoteKind === 'downgrade'
+                          ? `Switch on ${periodEndLabel}`
+                          : `Check out ${formatVolumeLabel(volume)}`}
                 </button>
               )}
             </div>
@@ -480,7 +577,11 @@ export default function Billing() {
         </section>
 
         {subscription?.is_active && currentPlan?.slug !== 'free' && (
-          <RenewalCard subscription={subscription} autoRenewEnabled={billing?.auto_renew_enabled ?? false} />
+          <RenewalCard
+            subscription={subscription}
+            autoRenewEnabled={billing?.auto_renew_enabled ?? false}
+            cardSetupOffer={billing?.card_setup}
+          />
         )}
 
         {subscription?.is_active && billing?.topup && <ExtraEmailsCard offer={billing.topup} subscription={subscription} />}

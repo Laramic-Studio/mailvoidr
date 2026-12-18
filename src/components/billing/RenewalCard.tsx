@@ -1,7 +1,8 @@
 import { Switch } from '@/components/ui/switch';
 import { useBillingMutations } from '@/hooks/useBilling';
 import { toastError, toastSuccess } from '@/lib/toast';
-import type { BillingSubscription } from '@/types';
+import type { BillingContextResponse, BillingSubscription } from '@/types';
+import { CreditCard, Loader2 } from 'lucide-react';
 
 function formatDate(value: string | null | undefined): string {
   return value ? new Date(value).toLocaleDateString() : 'the end of this period';
@@ -17,11 +18,22 @@ function cardText(subscription: BillingSubscription): string | null {
 export function RenewalCard({
   subscription,
   autoRenewEnabled,
+  cardSetupOffer,
 }: {
   subscription: BillingSubscription;
   autoRenewEnabled: boolean;
+  cardSetupOffer?: BillingContextResponse['card_setup'];
 }) {
-  const { autoRenew } = useBillingMutations();
+  const { autoRenew, cardSetup } = useBillingMutations();
+
+  async function handleAddCard() {
+    try {
+      const result = await cardSetup.mutateAsync();
+      window.location.href = result.checkout_url;
+    } catch (error) {
+      toastError(error, 'Could not open the card page.');
+    }
+  }
   const endDate = formatDate(subscription.current_period_end);
   const card = cardText(subscription);
   const isOn = Boolean(subscription.auto_renew);
@@ -54,7 +66,9 @@ export function RenewalCard({
   } else if (subscription.auto_renew_available) {
     description = `Off. Your plan ends on ${endDate} unless you renew.`;
   } else {
-    description = `Pay with a card next time you renew to turn on auto-renew. Bank transfers can't be charged again automatically.`;
+    description = cardSetupOffer
+      ? `You paid without a card, so your plan ends on ${endDate} unless you renew. Add a card and we'll renew it for you.`
+      : `Pay with a card next time you renew to turn on auto-renew. Bank transfers can't be charged again automatically.`;
   }
 
   return (
@@ -80,6 +94,23 @@ export function RenewalCard({
           data-testid="billing-auto-renew"
         />
       </div>
+      {cardSetupOffer && !card && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+          <button
+            type="button"
+            onClick={handleAddCard}
+            disabled={cardSetup.isPending}
+            data-testid="billing-add-card"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          >
+            {cardSetup.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CreditCard className="h-3.5 w-3.5" />}
+            Add a card for automatic renewal
+          </button>
+          <p className="max-w-md text-[12px] text-muted-foreground">
+            Paystack charges {cardSetupOffer.formatted} to check the card, and we refund it straight away. Some banks take a few days to show the refund.
+          </p>
+        </div>
+      )}
       {subscription.last_renewal_error && (
         <p className="mt-3 text-[12.5px] text-destructive">
           Last renewal attempt failed: {subscription.last_renewal_error}

@@ -5,6 +5,8 @@ import {
   setBillingAutoRenew,
   startBillingCheckout,
   startBillingTopup,
+  startCardSetup,
+  cancelScheduledPlanChange,
 } from '@/lib/api/billing';
 import { planHasFeature } from '@/lib/billing-display';
 import { queryKeys } from '@/lib/query-keys';
@@ -49,6 +51,14 @@ export function useBillingMutations() {
 
   const checkout = useMutation({
     mutationFn: startBillingCheckout,
+    onSuccess: (result) => {
+      if ('scheduled' in result) invalidate();
+    },
+  });
+
+  const cancelScheduledChange = useMutation({
+    mutationFn: cancelScheduledPlanChange,
+    onSuccess: invalidate,
   });
 
   const confirmCheckout = useMutation({
@@ -60,10 +70,14 @@ export function useBillingMutations() {
     mutationFn: startBillingTopup,
   });
 
+  const cardSetup = useMutation({
+    mutationFn: startCardSetup,
+  });
+
   const autoRenew = useMutation({
     mutationFn: setBillingAutoRenew,
     onSuccess: invalidate,
   });
 
-  return { checkout, confirmCheckout, topup, autoRenew };
+  return { checkout, confirmCheckout, topup, autoRenew, cardSetup, cancelScheduledChange };
 }
