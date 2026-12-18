@@ -15,7 +15,7 @@ import {
 import { clearPendingInvite } from "@/lib/invite-flow";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/hooks/useAuth";
-import { WORKSPACE_STORAGE_KEY } from "@/lib/api";
+import { isViewingAs, sessionStore, WORKSPACE_STORAGE_KEY } from "@/lib/auth-storage";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useMemo, useEffect } from "react";
 
@@ -52,8 +52,11 @@ export function useWorkspaces() {
   }, [activeWorkspaceId, workspaces]);
 
   useEffect(() => {
+    // An admin's view picks its own workspace without changing the customer's.
+    if (isViewingAs() && workspaceId) return;
+
     if (user?.selected_workspace_id && user.selected_workspace_id !== workspaceId) {
-      localStorage.setItem(WORKSPACE_STORAGE_KEY, user.selected_workspace_id);
+      sessionStore().setItem(WORKSPACE_STORAGE_KEY, user.selected_workspace_id);
       useWorkspaceStore.setState({ workspaceId: user.selected_workspace_id });
     }
   }, [user?.selected_workspace_id, workspaceId]);

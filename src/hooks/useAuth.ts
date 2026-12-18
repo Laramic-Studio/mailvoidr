@@ -12,6 +12,7 @@ import {
   type TwoFactorPayload,
 } from '@/lib/api/auth';
 import { registerTokenRefreshListener } from '@/lib/api';
+import { isViewingAs, stopViewingAs, VIEW_AS_PATH } from '@/lib/auth-storage';
 import { queryKeys } from '@/lib/query-keys';
 import { useAuthStore } from '@/stores/auth-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
@@ -99,6 +100,11 @@ export function useAuth() {
   const logoutMutation = useMutation({
     mutationFn: logoutRequest,
     onSettled: () => {
+      if (isViewingAs()) {
+        stopViewingAs();
+        window.location.replace(VIEW_AS_PATH);
+        return;
+      }
       clearSession();
       clearWorkspace();
       queryClient.removeQueries({ queryKey: queryKeys.me });

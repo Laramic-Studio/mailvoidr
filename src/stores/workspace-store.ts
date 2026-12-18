@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { WORKSPACE_STORAGE_KEY } from "@/lib/api";
+import { sessionStore, WORKSPACE_STORAGE_KEY } from "@/lib/auth-storage";
 import type { Workspace } from "@/types";
 
 interface WorkspaceStore {
@@ -14,14 +14,14 @@ export const useWorkspaceStore = create<WorkspaceStore>((set) => ({
   workspace: null,
   workspaceId: null,
   hydrate: () => {
-    set({ workspaceId: localStorage.getItem(WORKSPACE_STORAGE_KEY) });
+    set({ workspaceId: sessionStore().getItem(WORKSPACE_STORAGE_KEY) });
   },
   setWorkspace: (workspace) => {
-    localStorage.setItem(WORKSPACE_STORAGE_KEY, workspace.id);
+    sessionStore().setItem(WORKSPACE_STORAGE_KEY, workspace.id);
     set({ workspace, workspaceId: workspace.id });
   },
   clearWorkspace: () => {
-    localStorage.removeItem(WORKSPACE_STORAGE_KEY);
+    sessionStore().removeItem(WORKSPACE_STORAGE_KEY);
     set({ workspace: null, workspaceId: null });
   },
 }));

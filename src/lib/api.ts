@@ -2,7 +2,11 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiErrorBody, AuthTokens } from '@/types';
 import {
   clearAuthStorage,
+  isViewingAs,
   readAccessToken,
+  sessionStore,
+  stopViewingAs,
+  VIEW_AS_PATH,
   WORKSPACE_STORAGE_KEY,
   writeAccessToken,
 } from '@/lib/auth-storage';
@@ -53,6 +57,12 @@ function isAuthRoute(url: string | undefined): boolean {
 }
 
 function redirectToLogin() {
+  if (isViewingAs()) {
+    stopViewingAs();
+    window.location.replace(VIEW_AS_PATH);
+    return;
+  }
+
   clearAuthStorage();
 
   if (!window.location.pathname.startsWith('/login')) {
@@ -63,7 +73,8 @@ function redirectToLogin() {
 async function refreshAccessToken(): Promise<string | null> {
   const currentToken = readAccessToken();
 
-  if (!currentToken) {
+  // An admin's view lasts an hour and is never extended.
+  if (!currentToken || isViewingAs()) {
     return null;
   }
 
@@ -107,7 +118,7 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  const workspaceId = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+  const workspaceId = sessionStore().getItem(WORKSPACE_STORAGE_KEY);
 
   if (workspaceId) {
     config.headers['X-Workspace-Id'] = workspaceId;

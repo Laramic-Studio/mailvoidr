@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   clearAuthStorage,
   readAccessToken,
+  sessionStore,
   TOKEN_STORAGE_KEY,
   writeAccessToken,
 } from '@/lib/auth-storage';
@@ -27,7 +28,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
     if (token) {
       writeAccessToken(token);
     } else {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      sessionStore().removeItem(TOKEN_STORAGE_KEY);
     }
     set({ accessToken: token });
   },
