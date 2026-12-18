@@ -23,6 +23,7 @@ import type {
 } from "@/components/icons/types";
 import { WorkspaceSwitcher } from "@/components/dashboard/WorkspaceSwitcher";
 import { SidebarThemeSwitcher } from "@/components/dashboard/SidebarThemeSwitcher";
+import { SidebarUsageCard } from "@/components/dashboard/SidebarUsageCard";
 import {
   Tooltip,
   TooltipContent,
@@ -280,8 +281,9 @@ export function DashboardSidebar({
         ))}
       </nav>
 
-      {/* Footer: theme switcher */}
-      <div className={cn("flex shrink-0 flex-col items-center gap-1 py-2.5", expanded ? "px-2.5" : "px-0")}>
+      {/* Footer: plan usage + theme switcher */}
+      <div className={cn("flex shrink-0 flex-col items-center gap-2 py-2.5", expanded ? "px-2.5" : "px-0")}>
+        <SidebarUsageCard expanded={expanded} onNavigate={onNavigate} />
         <SidebarThemeSwitcher expanded={expanded} />
       </div>
     </div>

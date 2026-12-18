@@ -104,7 +104,7 @@ function paintScene(o: CanvasRenderingContext2D, w: number, h: number, hillsOnly
 
 }
 
-function renderDots(canvas: HTMLCanvasElement, hillsOnly = false) {
+function renderDots(canvas: HTMLCanvasElement, hillsOnly = false, ink: readonly number[] = DOT_WHITE) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (!w || !h) return;
@@ -151,7 +151,7 @@ function renderDots(canvas: HTMLCanvasElement, hillsOnly = false) {
       const v = Math.max(g, a);
       if (v < 0.05) continue;
 
-      const [cr, cg, cb] = a > g ? DOT_GREEN : DOT_WHITE;
+      const [cr, cg, cb] = a > g ? DOT_GREEN : ink;
       const alpha = a > g ? 0.25 + 0.55 * a : 0.12 + 0.5 * g;
       ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
       ctx.beginPath();
@@ -198,7 +198,10 @@ export function HalftoneScene({
   className,
   hillsOnly = false,
   fadeClass = "from-black",
+  ink,
 }: {
+  /** RGB of the grey dots. Defaults to white (for dark backgrounds). */
+  ink?: readonly [number, number, number];
   className?: string;
   hillsOnly?: boolean;
   /** Tailwind `from-*` colour the top edge fades from: the background behind the scene. */
@@ -209,18 +212,18 @@ export function HalftoneScene({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    renderDots(canvas, hillsOnly);
+    renderDots(canvas, hillsOnly, ink);
     let frame = 0;
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => renderDots(canvas, hillsOnly));
+      frame = requestAnimationFrame(() => renderDots(canvas, hillsOnly, ink));
     });
     observer.observe(canvas);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [hillsOnly]);
+  }, [hillsOnly, ink]);
 
   return (
     <div className={cn('relative overflow-hidden', className)} aria-hidden>

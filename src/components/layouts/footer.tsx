@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTheme } from "next-themes";
 import { padRows } from "@/components/marketing/DotMatrix";
 import { RepelMatrix } from "@/components/marketing/RepelMatrix";
 import { Link } from "react-router-dom";
@@ -34,7 +35,9 @@ function wordRows(word: string) {
  * flying past and the green paper plane above. Its dots move out of the cursor's way
  * and spring back. Sizes are in vw so it holds together on every screen.
  */
-function Wordmark() {
+const DARK_INK = [24, 24, 27] as const;
+
+function Wordmark({ dark }: { dark: boolean }) {
   const rows = useMemo(() => wordRows("MAILVOIDR"), []);
   return (
     <div className="relative">
@@ -45,10 +48,14 @@ function Wordmark() {
       `}</style>
       <RepelMatrix
         rows={rows}
-        litOpacity={0.24}
+        litOpacity={dark ? 0.24 : 0.32}
         className="relative z-[1] [mask-image:radial-gradient(ellipse_at_center,#000_45%,transparent_78%)]"
       />
-      <HalftoneScene hillsOnly className="pointer-events-none -mt-[19%] h-[22vw] min-h-[110px]" />
+      <HalftoneScene
+        hillsOnly
+        ink={dark ? undefined : DARK_INK}
+        fadeClass={dark ? "from-black" : "from-background"}
+        className="pointer-events-none -mt-[19%] h-[22vw] min-h-[110px]" />
       <svg viewBox="0 0 24 24" className="ft-plane pointer-events-none absolute right-[6%] top-[2%] z-[2] w-[4vw] min-w-7 max-w-16" aria-hidden>
         <g fill="none" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path
@@ -67,6 +74,7 @@ function Wordmark() {
 const Footer = ({
   statusClass,
   statusLabel,
+  forceDark,
 }: {
   MARKETING_SOCIAL?: { github: string; x: string };
   MARKETING_NAV?: readonly { to: string; label: string }[];
@@ -75,6 +83,8 @@ const Footer = ({
   apiHealthy?: boolean;
   forceDark?: boolean;
 }) => {
+  const { resolvedTheme } = useTheme();
+  const dark = forceDark ?? resolvedTheme !== "light";
   return (
     <footer className="relative overflow-hidden">
       <div className="mx-auto flex max-w-[1400px] flex-col items-center px-5 pt-20 text-center md:px-10 md:pt-24">
@@ -103,7 +113,8 @@ const Footer = ({
       </div>
 
       <div className="w-full overflow-hidden">
-        <Wordmark />
+        {/* Keyed so the canvases re-read their colours when the theme flips. */}
+        <Wordmark key={dark ? "dark" : "light"} dark={dark} />
       </div>
 
       <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 pb-6 font-code text-[11px] uppercase tracking-[0.12em] text-muted-foreground md:px-10">

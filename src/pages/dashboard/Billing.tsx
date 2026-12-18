@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowUpRight, Check, Loader2 } from 'lucide-react';
 import { ExtraEmailsCard } from '@/components/billing/ExtraEmailsCard';
 import { RenewalCard } from '@/components/billing/RenewalCard';
 import { VolumeStepSlider } from '@/components/billing/VolumeStepSlider';
@@ -9,98 +10,126 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { useBilling, useBillingMutations } from '@/hooks/useBilling';
 import { useCreditMutations } from '@/hooks/useCredits';
 import { usePlans } from '@/hooks/usePlans';
-import {
-  clearBillingIntent,
-  readBillingIntent,
-} from '@/lib/billing-intent';
+import { clearBillingIntent, readBillingIntent } from '@/lib/billing-intent';
 import {
   billingPriceIsCustom,
+  billingPriceIsFree,
   formatBillingPrice,
   formatVolumeLabel,
 } from '@/lib/billing-display';
-import type { PricingCurrency } from '@/types';
-import { DEFAULT_VOLUME_STEP_INDEX, VOLUME_STEPS } from '@/content/marketing/pricing';
+import type { BillingPlan, PricingCurrency } from '@/types';
+import {
+  DEFAULT_VOLUME_STEP_INDEX,
+  PRICING_COMPARE,
+  PRICING_TIERS,
+  VOLUME_STEPS,
+} from '@/content/marketing/pricing';
 import { toastError, toastSuccess } from '@/lib/toast';
-import { ArrowUpRight, Loader2 } from 'lucide-react';
-import { NewsletterUsageCard } from '@/components/newsletter/NewsletterUsageCard';
+import { cn } from '@/lib/utils';
 
-function defaultStepIndex(volume: number | null | undefined): number {
+const TIER_BY_SLUG = Object.fromEntries(PRICING_TIERS.map((tier) => [tier.slug, tier]));
+
+function closestStepIndex(volume: number | null | undefined): number {
   if (!volume) return DEFAULT_VOLUME_STEP_INDEX;
-  const idx = VOLUME_STEPS.findIndex((step) => step === volume);
-  if (idx >= 0) return idx;
-  const closest = VOLUME_STEPS.reduce((best, step, index) => {
-    const bestDiff = Math.abs(VOLUME_STEPS[best] - volume);
-    const stepDiff = Math.abs(step - volume);
-    return stepDiff < bestDiff ? index : best;
-  }, 0);
-  return closest;
+  return VOLUME_STEPS.reduce(
+    (best, step, index) => (Math.abs(step - volume) < Math.abs(VOLUME_STEPS[best] - volume) ? index : best),
+    0,
+  );
 }
 
-function initialStepIndex(searchParams: URLSearchParams): number {
-  const volumeParam = Number(searchParams.get('volume'));
-  if (Number.isFinite(volumeParam) && volumeParam > 0) {
-    return defaultStepIndex(volumeParam);
-  }
+/** Volume the user arrived with, from the marketing pricing page (?volume= or session intent). */
+function arrivalVolume(searchParams: URLSearchParams): number | null {
+  const fromUrl = Number(searchParams.get('volume'));
+  if (Number.isFinite(fromUrl) && fromUrl > 0) return fromUrl;
+  return readBillingIntent()?.volume ?? null;
+}
 
-  const intent = readBillingIntent();
-  if (intent) {
-    return defaultStepIndex(intent.volume);
-  }
-
-  return DEFAULT_VOLUME_STEP_INDEX;
+function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  testId,
+}: {
+  value: T;
+  options: { value: T; label: ReactNode }[];
+  onChange: (value: T) => void;
+  testId?: string;
+}) {
+  return (
+    <div className="inline-flex rounded-md border border-border bg-muted/50 p-0.5" data-testid={testId}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          onClick={() => onChange(option.value)}
+          className={cn(
+            'rounded px-3 py-1 text-[12.5px] transition-colors',
+            value === option.value
+              ? 'bg-background font-medium text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default function Billing() {
-  const [tab, setTab] = useState('overview');
   const [searchParams, setSearchParams] = useSearchParams();
   const [annual, setAnnual] = useState(
     () => searchParams.get('annual') === '1' || Boolean(readBillingIntent()?.annual),
   );
   const [currency, setCurrency] = useState<PricingCurrency>('NGN');
+  const [targetVolume] = useState(() => arrivalVolume(searchParams));
+  const [stepIndex, setStepIndex] = useState(() => closestStepIndex(targetVolume));
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
   const confirmedRef = useRef<string | null>(null);
-  const hydratedVolumeRef = useRef(false);
+  const hydratedRef = useRef(Boolean(targetVolume));
 
   const { data: billing, isLoading: billingLoading } = useBilling();
   const { enableSending } = useCreditMutations();
   const { checkout, confirmCheckout } = useBillingMutations();
 
-  const [stepIndex, setStepIndex] = useState(() => initialStepIndex(searchParams));
   const volume = VOLUME_STEPS[stepIndex];
-
   const { data: plansData, isLoading: plansLoading } = usePlans(currency, volume);
-
+  const plans = useMemo(() => plansData?.plans ?? [], [plansData?.plans]);
   const quote = plansData?.quote;
-  const quotedPlan = useMemo(
-    () => plansData?.plans.find((plan) => plan.quoted) ?? null,
-    [plansData?.plans],
-  );
+  const quotedPlan = useMemo(() => plans.find((plan) => plan.quoted) ?? null, [plans]);
+
   const liveSendingEnabled = billing?.live_sending_enabled ?? false;
+  const currentPlan = billing?.plan;
+  const subscription = billing?.subscription;
+  const needsRenewal = subscription?.needs_renewal ?? false;
+  const subscriptionExpired = Boolean(subscription && subscription.is_active === false);
+  const currentSlug = subscriptionExpired ? 'free' : currentPlan?.slug ?? 'free';
+  const paymentOptions = useMemo(() => billing?.payment_options ?? [], [billing?.payment_options]);
+
+  // Plan the user came in for from the pricing page, highlighted below.
+  const targetSlug = useMemo(() => {
+    if (!targetVolume || plans.length === 0) return null;
+    const match = plans.find((plan) => plan.included_emails === targetVolume);
+    return match?.slug ?? null;
+  }, [plans, targetVolume]);
 
   useEffect(() => {
-    if (hydratedVolumeRef.current) return;
+    if (targetVolume) clearBillingIntent();
+  }, [targetVolume]);
 
-    const volumeParam = Number(searchParams.get('volume'));
-    if (Number.isFinite(volumeParam) && volumeParam > 0) {
-      setStepIndex(defaultStepIndex(volumeParam));
-      hydratedVolumeRef.current = true;
-      clearBillingIntent();
-      return;
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    if (subscription?.monthly_volume) {
+      setStepIndex(closestStepIndex(subscription.monthly_volume));
+      hydratedRef.current = true;
     }
+  }, [subscription?.monthly_volume]);
 
-    const intent = readBillingIntent();
-    if (intent) {
-      setStepIndex(defaultStepIndex(intent.volume));
-      setAnnual(intent.annual);
-      hydratedVolumeRef.current = true;
-      clearBillingIntent();
-      return;
+  useEffect(() => {
+    if (paymentOptions.length > 0 && !paymentOptions.some((o) => o.currency === currency)) {
+      setCurrency(paymentOptions[0].currency);
     }
-
-    if (billing?.subscription?.monthly_volume) {
-      setStepIndex(defaultStepIndex(billing.subscription.monthly_volume));
-      hydratedVolumeRef.current = true;
-    }
-  }, [billing?.subscription?.monthly_volume, searchParams]);
+  }, [paymentOptions, currency]);
 
   useEffect(() => {
     const checkoutState = searchParams.get('checkout');
@@ -136,386 +165,359 @@ export default function Billing() {
     }
   }
 
-  async function handleSubscribe() {
-    if (!quotedPlan || billingPriceIsCustom(quotedPlan.price)) {
-      return;
-    }
-
+  async function startCheckout(plan: BillingPlan, checkoutVolume: number, key: string) {
+    if (billingPriceIsCustom(plan.price) || billingPriceIsFree(plan.price)) return;
+    setPendingKey(key);
     try {
       const result = await checkout.mutateAsync({
-        plan_id: quotedPlan.id,
-        volume,
+        plan_id: plan.id,
+        volume: checkoutVolume,
         currency,
         annual,
       });
       window.location.href = result.checkout_url;
     } catch (error) {
       toastError(error, 'Could not start checkout.');
+      setPendingKey(null);
     }
   }
 
-  const paymentOptions = billing?.payment_options ?? [
-    { provider: 'paystack' as const, currency: 'NGN' as const, label: 'Pay in NGN', usd_ngn_rate: 1300 },
-  ];
-
-  const currentPlan = billing?.plan;
   const isLoading = billingLoading || plansLoading;
-  const subscription = billing?.subscription;
-  const needsRenewal = subscription?.needs_renewal ?? false;
-  const subscriptionExpired = Boolean(subscription && subscription.is_active === false);
-  const subscribeLabel = quotedPlan?.slug === 'enterprise'
-    ? 'Contact sales'
-    : needsRenewal || subscriptionExpired
-      ? 'Renew plan'
-      : currentPlan?.slug === 'free'
-        ? 'Subscribe'
-        : 'Change plan';
+  const isRenewalCase = needsRenewal || subscriptionExpired;
+
+  function planButtonLabel(plan: BillingPlan): string {
+    if (billingPriceIsCustom(plan.price)) return 'Talk to us';
+    if (plan.slug === currentSlug) return isRenewalCase ? 'Renew plan' : 'Current plan';
+    if (billingPriceIsFree(plan.price)) return 'Free';
+    return currentSlug === 'free' ? `Get ${plan.name}` : `Switch to ${plan.name}`;
+  }
+
+  const quotedIsCurrent = quotedPlan?.slug === currentSlug && subscription?.monthly_volume === volume && !isRenewalCase;
 
   return (
     <DashboardLayout>
       <PageHeader
         eyebrow="Account"
         title="Billing"
-        description="Manage your workspace plan, volume, and payment."
-        actions={
-          <Link
-            to="/pricing"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
-          >
-            Compare plans
-          </Link>
-        }
+        description="Pick a plan and pay right here. Your usage is in the sidebar."
       />
 
-      <div className="mb-6 flex items-center gap-1 border-b border-border">
-        {[
-          ['overview', 'Overview'],
-          ['usage', 'Usage'],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            data-testid={`billing-tab-${id}`}
-            className={`px-3.5 py-2 text-[13px] transition-colors ${
-              tab === id
-                ? '-mb-px border-b-2 border-primary text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
+      <div className="space-y-6">
+        {needsRenewal && (
+          <div
+            className={cn(
+              'rounded-lg border p-5',
+              subscriptionExpired ? 'border-destructive/40 bg-destructive/5' : 'border-amber-500/40 bg-amber-500/5',
+            )}
           >
-            {label}
-          </button>
-        ))}
-      </div>
+            <h3 className="text-sm font-medium">{subscriptionExpired ? 'Subscription expired' : 'Renewal due soon'}</h3>
+            <p className="mt-1 text-[13px] text-muted-foreground">
+              {subscriptionExpired
+                ? 'Your paid plan has ended. Renew below to restore your volume and features.'
+                : `Your plan ends on ${
+                    subscription?.current_period_end
+                      ? new Date(subscription.current_period_end).toLocaleDateString()
+                      : 'soon'
+                  }. Renew now to avoid dropping back to the free tier.`}
+            </p>
+          </div>
+        )}
 
-      {tab === 'overview' && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
-            {needsRenewal && (
-              <div
-                className={`border p-5 ${
-                  subscriptionExpired
-                    ? 'border-destructive/40 bg-destructive/5'
-                    : 'border-amber-500/40 bg-amber-500/5'
-                }`}
-              >
-                <h3 className="text-sm font-medium">
-                  {subscriptionExpired ? 'Subscription expired' : 'Renewal due soon'}
-                </h3>
-                <p className="mt-1 text-[13px] text-muted-foreground">
-                  {subscriptionExpired
-                    ? 'Your paid plan has ended. Renew below to restore your volume and features.'
-                    : `Your plan ends on ${
-                        subscription?.current_period_end
-                          ? new Date(subscription.current_period_end).toLocaleDateString()
-                          : 'soon'
-                      }. Renew now to avoid dropping back to the free tier.`}
-                </p>
-              </div>
-            )}
-
-            {!liveSendingEnabled && (
-              <div className="border border-dashed border-border bg-card p-6">
-                <h3 className="text-base font-medium">Enable live sending</h3>
-                <p className="mt-2 text-[13px] text-muted-foreground">
-                  Turn on outbound sending before subscribing to a paid plan.
-                </p>
-                <button
-                  type="button"
-                  data-testid="billing-enable-sending"
-                  disabled={enableSending.isPending}
-                  onClick={handleEnableSending}
-                  className="mt-4 inline-flex items-center rounded-md px-4 py-2 text-[13px] font-medium disabled:opacity-50 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
-                >
-                  {enableSending.isPending ? 'Enabling…' : 'Enable live sending'}
-                </button>
-              </div>
-            )}
-
-            <div className="border border-border bg-card p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <span className="label-mono">Current plan</span>
-                  <h3 className="mt-2 text-2xl font-medium tracking-tight">
-                    {isLoading ? '…' : currentPlan?.name ?? 'Free'}
-                  </h3>
-                  <p className="mt-1 text-[13px] text-muted-foreground">
-                    {currentPlan?.description ?? 'Upgrade for higher volume and team features.'}
-                  </p>
-                </div>
-                {subscription && (
-                  <StatusBadge
-                    status={
-                      subscription.is_active === false
-                        ? 'expired'
-                        : subscription.status
-                    }
-                  />
-                )}
-              </div>
-
-              {billing?.subscription && (
-                <div className="mt-4 grid gap-3 sm:grid-cols-3 text-[13px]">
-                  <Row
-                    k="Volume"
-                    v={
-                      (billing.subscription.extra_emails ?? 0) > 0
-                        ? `${formatVolumeLabel(billing.subscription.monthly_volume ?? 0)} + ${formatVolumeLabel(billing.subscription.extra_emails ?? 0)} extra`
-                        : formatVolumeLabel(billing.subscription.monthly_volume ?? 0)
-                    }
-                  />
-                  <Row k="Provider" v={billing.subscription.provider ?? '—'} />
-                  <Row
-                    k={subscriptionExpired ? 'Expired' : billing.subscription.auto_renew ? 'Renews' : 'Ends'}
-                    v={
-                      billing.subscription.current_period_end
-                        ? new Date(billing.subscription.current_period_end).toLocaleDateString()
-                        : '—'
-                    }
-                  />
-                </div>
-              )}
+        {!liveSendingEnabled && !billingLoading && (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-dashed border-border bg-card p-5">
+            <div>
+              <h3 className="text-sm font-medium">Enable live sending first</h3>
+              <p className="mt-1 text-[13px] text-muted-foreground">Turn on outbound sending before you subscribe to a paid plan.</p>
             </div>
+            <button
+              type="button"
+              data-testid="billing-enable-sending"
+              disabled={enableSending.isPending}
+              onClick={handleEnableSending}
+              className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            >
+              {enableSending.isPending ? 'Enabling…' : 'Enable live sending'}
+            </button>
+          </div>
+        )}
 
-            {subscription?.is_active && currentPlan?.slug !== 'free' && (
-              <RenewalCard
-                subscription={subscription}
-                autoRenewEnabled={billing?.auto_renew_enabled ?? false}
+        {/* Current plan */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div>
+              <p className="text-[12px] text-muted-foreground">Current plan</p>
+              <p className="text-lg font-medium tracking-tight">{billingLoading ? '…' : currentPlan?.name ?? 'Free'}</p>
+            </div>
+            {subscription && <StatusBadge status={subscription.is_active === false ? 'expired' : subscription.status} />}
+          </div>
+          {subscription && (
+            <div className="flex flex-wrap gap-x-8 gap-y-2 text-[13px]">
+              <Fact
+                k="Volume"
+                v={
+                  (subscription.extra_emails ?? 0) > 0
+                    ? `${formatVolumeLabel(subscription.monthly_volume ?? 0)} + ${formatVolumeLabel(subscription.extra_emails ?? 0)}`
+                    : formatVolumeLabel(subscription.monthly_volume ?? 0)
+                }
               />
-            )}
+              <Fact
+                k={subscriptionExpired ? 'Expired' : subscription.auto_renew ? 'Renews' : 'Ends'}
+                v={subscription.current_period_end ? new Date(subscription.current_period_end).toLocaleDateString() : '—'}
+              />
+            </div>
+          )}
+        </div>
 
-            {subscription?.is_active && billing?.topup && (
-              <ExtraEmailsCard offer={billing.topup} subscription={subscription} />
-            )}
-
-            <NewsletterUsageCard />
-
-            <div className="border border-border bg-card p-6">
-              <h3 className="text-base font-medium">Choose volume & plan</h3>
-              <p className="mt-1 text-[13px] text-muted-foreground">
-                Slide to your monthly production send volume. Price updates automatically.
+        {/* Plans */}
+        <section>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-base font-medium">Plans</h2>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">
+                Prices in {currency === 'NGN' ? 'Naira' : 'US dollars'}, {annual ? 'billed yearly' : 'billed monthly'}. Paid securely with Paystack.
               </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {paymentOptions.length > 1 && (
+                <Segmented
+                  testId="billing-currency"
+                  value={currency as string}
+                  onChange={(v) => setCurrency(v as PricingCurrency)}
+                  options={paymentOptions.map((o) => ({ value: o.currency as string, label: o.currency }))}
+                />
+              )}
+              <Segmented
+                testId="billing-period"
+                value={annual ? 'annual' : 'monthly'}
+                onChange={(v) => setAnnual(v === 'annual')}
+                options={[
+                  { value: 'monthly', label: 'Monthly' },
+                  { value: 'annual', label: 'Yearly' },
+                ]}
+              />
+            </div>
+          </div>
 
-              <div className="mt-6 flex items-end justify-between gap-4">
-                <div>
-                  <p className="label-mono text-muted-foreground">Monthly sends</p>
-                  <p className="mt-1 text-2xl font-medium">{formatVolumeLabel(volume)}</p>
-                </div>
-                <div className="text-right">
-                  <p className="label-mono text-muted-foreground">Quoted plan</p>
-                  <p className="mt-1 text-2xl font-medium text-primary">
-                    {isLoading ? '…' : quotedPlan?.name ?? '—'}
-                  </p>
-                </div>
-              </div>
+          <div data-testid="billing-plans" className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            {plansLoading && plans.length === 0
+              ? Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="h-[320px] animate-pulse rounded-lg border border-border bg-card" />
+                ))
+              : plans.map((plan) => {
+                  const tier = TIER_BY_SLUG[plan.slug];
+                  const isCustom = billingPriceIsCustom(plan.price);
+                  const isFree = billingPriceIsFree(plan.price);
+                  const isCurrent = plan.slug === currentSlug;
+                  const isTarget = plan.slug === targetSlug;
+                  const included = plan.included_emails ?? tier?.includedEmails ?? 0;
+                  const key = `plan-${plan.slug}`;
+                  const label = planButtonLabel(plan);
+                  const canBuy = !isCustom && !isFree && (!isCurrent || isRenewalCase);
+                  const emphasise = isTarget || (!targetSlug && plan.popular);
 
+                  return (
+                    <div
+                      key={plan.slug}
+                      data-testid={key}
+                      className={cn(
+                        'relative flex flex-col rounded-lg border bg-card p-5 transition-colors',
+                        isCurrent ? 'border-foreground/30' : emphasise ? 'border-primary/60' : 'border-border hover:border-foreground/20',
+                      )}
+                    >
+                      <div className="flex h-5 items-center justify-between gap-2">
+                        <h3 className="text-[15px] font-medium">{plan.name}</h3>
+                        {isCurrent ? (
+                          <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">Current</span>
+                        ) : plan.popular ? (
+                          <span className="rounded border border-primary/30 px-1.5 py-0.5 font-mono text-[10px] leading-none text-primary">Popular</span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1.5 min-h-[2.5rem] text-[12.5px] leading-snug text-muted-foreground">{plan.description}</p>
+
+                      <div className="mt-5 flex items-baseline gap-1">
+                        <span className="text-[30px] font-medium leading-none tracking-tight">
+                          {isCustom ? 'Custom' : formatBillingPrice(plan.price, annual)}
+                        </span>
+                        {!isCustom && !isFree && <span className="text-[13px] text-muted-foreground">/{annual ? 'yr' : 'mo'}</span>}
+                      </div>
+                      <p className="mt-2 font-mono text-[11.5px] text-muted-foreground">{formatVolumeLabel(included)} emails a month</p>
+
+                      <ul className="mt-5 flex-1 space-y-2 border-t border-border pt-4 text-[12.5px] text-muted-foreground">
+                        {(tier?.highlights ?? []).map((line) => (
+                          <li key={line} className="flex items-start gap-2">
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                            {line}
+                          </li>
+                        ))}
+                      </ul>
+
+                      {isCustom ? (
+                        <Link
+                          to="/contact"
+                          className="mt-5 inline-flex h-9 w-full items-center justify-center rounded-md border border-border text-[13px] font-medium hover:bg-accent"
+                        >
+                          {label}
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          data-testid={`billing-plan-cta-${plan.slug}`}
+                          disabled={!canBuy || !liveSendingEnabled || checkout.isPending}
+                          onClick={() => startCheckout(plan, included, key)}
+                          className={cn(
+                            'mt-5 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md text-[13px] font-medium transition-colors',
+                            canBuy
+                              ? emphasise || isCurrent
+                                ? 'bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
+                                : 'border border-border hover:bg-accent disabled:opacity-50'
+                              : 'cursor-default border border-border text-muted-foreground',
+                          )}
+                        >
+                          {pendingKey === key && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                          {label}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+          </div>
+          {!liveSendingEnabled && !billingLoading && (
+            <p className="mt-3 text-[12.5px] text-muted-foreground">Enable live sending above to unlock checkout.</p>
+          )}
+        </section>
+
+        {/* Custom volume */}
+        <section className="rounded-lg border border-border bg-card p-5 md:p-6">
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+            <div>
+              <h2 className="text-base font-medium">Need a different volume?</h2>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">Slide to how many emails you send a month. We'll pick the plan and price.</p>
               <VolumeStepSlider
                 className="mt-6"
                 stepIndex={stepIndex}
                 onStepChange={setStepIndex}
                 data-testid="billing-volume-slider"
               />
-
-              <div className="mt-8">
-                <p className="label-mono text-muted-foreground">Checkout currency</p>
-                <p className="mt-1 text-[12px] text-muted-foreground">
-                  {paymentOptions.length > 1
-                    ? 'All payments are processed securely via Paystack.'
-                    : `You'll be charged in ${paymentOptions[0]?.currency ?? currency}. All payments are processed securely via Paystack.`}
-                </p>
-                {paymentOptions.length > 1 && (
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {paymentOptions.map((option) => (
-                      <button
-                        key={option.currency}
-                        type="button"
-                        data-testid={`billing-currency-${option.currency.toLowerCase()}`}
-                        onClick={() => setCurrency(option.currency)}
-                        className={`rounded-md border p-4 text-left transition-colors ${
-                          currency === option.currency
-                            ? 'border-primary bg-primary/5'
-                            : 'border-border bg-background hover:bg-accent'
-                        }`}
-                      >
-                        <div className="text-sm font-medium">{option.label}</div>
-                        <p className="mt-1 text-[12px] text-muted-foreground">
-                          Paystack · {option.currency}
-                        </p>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
-                <div>
-                  <p className="label-mono text-muted-foreground">Total</p>
-                  <p className="mt-1 text-3xl font-medium">
-                    {isLoading
-                      ? '…'
-                      : formatBillingPrice(quote?.price ?? quotedPlan?.price, annual)}
-                    {!isLoading && quote?.price && quote.price.amount && quote.price.amount > 0 && (
-                      <span className="ml-1 text-sm font-normal text-muted-foreground">
-                        /{annual ? 'yr' : 'mo'}
-                      </span>
-                    )}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAnnual(false)}
-                    className={`rounded-md px-3 py-1.5 text-[12px] ${!annual ? 'bg-accent' : 'text-muted-foreground'}`}
-                  >
-                    Monthly
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAnnual(true)}
-                    className={`rounded-md px-3 py-1.5 text-[12px] ${annual ? 'bg-accent' : 'text-muted-foreground'}`}
-                  >
-                    Annual
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                data-testid="billing-subscribe"
-                disabled={
-                  checkout.isPending
-                  || isLoading
-                  || !quotedPlan
-                  || billingPriceIsCustom(quotedPlan.price)
-                  || !liveSendingEnabled
-                }
-                onClick={handleSubscribe}
-                className="mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-md px-4 py-2.5 text-sm font-medium disabled:opacity-50 sm:w-auto border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
-              >
-                {checkout.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <ArrowUpRight className="h-4 w-4" />
-                )}
-                {quotedPlan?.slug === 'enterprise' ? 'Contact sales' : subscribeLabel}
-              </button>
             </div>
-          </div>
-
-          <div className="border border-border bg-card p-5 h-fit">
-            <span className="label-mono">Summary</span>
-            <div className="mt-3 space-y-3 text-[13px]">
-              <Row
-                k="Live sending"
-                v={<StatusBadge status={liveSendingEnabled ? 'active' : 'pending'} />}
-              />
-              <Row k="Quoted tier" v={quotedPlan?.name ?? '—'} />
-              <Row k="Payment" v="Paystack" />
-              <Row k="Currency" v={currency} />
-              {billing?.usage?.emails && (
-                <Row
-                  k="Emails this month"
-                  v={
-                    billing.usage.emails.limit === null
-                      ? `${billing.usage.emails.used.toLocaleString()} sent`
-                      : `${billing.usage.emails.used.toLocaleString()} / ${billing.usage.emails.limit.toLocaleString()}`
+            <div className="rounded-md border border-border bg-background p-4">
+              <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                <span className="text-muted-foreground">{formatVolumeLabel(volume)} emails / month</span>
+                <span className="font-medium text-primary">{isLoading ? '…' : quotedPlan?.name ?? '—'}</span>
+              </div>
+              <p className="mt-3 text-3xl font-medium tracking-tight">
+                {isLoading ? '…' : formatBillingPrice(quote?.price ?? quotedPlan?.price, annual)}
+                {!isLoading && quote?.price?.amount ? (
+                  <span className="ml-1 text-sm font-normal text-muted-foreground">/{annual ? 'yr' : 'mo'}</span>
+                ) : null}
+              </p>
+              {quotedPlan && billingPriceIsCustom(quotedPlan.price) ? (
+                <Link
+                  to="/contact"
+                  className="mt-4 inline-flex h-9 w-full items-center justify-center rounded-md border border-border text-[13px] font-medium hover:bg-accent"
+                >
+                  Talk to us
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  data-testid="billing-subscribe"
+                  disabled={
+                    !quotedPlan
+                    || isLoading
+                    || checkout.isPending
+                    || !liveSendingEnabled
+                    || billingPriceIsFree(quotedPlan.price)
+                    || quotedIsCurrent
                   }
-                />
+                  onClick={() => quotedPlan && startCheckout(quotedPlan, volume, 'custom')}
+                  className="mt-4 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {pendingKey === 'custom' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowUpRight className="h-3.5 w-3.5" />}
+                  {quotedPlan && billingPriceIsFree(quotedPlan.price)
+                    ? 'Included in Free'
+                    : quotedIsCurrent
+                      ? 'Your current volume'
+                      : `Check out ${formatVolumeLabel(volume)}`}
+                </button>
               )}
             </div>
-            <p className="mt-5 text-[12px] text-muted-foreground">
-              Payments via Paystack. Plans renew manually each period until auto-renew ships.
-            </p>
           </div>
-        </div>
-      )}
+        </section>
 
-      {tab === 'usage' && billing?.usage && (
-        <div className="border border-border bg-card p-6">
-          <h3 className="text-sm font-medium">Plan usage</h3>
-          <p className="mt-2 text-[13px] text-muted-foreground">
-            Monthly limits for your current workspace plan.
-          </p>
-          <div className="mt-4 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-            <UsageStat
-              label="Emails"
-              used={billing.usage.emails.used}
-              limit={billing.usage.emails.limit}
-            />
-            <UsageStat
-              label="Domains"
-              used={billing.usage.domains.used}
-              limit={billing.usage.domains.limit}
-            />
-            <UsageStat
-              label="Virtual inboxes"
-              used={billing.usage.virtual_inboxes.used}
-              limit={billing.usage.virtual_inboxes.limit}
-            />
-            <UsageStat
-              label="Team members"
-              used={billing.usage.team_members.used}
-              limit={billing.usage.team_members.limit}
-            />
+        {subscription?.is_active && currentPlan?.slug !== 'free' && (
+          <RenewalCard subscription={subscription} autoRenewEnabled={billing?.auto_renew_enabled ?? false} />
+        )}
+
+        {subscription?.is_active && billing?.topup && <ExtraEmailsCard offer={billing.topup} subscription={subscription} />}
+
+        {/* Compare */}
+        <section>
+          <h2 className="text-base font-medium">Compare plans</h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">What each plan includes, and its limits.</p>
+          <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-card">
+            <table className="w-full min-w-[820px] text-[13px]">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="sticky left-0 z-10 w-[26%] bg-card p-4 text-left text-[12px] font-normal text-muted-foreground">Feature</th>
+                  {PRICING_TIERS.map((tier) => (
+                    <th
+                      key={tier.slug}
+                      className={cn('p-4 text-left text-[13.5px] font-medium', tier.slug === currentSlug && 'text-primary')}
+                    >
+                      {tier.name}
+                      {tier.slug === currentSlug && <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">(you)</span>}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {PRICING_COMPARE.map((group) => (
+                  <Fragment key={group.group}>
+                    <tr>
+                      <td className="sticky left-0 z-10 bg-card px-4 pb-2 pt-6 text-[13px] font-medium">{group.group}</td>
+                      <td colSpan={PRICING_TIERS.length} />
+                    </tr>
+                    {group.rows.map((row) => (
+                      <tr key={row[0]} className="border-b border-border/60 last:border-0 hover:bg-accent/40">
+                        {row.map((cell, j) => {
+                          const col = PRICING_TIERS[j - 1];
+                          return (
+                            <td
+                              key={`${row[0]}-${j}`}
+                              className={cn(
+                                'px-4 py-2.5',
+                                j === 0 ? 'sticky left-0 z-10 bg-card text-muted-foreground' : 'font-mono text-[12px]',
+                                j > 0 && col?.slug === currentSlug && 'bg-primary/[0.05]',
+                              )}
+                            >
+                              {cell === true ? (
+                                <Check className="h-4 w-4 text-primary" aria-label="Included" />
+                              ) : cell === false ? (
+                                <span className="block h-px w-3 bg-muted-foreground/40" aria-label="Not included" />
+                              ) : (
+                                cell
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
-      )}
+        </section>
+      </div>
     </DashboardLayout>
   );
 }
 
-function UsageStat({
-  label,
-  used,
-  limit,
-}: {
-  label: string;
-  used: number;
-  limit: number | null;
-}) {
-  const value =
-    limit === null
-      ? `${used.toLocaleString()} used`
-      : `${used.toLocaleString()} / ${limit.toLocaleString()}`;
-
-  return <StatCard label={label} value={value} />;
-}
-
-function StatCard({ label, value }: { label: string; value: string }) {
+function Fact({ k, v }: { k: string; v: ReactNode }) {
   return (
-    <div className="bg-card p-4">
-      <div className="label-mono">{label}</div>
-      <div className="mt-1 font-mono text-lg">{value}</div>
-    </div>
-  );
-}
-
-function Row({ k, v }: { k: string; v: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-muted-foreground">{k}</span>
-      <span className="font-mono text-right">{v}</span>
+    <div>
+      <p className="text-[12px] text-muted-foreground">{k}</p>
+      <p className="font-mono">{v}</p>
     </div>
   );
 }

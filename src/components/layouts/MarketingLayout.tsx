@@ -28,6 +28,8 @@ import Footer from "./footer";
 import { PageFrame } from "@/components/marketing/PageFrame";
 import { UserAvatar } from "@/components/BoringAvatar";
 import { useSmoothScroll } from "@/components/marketing/landing/useSmoothScroll";
+import { useTheme } from "next-themes";
+import "@/styles/marketing-light.css";
 
 export function MarketingLayout({
   children,
@@ -43,6 +45,15 @@ export function MarketingLayout({
   const [scrolled, setScrolled] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   useSmoothScroll(immersive);
+  const { resolvedTheme } = useTheme();
+  // Immersive pages were built dark; in light theme, marketing-light.css recolours them.
+  const light = immersive && resolvedTheme === "light";
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("mkt-light", light);
+    return () => root.classList.remove("mkt-light");
+  }, [light]);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -81,7 +92,9 @@ export function MarketingLayout({
     <div
       className={
         immersive
-          ? "dark grain flex min-h-screen flex-col bg-black text-foreground"
+          ? light
+            ? "grain flex min-h-screen flex-col bg-background text-foreground"
+            : "dark grain flex min-h-screen flex-col bg-black text-foreground"
           : "flex flex-col min-h-screen bg-background text-foreground"
       }
     >
@@ -89,7 +102,11 @@ export function MarketingLayout({
         className={
           immersive
             ? `fixed inset-x-0 top-0 z-50 h-[72px] border-b transition-[transform,background-color,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                scrolled ? "border-white/[0.07] bg-black/55 backdrop-blur-xl" : "border-transparent bg-transparent"
+                scrolled
+                  ? light
+                    ? "border-border bg-background/70 backdrop-blur-xl"
+                    : "border-white/[0.07] bg-black/55 backdrop-blur-xl"
+                  : "border-transparent bg-transparent"
               } ${headerHidden ? "-translate-y-full" : "translate-y-0"}`
             : `sticky top-0 z-40 h-[85px] border-b border-border transition-colors duration-200 ${
                 scrolled ? "bg-background/80 backdrop-blur-md" : "bg-background"
@@ -202,7 +219,7 @@ export function MarketingLayout({
                   </div>
                 </SheetContent>
               </Sheet>
-              {immersive ? null : <ThemeToggle />}
+              <ThemeToggle size={immersive ? "sm" : "md"} />
               {showAuthenticatedNav ? (
                 <>
                   <MarketingButton to="/dashboard" size="sm" data-testid="nav-dashboard-btn" className="hidden sm:inline-flex">
@@ -260,14 +277,14 @@ export function MarketingLayout({
       {immersive ? (
         <>
           <main className="flex-1">{children}</main>
-          <div className="bg-black">
+          <div className={light ? "bg-background" : "bg-black"}>
             <Footer
               MARKETING_SOCIAL={MARKETING_SOCIAL}
               statusClass={statusClass}
               statusLabel={statusLabel}
               MARKETING_NAV={MARKETING_NAV}
               apiHealthy={apiHealthy}
-              forceDark
+              forceDark={!light}
             />
           </div>
         </>
