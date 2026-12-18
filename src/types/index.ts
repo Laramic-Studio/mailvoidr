@@ -974,6 +974,8 @@ export interface BillingUsage {
 
 export interface BillingContextResponse {
   payment_options: BillingRegion[];
+  /** 1-based place among the first paying customers, or null. */
+  founding_customer_number?: number | null;
   live_sending_enabled: boolean;
   subscription: BillingSubscription | null;
   /** BILLING_AUTO_RENEW on the server. */

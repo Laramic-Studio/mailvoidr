@@ -52,6 +52,8 @@ export async function confirmBillingCheckout(payload: {
   message: string;
   kind?: 'plan' | 'renewal' | 'topup';
   plan_slug: string;
+  /** Set when this workspace is one of the first paying customers. */
+  founding_customer?: { number: number; of: number; first_payment: boolean } | null;
   subscription: BillingContextResponse['subscription'];
 }> {
   const { data } = await api.post('/billing/checkout/confirm', payload);

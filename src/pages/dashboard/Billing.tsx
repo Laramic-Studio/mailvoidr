@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Check, Loader2 } from 'lucide-react';
 import { ExtraEmailsCard } from '@/components/billing/ExtraEmailsCard';
 import { RenewalCard } from '@/components/billing/RenewalCard';
+import { FoundingCelebration } from '@/components/billing/FoundingCelebration';
 import { VolumeStepSlider } from '@/components/billing/VolumeStepSlider';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { PageHeader } from '@/components/PageHeader';
@@ -85,6 +86,11 @@ export default function Billing() {
   const [targetVolume] = useState(() => arrivalVolume(searchParams));
   const [stepIndex, setStepIndex] = useState(() => closestStepIndex(targetVolume));
   const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [celebrate, setCelebrate] = useState<{ number: number; of: number; plan: string } | null>(() => {
+    // Dev only: /dashboard/billing?celebrate=3 previews the founding-customer celebration.
+    const preview = Number(searchParams.get('celebrate'));
+    return import.meta.env.DEV && preview > 0 ? { number: preview, of: 10, plan: 'Starter' } : null;
+  });
   const confirmedRef = useRef<string | null>(null);
   const hydratedRef = useRef(Boolean(targetVolume));
 
@@ -146,7 +152,15 @@ export default function Billing() {
       confirmCheckout
         .mutateAsync({ reference })
         .then((result) => {
-          toastSuccess(result.message);
+          const founding = result.founding_customer;
+          const seenKey = `mv_founding_celebrated_${result.subscription?.id ?? ''}`;
+          if (founding?.first_payment && !localStorage.getItem(seenKey)) {
+            localStorage.setItem(seenKey, '1');
+            const planName = plansData?.plans.find((p) => p.slug === result.plan_slug)?.name ?? '';
+            setCelebrate({ number: founding.number, of: founding.of, plan: planName });
+          } else {
+            toastSuccess(result.message);
+          }
           setSearchParams({}, { replace: true });
         })
         .catch((error) => {
@@ -154,7 +168,7 @@ export default function Billing() {
           setSearchParams({}, { replace: true });
         });
     }
-  }, [searchParams, setSearchParams, confirmCheckout]);
+  }, [searchParams, setSearchParams, confirmCheckout, plansData?.plans]);
 
   async function handleEnableSending() {
     try {
@@ -196,6 +210,14 @@ export default function Billing() {
 
   return (
     <DashboardLayout>
+      {celebrate && (
+        <FoundingCelebration
+          number={celebrate.number}
+          of={celebrate.of}
+          planName={celebrate.plan}
+          onClose={() => setCelebrate(null)}
+        />
+      )}
       <PageHeader
         eyebrow="Account"
         title="Billing"
@@ -249,6 +271,14 @@ export default function Billing() {
               <p className="text-lg font-medium tracking-tight">{billingLoading ? '…' : currentPlan?.name ?? 'Free'}</p>
             </div>
             {subscription && <StatusBadge status={subscription.is_active === false ? 'expired' : subscription.status} />}
+            {billing?.founding_customer_number ? (
+              <span
+                className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11.5px] font-medium text-primary"
+                title="One of MailVoidr's first paying customers"
+              >
+                Founding customer #{billing.founding_customer_number}
+              </span>
+            ) : null}
           </div>
           {subscription && (
             <div className="flex flex-wrap gap-x-8 gap-y-2 text-[13px]">
