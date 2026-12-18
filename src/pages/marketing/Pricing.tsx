@@ -139,7 +139,7 @@ export default function Pricing() {
             <PricingToggles id="plans" currency={currency} onCurrency={handleCurrency} annual={annual} onAnnual={setAnnual} />
           </div>
 
-          <div data-testid="pricing-plans" className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div data-testid="pricing-plans" className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {cards.map((plan, i) => {
               const tier = TIER_BY_SLUG[plan.slug];
               const includedEmails = plan.includedEmails ?? tier?.includedEmails ?? 0;

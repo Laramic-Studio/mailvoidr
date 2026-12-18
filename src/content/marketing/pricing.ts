@@ -45,13 +45,13 @@ export const FREE_VOLUME_LIMIT = 3_000;
 export const ENTERPRISE_VOLUME_THRESHOLD = 1_500_000;
 
 export const VOLUME_STEPS: readonly number[] = [
-  3_000, 10_000, 30_000, 50_000, 100_000, 250_000, 500_000, 750_000, 1_000_000, 1_500_000,
+  3_000, 10_000, 30_000, 50_000, 70_000, 100_000, 250_000, 500_000, 750_000, 1_000_000, 1_500_000,
 ];
 
 /** Default slider step — 50K / Starter anchor. */
 export const DEFAULT_VOLUME_STEP_INDEX = 3;
 
-export type PlanSlug = 'free' | 'lite' | 'starter' | 'growth' | 'scale' | 'enterprise';
+export type PlanSlug = 'free' | 'lite' | 'starter' | 'plus' | 'growth' | 'scale' | 'enterprise';
 
 export interface PricingTier {
   slug: PlanSlug;
@@ -129,6 +129,29 @@ export const PRICING_TIERS: PricingTier[] = [
     ],
   },
   {
+    slug: 'plus',
+    name: 'Plus',
+    blurb: 'Apps that have outgrown Starter.',
+    includedEmails: 70_000,
+    priceMonthly: 21,
+    highlights: ['120 sends a minute', '25 verified domains', 'Webhooks, templates and analytics'],
+    features: [
+      '70,000 emails / month',
+      '120 sends / minute',
+      '25 verified domains',
+      '100 virtual inboxes',
+      '3,000 sandbox tests / month',
+      'Templates + marketplace',
+      'Webhooks + replay',
+      'Advanced analytics + geo',
+      'API usage analytics',
+      'Email search',
+      '30-day log retention',
+      '5 team members',
+      'Priority email support',
+    ],
+  },
+  {
     slug: 'growth',
     name: 'Growth',
     blurb: 'Growing SaaS teams and agencies.',
@@ -142,6 +165,7 @@ export const PRICING_TIERS: PricingTier[] = [
       'Unlimited virtual inboxes',
       'Unlimited sandbox testing',
       'Team workspaces + roles',
+      'Audit log',
       'Deliverability insights',
       '90-day log retention',
       '25 team members',
@@ -188,6 +212,7 @@ export const PRICING_TIERS: PricingTier[] = [
 const QUOTE_TIERS: ReadonlyArray<{ tier: PlanSlug; volume: number; price: number }> = [
   { tier: 'lite', volume: 10_000, price: 3 },
   { tier: 'starter', volume: 50_000, price: 15 },
+  { tier: 'plus', volume: 70_000, price: 21 },
   { tier: 'growth', volume: 250_000, price: 59 },
   { tier: 'scale', volume: 1_000_000, price: 179 },
 ];
@@ -244,41 +269,41 @@ export const PRICING_COMPARE: ReadonlyArray<CompareGroup> = [
   {
     group: 'Platform',
     rows: [
-      ['Production send (API + SMTP)', true, true, true, true, true, true],
-      ['Sandbox inbox + spam/HTML checks', true, true, true, true, true, true],
-      ['Sandbox tests / month', '3K', '3K', '3K', 'Unlimited', 'Unlimited', 'Unlimited'],
-      ['Virtual inboxes', true, true, true, true, true, true],
-      ['Domain verification', true, true, true, true, true, true],
-      ['Templates + marketplace', false, true, true, true, true, true],
-      ['Webhooks', false, true, true, true, true, true],
-      ['Newsletters + campaigns', true, true, true, true, true, true],
-      ['Newsletter subscribers', '3K', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited'],
+      ['Production send (API + SMTP)', true, true, true, true, true, true, true],
+      ['Sandbox inbox + spam/HTML checks', true, true, true, true, true, true, true],
+      ['Sandbox tests / month', '3K', '3K', '3K', '3K', 'Unlimited', 'Unlimited', 'Unlimited'],
+      ['Virtual inboxes', true, true, true, true, true, true, true],
+      ['Domain verification', true, true, true, true, true, true, true],
+      ['Templates + marketplace', false, true, true, true, true, true, true],
+      ['Webhooks', false, true, true, true, true, true, true],
+      ['Newsletters + campaigns', true, true, true, true, true, true, true],
+      ['Newsletter subscribers', '3K', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited'],
     ],
   },
   {
     group: 'Sending',
     rows: [
-      ['Monthly email volume', '3K', '10K', '50K', '250K', '1M', '1M+'],
-      ['Send rate limit', '5 / min', '30 / min', '60 / min', '300 / min', '1,000 / min', '2,000 / min'],
-      ['Verified domains', '1', '3', '10', '100', 'Unlimited', 'Unlimited'],
-      ['Virtual inbox limit', '5', '20', '100', 'Unlimited', 'Unlimited', 'Unlimited'],
+      ['Monthly email volume', '3K', '10K', '50K', '70K', '250K', '1M', '1M+'],
+      ['Send rate limit', '5 / min', '30 / min', '60 / min', '120 / min', '300 / min', '1,000 / min', '2,000 / min'],
+      ['Verified domains', '1', '3', '10', '25', '100', 'Unlimited', 'Unlimited'],
+      ['Virtual inbox limit', '5', '20', '100', '100', 'Unlimited', 'Unlimited', 'Unlimited'],
     ],
   },
   {
     group: 'Team & ops',
     rows: [
-      ['Team members', '1', '2', '5', '25', 'Unlimited', 'Unlimited'],
-      ['Roles & permissions', false, false, false, true, true, true],
-      ['Webhook replay', false, false, true, true, true, true],
-      ['Email search', false, false, true, true, true, true],
-      ['Audit log', false, false, false, false, true, true],
+      ['Team members', '1', '2', '5', '5', '25', 'Unlimited', 'Unlimited'],
+      ['Roles & permissions', false, false, false, false, true, true, true],
+      ['Webhook replay', false, false, true, true, true, true, true],
+      ['Email search', false, false, true, true, true, true, true],
+      ['Audit log', false, false, false, false, true, true, true],
     ],
   },
   {
     group: 'Reliability',
     rows: [
-      ['Log retention', '7 days', '14 days', '30 days', '90 days', '180 days', 'Custom'],
-      ['Analytics', false, 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced'],
+      ['Log retention', '7 days', '14 days', '30 days', '30 days', '90 days', '180 days', 'Custom'],
+      ['Analytics', false, 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced'],
     ],
   },
 ];

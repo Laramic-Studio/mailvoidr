@@ -41,6 +41,14 @@ import { cn } from "@/lib/utils";
 const SHOW_LOCKED_FEATURES =
   import.meta.env.VITE_SIDEBAR_LOCKED_FEATURES === "true";
 
+/** The cheapest plan that includes each paid feature (matches the plans table). */
+const FEATURE_PLAN: Record<string, string> = {
+  analytics: "Lite",
+  templates: "Lite",
+  webhooks: "Lite",
+  audit_logs: "Growth",
+};
+
 type NavItemConfig = {
   to: string;
   icon: AnimatedIcon;
@@ -230,8 +238,8 @@ export function DashboardSidebar({
               ...item,
               to: "/dashboard/billing",
               end: true,
-              badge: "Paid",
-              tooltip: `${item.label} (paid plans)`,
+              badge: FEATURE_PLAN[item.feature] ?? "Paid",
+              tooltip: `${item.label} is on the ${FEATURE_PLAN[item.feature] ?? "paid"} plan and up`,
             },
           ];
         }),

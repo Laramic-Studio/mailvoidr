@@ -306,6 +306,11 @@ export default function Billing() {
               <p className="mt-0.5 text-[13px] text-muted-foreground">
                 Prices in {currency === 'NGN' ? 'Naira' : 'US dollars'}, {annual ? 'billed yearly' : 'billed monthly'}. Paid securely with Paystack.
               </p>
+              {billing?.auto_renew_enabled && (
+                <p className="mt-1 text-[13px] text-muted-foreground" data-testid="billing-card-notice">
+                  You pay by card. Paystack keeps it safe, and we charge it every {annual ? 'year' : 'month'} so your plan doesn't stop. You can turn this off on this page at any time.
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {paymentOptions.length > 1 && (
@@ -328,9 +333,9 @@ export default function Billing() {
             </div>
           </div>
 
-          <div data-testid="billing-plans" className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <div data-testid="billing-plans" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {plansLoading && plans.length === 0
-              ? Array.from({ length: 5 }).map((_, i) => (
+              ? Array.from({ length: 7 }).map((_, i) => (
                   <div key={i} className="h-[320px] animate-pulse rounded-lg border border-border bg-card" />
                 ))
               : plans.map((plan) => {
