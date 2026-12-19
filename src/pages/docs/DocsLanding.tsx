@@ -1,12 +1,12 @@
 import { DocsLayout } from '@/components/layouts/DocsLayout';
-import { CodeBlock } from '@/components/CodeBlock';
+import { CodeBlock } from '@/components/ui/code-block';
 import {
   DOCS_LANDING,
   DOCS_LANDING_TILES,
   DOCS_QUICKSTART_CURL,
 } from '@/content/docs/landing';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Terminal } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function DocsLanding() {
   return (
@@ -16,14 +16,9 @@ export default function DocsLanding() {
         <h1 className="mt-3 text-5xl tracking-tight font-medium leading-[1]">{DOCS_LANDING.title}</h1>
         <p className="mt-5 text-lg text-muted-foreground max-w-2xl">{DOCS_LANDING.subtitle}</p>
 
-        <div className="mt-10 border border-border bg-card p-6">
-          <div className="flex items-center gap-2">
-            <Terminal className="h-3.5 w-3.5 text-primary" />
-            <span className="label-mono">{DOCS_LANDING.quickstartLabel}</span>
-          </div>
-          <CodeBlock language="bash" className="mt-3" code={DOCS_QUICKSTART_CURL} />
-          <p className="mt-3 text-[12.5px] text-muted-foreground">{DOCS_LANDING.quickstartNote}</p>
-        </div>
+        <h2 className="mt-12 text-2xl tracking-tight font-medium">{DOCS_LANDING.quickstartLabel}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{DOCS_LANDING.quickstartNote}</p>
+        <CodeBlock language="bash" filename="request.sh" className="mt-4" code={DOCS_QUICKSTART_CURL} />
 
         {/*
         SDK install card — restore when packages publish.
@@ -32,15 +27,15 @@ export default function DocsLanding() {
         */}
 
         <h2 className="mt-16 text-2xl tracking-tight font-medium">Pick your starting point</h2>
-        <div className="mt-5 grid sm:grid-cols-2 gap-px bg-border border border-border">
+        <div className="mt-5 grid sm:grid-cols-2 gap-px overflow-hidden rounded-lg bg-border border border-border">
           {DOCS_LANDING_TILES.map((t) => (
-            <Link key={t.title} to={t.to} className="bg-card p-5 hover:bg-accent/30 transition-colors group">
-              <t.icon className="h-4 w-4 text-primary" />
-              <h3 className="mt-3 text-[15px] font-medium tracking-tight">{t.title}</h3>
-              <p className="mt-1.5 text-[13px] text-muted-foreground">{t.desc}</p>
-              <div className="mt-3 inline-flex items-center gap-1 text-[12px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                Read more <ArrowRight className="h-3 w-3" />
+            <Link key={t.title} to={t.to} className="group flex items-start gap-3 bg-card p-5 transition-colors hover:bg-accent">
+              <t.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[15px] font-medium leading-tight tracking-tight">{t.title}</h3>
+                <p className="mt-1.5 text-[13px] text-muted-foreground">{t.desc}</p>
               </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
             </Link>
           ))}
         </div>

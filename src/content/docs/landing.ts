@@ -31,7 +31,7 @@ export interface DocsLandingTile {
 
 export const DOCS_LANDING_TILES: DocsLandingTile[] = [
   { icon: Terminal, title: 'Quickstart', desc: 'Send your first email in 5 minutes.', to: '/docs/quickstart' },
-  { icon: Code2, title: 'API reference', desc: 'Every endpoint, every parameter.', to: '/docs/api-reference' },
+  { icon: Code2, title: 'API reference', desc: 'Endpoints and how to authenticate.', to: '/docs/api-reference' },
   { icon: Server, title: 'SMTP guide', desc: 'Drop-in SMTP relay.', to: '/docs/smtp' },
   { icon: Webhook, title: 'Webhooks', desc: 'Signed, retried, replayable.', to: '/docs/webhooks' },
   { icon: KeyRound, title: 'Authentication', desc: 'API keys, scopes, rotation.', to: '/docs/authentication' },

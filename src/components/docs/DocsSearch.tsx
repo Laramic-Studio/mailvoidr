@@ -1,9 +1,10 @@
 import { searchDocs } from '@/content/docs/search';
 import { Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
-export function DocsSearch() {
+export function DocsSearch({ onNavigate }: { onNavigate?: () => void }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -25,6 +26,7 @@ export function DocsSearch() {
     navigate(href);
     setQuery('');
     setOpen(false);
+    onNavigate?.();
   }
 
   return (
@@ -86,15 +88,22 @@ export function DocsSearch() {
   );
 }
 
-/** Compact search link shown on small screens. */
-export function DocsSearchMobileLink() {
+/** Search button for small screens: opens the search box in a top sheet. */
+export function DocsSearchMobile() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Link
-      to="/docs/quickstart"
-      className="inline-flex md:hidden items-center justify-center h-8 w-8 border border-border rounded-md hover:bg-accent transition-colors"
-      aria-label="Documentation"
-    >
-      <Search className="h-3.5 w-3.5" />
-    </Link>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger
+        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border transition-colors hover:bg-accent md:hidden"
+        aria-label="Search documentation"
+      >
+        <Search className="h-3.5 w-3.5" />
+      </SheetTrigger>
+      <SheetContent side="top" className="px-4 pb-4 pt-4" aria-describedby={undefined}>
+        <SheetTitle className="mb-3 text-left text-sm font-medium">Search documentation</SheetTitle>
+        <DocsSearch onNavigate={() => setOpen(false)} />
+      </SheetContent>
+    </Sheet>
   );
 }

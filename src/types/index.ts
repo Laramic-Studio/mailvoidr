@@ -354,6 +354,7 @@ export interface ApiKey {
   id: string;
   name: string;
   environment: 'live' | 'test';
+  workspace?: { id: string; name: string } | null;
   key_prefix: string;
   scopes: string[];
   requests_count: number;

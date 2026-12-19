@@ -26,6 +26,7 @@ export const DOCS_NAV: DocsNavSection[] = [
       { slug: 'send-first-email', title: 'Send your first email' },
       { slug: 'templates', title: 'Templates' },
       { slug: 'batching', title: 'Batching' },
+      { slug: 'newsletter-api', title: 'Newsletter API' },
     ],
   },
   {

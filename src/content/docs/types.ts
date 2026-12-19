@@ -14,7 +14,21 @@ export interface DocsLinkItem {
   label: string;
 }
 
+export interface DocsEndpoint {
+  method: 'GET' | 'POST';
+  path: string;
+  description?: string;
+}
+
+/** Text fields may mark inline code with backticks. */
 export type DocsSection =
+  | {
+      id: string;
+      title: string;
+      kind: 'endpoints';
+      body?: string;
+      endpoints: DocsEndpoint[];
+    }
   | {
       id: string;
       title: string;

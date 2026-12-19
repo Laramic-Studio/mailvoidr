@@ -19,6 +19,10 @@ function sectionText(section: DocsSection): string {
       return section.body ?? '';
     case 'links':
       return [section.body, ...section.links.map((l) => l.label)].filter(Boolean).join(' ');
+    case 'endpoints':
+      return [section.body, ...section.endpoints.flatMap((e) => [`${e.method} ${e.path}`, e.description])]
+        .filter(Boolean)
+        .join(' ');
     case 'table':
       return [section.body, ...section.columns, ...section.rows.flat()].filter(Boolean).join(' ');
     default:
@@ -35,14 +39,12 @@ function pageSearchBlob(slug: string, navSection: string, navTitle: string): str
     page.description,
     ...page.sections.flatMap((s) => [s.title, sectionText(s)]),
   ];
-  return parts.join(' ').toLowerCase();
+  return parts.join(' ').replace(/`/g, '').toLowerCase();
 }
 
 function excerptFor(pageDescription: string, sectionTitle?: string): string {
-  if (sectionTitle) {
-    return `${pageDescription} · ${sectionTitle}`;
-  }
-  return pageDescription;
+  const description = pageDescription.replace(/`/g, '');
+  return sectionTitle ? `${description} · ${sectionTitle}` : description;
 }
 
 export function searchDocs(query: string): DocsSearchHit[] {
@@ -70,7 +72,7 @@ export function searchDocs(query: string): DocsSearchHit[] {
       }
 
       for (const section of page.sections) {
-        const sectionBlob = `${section.title} ${sectionText(section)}`.toLowerCase();
+        const sectionBlob = `${section.title} ${sectionText(section)}`.replace(/`/g, '').toLowerCase();
         const href = `/docs/${item.slug}#${section.id}`;
         if (sectionBlob.includes(q) && !seen.has(href)) {
           seen.add(href);

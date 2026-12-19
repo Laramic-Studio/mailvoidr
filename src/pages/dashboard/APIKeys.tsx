@@ -161,6 +161,7 @@ function ApiKeysPanel({ environment, showCreate, onShowCreateChange }: ApiKeysPa
             <thead>
               <tr className="border-b border-border">
                 <th className="label-mono p-3 text-left">Name</th>
+                <th className="label-mono p-3 text-left">Workspace</th>
                 <th className="label-mono p-3 text-left">Token</th>
                 <th className="label-mono p-3 text-left">Scopes</th>
                 <th className="label-mono p-3 text-left">Created</th>
@@ -185,6 +186,7 @@ function ApiKeysPanel({ environment, showCreate, onShowCreateChange }: ApiKeysPa
                      
                     </div>
                   </td>
+                  <td className="p-3 text-muted-foreground">{key.workspace?.name ?? '—'}</td>
                   <td className="p-3 font-mono text-[12px] text-muted-foreground">
                     {maskPrefix(key.key_prefix)}
                   </td>

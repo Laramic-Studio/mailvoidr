@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from "react";
-import { Link, NavLink, useParams } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { DocsSearch, DocsSearchMobileLink } from "@/components/docs/DocsSearch";
+import { DocsSearch, DocsSearchMobile } from "@/components/docs/DocsSearch";
 import { DOCS_NAV, getDocsPagination } from "@/content/docs/nav";
 import { MARKETING_SOCIAL } from "@/content/marketing/nav";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,8 +13,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { ChevronRight, LayoutDashboard, Menu } from "lucide-react";
-import { GitHubLight } from "developer-icons";
+import { LayoutDashboard, Menu } from "lucide-react";
+import { GitHubDark, GitHubLight } from "developer-icons";
 
 interface DocsLayoutProps {
   children: ReactNode;
@@ -54,15 +54,85 @@ function DocsSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Scrolls to the URL's #section, or to the top when the page changes. */
+function useDocsScroll() {
+  const { pathname, hash, key } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) return;
+    target.scrollIntoView();
+
+    // Code blocks load late and push the section down, so hold position briefly
+    // unless the reader starts scrolling.
+    const observer = new ResizeObserver(() => target.scrollIntoView());
+    if (target.parentElement) observer.observe(target.parentElement);
+    const stop = () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+      for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+        window.removeEventListener(type, stop);
+      }
+    };
+    const timer = window.setTimeout(stop, 6000);
+    for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+      window.addEventListener(type, stop, { passive: true });
+    }
+    return stop;
+  }, [pathname, hash, key]);
+}
+
+/** The id of the section currently being read. */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState("");
+  const idKey = ids.join("|");
+
+  useEffect(() => {
+    const list = idKey ? idKey.split("|") : [];
+    if (list.length === 0) return;
+
+    const update = () => {
+      const atBottom =
+        window.scrollY > 0 &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const passed = list.filter((id) => {
+        const el = document.getElementById(id);
+        return el && el.getBoundingClientRect().top <= 120;
+      });
+      setActive(atBottom ? list[list.length - 1] : (passed[passed.length - 1] ?? list[0]));
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [idKey]);
+
+  return active;
+}
+
 export function DocsLayout({ children, toc = [] }: DocsLayoutProps) {
   const { slug } = useParams();
   const { isAuthenticated, isLoading } = useAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const { prev, next } = getDocsPagination(slug);
+  const activeSection = useActiveSection(toc.map((t) => t.id));
+  useDocsScroll();
   const showAuthenticatedNav = isAuthenticated && !isLoading;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="docs-scope min-h-screen bg-background">
       <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">
@@ -99,7 +169,7 @@ export function DocsLayout({ children, toc = [] }: DocsLayoutProps) {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <DocsSearchMobileLink />
+            <DocsSearchMobile />
             <a
               href={MARKETING_SOCIAL.github}
               target="_blank"
@@ -107,7 +177,8 @@ export function DocsLayout({ children, toc = [] }: DocsLayoutProps) {
               aria-label="GitHub"
               className="hidden h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
             >
-              <GitHubLight className="h-4 w-4" />
+              <GitHubDark className="h-4 w-4 dark:hidden" />
+              <GitHubLight className="hidden h-4 w-4 dark:block" />
             </a>
             <ThemeToggle />
             {showAuthenticatedNav ? (
@@ -177,16 +248,20 @@ export function DocsLayout({ children, toc = [] }: DocsLayoutProps) {
           <aside className="hidden lg:block">
             <div className="sticky top-20">
               <div className="label-mono mb-3">On this page</div>
-              <ul className="space-y-1.5 text-[13px]">
+              <ul className="border-l border-border text-[13px]">
                 {toc.map((t) => (
                   <li key={t.id}>
-                    <a
-                      href={`#${t.id}`}
-                      className="flex items-start gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                    <Link
+                      to={`#${t.id}`}
+                      aria-current={activeSection === t.id ? "location" : undefined}
+                      className={`-ml-px block border-l py-1 pl-3 transition-colors ${
+                        activeSection === t.id
+                          ? "border-primary text-foreground"
+                          : "border-transparent text-muted-foreground hover:text-foreground"
+                      }`}
                     >
-                      <ChevronRight className="mt-1 h-3 w-3 shrink-0" />
                       {t.title ?? t.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

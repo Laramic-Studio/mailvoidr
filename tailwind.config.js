@@ -15,12 +15,9 @@ module.exports = {
         body: ['var(--font-body)'],
         headline: ['var(--font-headline)'],
         subheadline: ['var(--font-subheadline)'],
-        caption: ['var(--font-caption)'],
-        introvert: ['var(--font-introvert)'],
         code: ['var(--font-code)', 'ui-monospace', 'monospace'],
         mona: ['"Mona Sans"', 'system-ui', 'sans-serif'],
         martian: ['"Martian Mono"', 'ui-monospace', 'monospace'],
-        editorial: ['"Instrument Serif"', 'ui-serif', 'Georgia', 'serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',
