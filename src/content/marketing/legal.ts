@@ -25,7 +25,7 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
   title: "Terms of Service",
   summary:
     "These terms govern your access to Mailvoidr — our email sending, testing, and observability platform. By creating an account or using the service, you agree to them.",
-  lastUpdated: "June 26, 2026",
+  lastUpdated: "December 19, 2026",
   contactEmail: LEGAL_CONTACT.legal,
   sections: [
     {
@@ -106,6 +106,7 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       paragraphs: [
         "You may stop using the Service at any time. You may request account deletion by contacting mailvoidr@gmail.com.",
         "We may suspend or terminate access immediately for material breach, abuse, non-payment, or legal requirement. Where reasonable, we will provide notice and an opportunity to cure.",
+        "We may also suspend an account that has not been used for 90 days. We will email you at least three times before we do, and you can restore the account by signing in.",
         "Upon termination, your right to use the Service ends. Sections that by nature should survive (including payment obligations, disclaimers, limitations of liability, and indemnity) will survive.",
       ],
     },
