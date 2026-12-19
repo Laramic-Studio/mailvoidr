@@ -13,7 +13,8 @@ import {
   useWorkspaces,
   workspaceInitials,
 } from "@/hooks/useWorkspaces";
-import { toastError, toastSuccess } from "@/lib/toast";
+import { enterWorkspace } from "@/lib/enter-workspace";
+import { toastError } from "@/lib/toast";
 import { Plus, ChevronRight, LogOut, Loader2, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -32,7 +33,7 @@ export default function WorkspaceSelect() {
   async function handleSelect(workspaceId: string) {
     await run(async () => {
       await switchWorkspace.mutateAsync(workspaceId);
-      nav("/dashboard");
+      enterWorkspace(workspaceId);
     }, { fallbackMessage: "Could not switch workspace" });
   }
 
@@ -47,10 +48,8 @@ export default function WorkspaceSelect() {
 
     setCreating(true);
     try {
-      await createWorkspace.mutateAsync({ name: newName.trim() });
-      toastSuccess("Workspace created.");
-      setNewName("");
-      nav("/dashboard");
+      const { workspace } = await createWorkspace.mutateAsync({ name: newName.trim() });
+      enterWorkspace(workspace.id);
     } catch (err) {
       toastError(err, "Could not create workspace");
     } finally {
@@ -129,6 +128,11 @@ export default function WorkspaceSelect() {
                   {quota.used} of {quota.limit} workspaces used on your {quota.plan_slug} plan.
                 </p>
               )}
+              {canCreate && quota && quota.plan_slug !== "free" ? (
+                <p className="text-[12.5px] text-white/70">
+                  A new workspace starts on the Free plan. Your paid plan stays with the workspace you bought it for.
+                </p>
+              ) : null}
               {canCreate ? (
                 <SubmitButton
                   type="submit"

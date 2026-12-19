@@ -29,6 +29,7 @@ import { useEmailSearchEnabled } from "@/hooks/useBilling";
 import { workspaceInitials } from "@/hooks/useWorkspaces";
 import { useUiStore } from "@/stores/ui-store";
 import { NewsletterImportWatcher } from "@/components/newsletter/NewsletterImportWatcher";
+import { followWorkspaceFromOtherTabs } from "@/lib/enter-workspace";
 import { cn } from "@/lib/utils";
 import { WorkspaceTwoFactorBanner } from "@/components/dashboard/WorkspaceTwoFactorBanner";
 import { UserAvatar } from "@/components/BoringAvatar";
@@ -65,6 +66,8 @@ export function DashboardLayout({
   useEffect(() => {
     hydrate();
   }, [hydrate]);
+
+  useEffect(() => followWorkspaceFromOtherTabs(), []);
 
   useGlobalSearchShortcut(
     openSearch,

@@ -355,6 +355,7 @@ export interface ApiKey {
   name: string;
   environment: 'live' | 'test';
   workspace?: { id: string; name: string } | null;
+  created_by: string | null;
   key_prefix: string;
   scopes: string[];
   requests_count: number;
@@ -372,6 +373,8 @@ export interface ApiKeyListResponse {
       live: string[];
       test: string[];
     };
+    /** Owners and admins. Everyone else can only look. */
+    can_manage: boolean;
     can_create_live: boolean;
     can_create_test: boolean;
   };
@@ -380,6 +383,7 @@ export interface ApiKeyListResponse {
 export interface SmtpCredential {
   id: string;
   name: string;
+  workspace?: { id: string; name: string } | null;
   host: string;
   port: number;
   alt_ports?: number[];
@@ -394,6 +398,8 @@ export interface SmtpCredential {
 
 export interface SmtpCredentialResponse {
   live_sending_enabled: boolean;
+  /** Owners and admins. Others get the credential without its password. */
+  can_manage: boolean;
   credential: SmtpCredential | null;
 }
 
@@ -430,6 +436,9 @@ export interface EmailSendLog {
   subject: string | null;
   status: string;
   source: string;
+  sent_by: string | null;
+  /** False for a teammate's email: visible, but only they can retry it. */
+  is_mine: boolean;
   error_message: string | null;
   response: string | null;
   queued_at: string | null;

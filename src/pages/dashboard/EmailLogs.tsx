@@ -344,7 +344,7 @@ function LogDrawer({ id, onClose }: { id: string; onClose: () => void }) {
 
   const log = data?.email_send;
   const timeline = data?.timeline ?? [];
-  const canRetry = log && (log.status === 'failed' || log.status === 'bounced');
+  const canRetry = log?.is_mine && (log.status === 'failed' || log.status === 'bounced');
 
   async function handleRetry() {
     try {
@@ -395,6 +395,7 @@ function LogDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             <>
               <KV label="To" value={log.recipients.join(', ') || log.recipient || '—'} mono />
               <KV label="From" value={log.from} mono />
+              <KV label="Sent by" value={log.sent_by ?? '—'} />
               <KV label="Domain" value={log.domain} mono />
               <KV label="Source" value={log.source} mono />
               <KV label="Provider response" value={log.response ?? '—'} mono />
@@ -416,6 +417,7 @@ function LogDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             type="button"
             data-testid="log-retry"
             disabled={!canRetry || retry.isPending}
+            title={log && !log.is_mine ? 'Only the person who sent this email can retry it.' : undefined}
             onClick={handleRetry}
             className="inline-flex items-center gap-1.5 border border-border rounded-md px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed bg-muted/70 hover:border-foreground/25"
           >

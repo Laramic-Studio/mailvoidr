@@ -13,6 +13,7 @@ import {
   useWorkspaces,
 } from '@/hooks/useWorkspaces';
 import { WorkspaceAvatar } from '@/components/BoringAvatar';
+import { currentSection, enterWorkspace } from '@/lib/enter-workspace';
 import { toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import type { Workspace } from '@/types';
@@ -62,6 +63,7 @@ export function WorkspaceSwitcher({ expanded = false }: WorkspaceSwitcherProps) 
 
     try {
       await switchWorkspace.mutateAsync(workspaceId);
+      enterWorkspace(workspaceId, currentSection());
     } catch (err) {
       toastError(err, 'Could not switch workspace');
     }

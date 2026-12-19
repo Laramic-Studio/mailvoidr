@@ -335,6 +335,10 @@ function LiveSmtpToolbar() {
     }
   }
 
+  if (!data?.can_manage) {
+    return null;
+  }
+
   if (!liveSendingEnabled) {
     return (
       <button
@@ -394,6 +398,7 @@ function LiveSmtpPanel() {
 
   const credential = data?.credential ?? null;
   const liveSendingEnabled = data?.live_sending_enabled ?? false;
+  const canManage = data?.can_manage ?? false;
   const password = credential?.password ?? "";
 
   async function handleEnable() {
@@ -442,7 +447,14 @@ function LiveSmtpPanel() {
         </p>
       ) : null}
 
-      {!liveSendingEnabled ? (
+      {!canManage && !(liveSendingEnabled && credential) ? (
+        <EmptyState
+          framed
+          eyebrow="Live SMTP"
+          title={liveSendingEnabled ? "This workspace has no SMTP credentials yet" : "Live sending is off"}
+          description="Ask a workspace owner or admin to set this up."
+        />
+      ) : !liveSendingEnabled ? (
         <EmptyPanel
           eyebrow="Live SMTP"
           title="Live sending is off"
@@ -491,7 +503,11 @@ function LiveSmtpPanel() {
               },
               {
                 label: "PASSWORD",
-                value: showPassword && password ? password : "••••••••••••••",
+                value: !canManage
+                  ? "Only owners and admins can see this"
+                  : showPassword && password
+                    ? password
+                    : "••••••••••••••",
                 action: password ? (
                   <button
                     type="button"
@@ -535,7 +551,17 @@ function LiveSmtpPanel() {
           />
           <SnippetSection cred={credential} />
         </div>
-      ) : null}
+      ) : (
+        <EmptyPanel
+          eyebrow="Live SMTP"
+          title="This workspace has no SMTP credentials yet"
+          description="Each workspace has one username and password, shared by its team. Email sent with them counts toward this workspace."
+          actionLabel={enable.isPending ? "Creating…" : "Create SMTP credentials"}
+          actionTestId="smtp-live-create"
+          actionPending={enable.isPending}
+          onAction={handleEnable}
+        />
+      )}
     </div>
   );
 }

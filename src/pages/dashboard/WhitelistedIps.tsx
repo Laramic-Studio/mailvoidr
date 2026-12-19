@@ -19,6 +19,7 @@ export default function WhitelistedIps() {
 
   const { data: smtpData, isLoading: smtpLoading } = useSmtpCredentials();
   const liveSendingEnabled = smtpData?.live_sending_enabled ?? false;
+  const canManage = smtpData?.can_manage ?? false;
   const { data, isLoading, isError, error: loadError, refetch: reload, isFetching: reloading } = useWhitelistedIps(liveSendingEnabled);
   const { create, remove } = useWhitelistedIpMutations();
   const entries = data?.data ?? [];
@@ -58,7 +59,7 @@ export default function WhitelistedIps() {
       <PageHeader
         eyebrow="Developer"
         title="IP whitelist"
-        description="Send from any From address without domain verification when your app connects from a whitelisted server IP."
+        description="Send from any From address without domain verification when your app connects from a whitelisted server IP. The list is shared by everyone in this workspace."
       />
 
       <div className="space-y-6">
@@ -99,6 +100,8 @@ export default function WhitelistedIps() {
             description="IP whitelisting works with your live SMTP credentials. Enable live sending before whitelisting a server IP."
             action={<EmptyStateButton to="/dashboard/smtp">Enable live sending</EmptyStateButton>}
           />
+        ) : !canManage ? (
+          <p className="text-[13px] text-muted-foreground">Only workspace owners and admins can add or remove IPs.</p>
         ) : (
           <form
             onSubmit={handleSubmit}
@@ -154,8 +157,12 @@ export default function WhitelistedIps() {
               framed
               testId="ip-whitelist-empty"
               eyebrow="IP whitelist"
-              title="Add your first server IP"
-              description="Enter your app server's public IP above to send from any From address without verifying a domain."
+              title={canManage ? 'Add your first server IP' : 'No whitelisted IPs yet'}
+              description={
+                canManage
+                  ? "Enter your app server's public IP above to send from any From address without verifying a domain."
+                  : 'Ask a workspace owner or admin to add your server IP.'
+              }
             />
           ) : null
         ) : (
@@ -176,15 +183,17 @@ export default function WhitelistedIps() {
                   </div>
                   <StatusBadge status="active" />
                 </div>
-                <button
-                  type="button"
-                  data-testid={`ip-whitelist-delete-${entry.id}`}
-                  onClick={() => setEntryToDelete(entry)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
-                  aria-label={`Remove ${entry.ip_address}`}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                {canManage ? (
+                  <button
+                    type="button"
+                    data-testid={`ip-whitelist-delete-${entry.id}`}
+                    onClick={() => setEntryToDelete(entry)}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
+                    aria-label={`Remove ${entry.ip_address}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                ) : null}
               </div>
             ))}
           </div>

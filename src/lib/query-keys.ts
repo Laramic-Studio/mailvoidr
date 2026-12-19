@@ -41,6 +41,7 @@ export const queryKeys = {
   },
   smtpCredentials: {
     all: ['smtp-credentials'] as const,
+    workspace: (workspaceId: string | null) => ['smtp-credentials', workspaceId] as const,
   },
   send: {
     history: ['send', 'history'] as const,

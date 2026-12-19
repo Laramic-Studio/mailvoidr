@@ -6,7 +6,7 @@ import { CodeBlock } from '@/components/CodeBlock';
 import { MCP_OAUTH_ENABLED, MCP_URL } from '@/lib/mcp';
 import { cn } from '@/lib/utils';
 
-const KEY_PLACEHOLDER = 'mvdr_test_YOUR_KEY';
+const KEY_PLACEHOLDER = 'mailvoidr_test_YOUR_KEY';
 
 type ClientId = 'claude-ai' | 'claude' | 'cursor' | 'vscode';
 

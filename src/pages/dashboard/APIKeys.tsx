@@ -20,7 +20,7 @@ function formatDate(value: string | null): string {
 }
 
 function maskPrefix(prefix: string): string {
-  return `${prefix.slice(0, 8)}••••••••`;
+  return `${prefix}••••••••`;
 }
 
 type KeyDialogMode = 'created' | 'rotated' | 'view';
@@ -70,6 +70,7 @@ function ApiKeysPanel({ environment, showCreate, onShowCreateChange }: ApiKeysPa
 
   const apiKeys = data?.data ?? [];
   const availableScopes = data?.meta.available_scopes?.[environment] ?? [];
+  const canManage = data?.meta.can_manage ?? false;
   const copy = PANEL_COPY[environment];
 
   const activeCount = apiKeys.filter((key) => !key.is_revoked).length;
@@ -143,11 +144,11 @@ function ApiKeysPanel({ environment, showCreate, onShowCreateChange }: ApiKeysPa
           <EmptyState
             testId={`apikeys-empty-${environment}`}
             eyebrow="API keys"
-            title={copy.emptyTitle}
-            description={copy.empty}
-            hint={copy.emptyHint}
+            title={canManage ? copy.emptyTitle : 'No keys yet'}
+            description={canManage ? copy.empty : 'Ask a workspace owner or admin to create one.'}
+            hint={canManage ? copy.emptyHint : undefined}
             action={
-              environment === 'live' && data?.meta.can_create_live === false ? (
+              !canManage ? undefined : environment === 'live' && data?.meta.can_create_live === false ? (
                 <EmptyStateButton to="/dashboard/smtp">Enable live sending</EmptyStateButton>
               ) : (
                 <EmptyStateButton icon={Plus} onClick={() => onShowCreateChange(true)}>
@@ -161,9 +162,9 @@ function ApiKeysPanel({ environment, showCreate, onShowCreateChange }: ApiKeysPa
             <thead>
               <tr className="border-b border-border">
                 <th className="label-mono p-3 text-left">Name</th>
-                <th className="label-mono p-3 text-left">Workspace</th>
                 <th className="label-mono p-3 text-left">Token</th>
                 <th className="label-mono p-3 text-left">Scopes</th>
+                <th className="label-mono p-3 text-left">Created by</th>
                 <th className="label-mono p-3 text-left">Created</th>
                 <th className="label-mono p-3 text-left">Last used</th>
                 <th className="label-mono p-3 text-left">Requests</th>
@@ -186,7 +187,6 @@ function ApiKeysPanel({ environment, showCreate, onShowCreateChange }: ApiKeysPa
                      
                     </div>
                   </td>
-                  <td className="p-3 text-muted-foreground">{key.workspace?.name ?? '—'}</td>
                   <td className="p-3 font-mono text-[12px] text-muted-foreground">
                     {maskPrefix(key.key_prefix)}
                   </td>
@@ -202,6 +202,7 @@ function ApiKeysPanel({ environment, showCreate, onShowCreateChange }: ApiKeysPa
                       ))}
                     </div>
                   </td>
+                  <td className="p-3 text-muted-foreground">{key.created_by ?? '—'}</td>
                   <td className="p-3 font-mono text-muted-foreground">
                     {formatDate(key.created_at)}
                   </td>
@@ -212,7 +213,7 @@ function ApiKeysPanel({ environment, showCreate, onShowCreateChange }: ApiKeysPa
                   <td className="p-3">
                     {key.is_revoked ? (
                       <StatusBadge status="revoked" />
-                    ) : (
+                    ) : !canManage ? null : (
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
@@ -338,7 +339,7 @@ export default function APIKeys() {
       <PageHeader
         eyebrow="Developer"
         title="API keys"
-        description="Scoped tokens for production and staging. View anytime with your account password."
+        description="Shared by everyone in this workspace. Owners and admins can create, view and revoke them."
         actions={
           <button
             type="button"
@@ -348,7 +349,9 @@ export default function APIKeys() {
             title={
               canCreate
                 ? undefined
-                : tab === 'live'
+                : activeMeta?.can_manage === false
+                  ? 'Only workspace owners and admins can create keys'
+                  : tab === 'live'
                   ? 'Enable live sending first'
                   : 'Select a workspace first'
             }

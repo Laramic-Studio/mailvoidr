@@ -70,32 +70,12 @@ export function useWorkspaces() {
   return { ...query, workspaces, currentWorkspace, activeWorkspaceId };
 }
 
+/** Both make the workspace the active one. Follow with enterWorkspace(). */
 export function useWorkspaceMutations() {
-  const queryClient = useQueryClient();
-  const setWorkspace = useWorkspaceStore((s) => s.setWorkspace);
-  const refreshUser = useAuth().refreshUser;
-
-  const invalidate = async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.workspaces.all });
-    await queryClient.invalidateQueries({ queryKey: ["settings"] });
-    await refreshUser();
-  };
-
   const switchMutation = useMutation({
     mutationFn: (workspaceId: string) => switchWorkspace(workspaceId),
-    onSuccess: ({ workspace }) => {
-      setWorkspace(workspace);
-      void invalidate();
-    },
   });
-
-  const createMutation = useMutation({
-    mutationFn: createWorkspace,
-    onSuccess: ({ workspace }) => {
-      setWorkspace(workspace);
-      void invalidate();
-    },
-  });
+  const createMutation = useMutation({ mutationFn: createWorkspace });
 
   return { switchWorkspace: switchMutation, createWorkspace: createMutation };
 }
@@ -131,19 +111,10 @@ export function usePendingInvitations() {
 
 export function useInvitationMutations(workspaceId: string) {
   const queryClient = useQueryClient();
-  const setWorkspace = useWorkspaceStore((s) => s.setWorkspace);
-  const refreshUser = useAuth().refreshUser;
 
   const accept = useMutation({
     mutationFn: () => acceptInvitation(workspaceId),
-    onSuccess: async ({ workspace }) => {
-      clearPendingInvite();
-      setWorkspace(workspace);
-      await refreshUser();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.workspaces.all });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.me });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.invitations.pending });
-    },
+    onSuccess: () => clearPendingInvite(),
   });
 
   const decline = useMutation({
@@ -158,19 +129,10 @@ export function useInvitationMutations(workspaceId: string) {
 
 export function useInvitationTokenMutations(token: string) {
   const queryClient = useQueryClient();
-  const setWorkspace = useWorkspaceStore((s) => s.setWorkspace);
-  const refreshUser = useAuth().refreshUser;
 
   const accept = useMutation({
     mutationFn: () => acceptInvitationByToken(token),
-    onSuccess: async ({ workspace }) => {
-      clearPendingInvite();
-      setWorkspace(workspace);
-      await refreshUser();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.workspaces.all });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.me });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.invitations.pending });
-    },
+    onSuccess: () => clearPendingInvite(),
   });
 
   const decline = useMutation({

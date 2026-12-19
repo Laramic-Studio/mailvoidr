@@ -66,7 +66,7 @@ const AI_AGENTS_PAGE: DocsPage = {
       'MailVoidr runs a Model Context Protocol (MCP) server. AI agents can send test emails to your sandbox, list and read captured mail, and check spam score and HTML client support.',
       'Agents can also work with the rest of your workspace: read send logs and analytics, write templates, manage newsletter audiences and draft campaigns, and set up domains, webhooks, virtual emails and whitelisted IPs.',
       'Agents never delete anything and never send or schedule a campaign. Campaigns are saved as drafts for you to review and send from the dashboard.',
-      'Authenticate with a test API key (`mvdr_test_…`). Test keys only reach your sandbox, so nothing is delivered to real people.',
+      'Authenticate with a test API key (`mailvoidr_test_…`). Test keys only reach your sandbox, so nothing is delivered to real people.',
     ]),
     ...(MCP_OAUTH_ENABLED
       ? [
@@ -82,14 +82,14 @@ const AI_AGENTS_PAGE: DocsPage = {
       'Claude Code',
       'bash',
       `claude mcp add --transport http mailvoidr ${MCP_URL} \\
-  --header "Authorization: Bearer mvdr_test_YOUR_KEY"`,
+  --header "Authorization: Bearer mailvoidr_test_YOUR_KEY"`,
     ),
     code(
       'cursor',
       'Cursor',
       'json',
       JSON.stringify(
-        { mcpServers: { mailvoidr: { url: MCP_URL, headers: { Authorization: 'Bearer mvdr_test_YOUR_KEY' } } } },
+        { mcpServers: { mailvoidr: { url: MCP_URL, headers: { Authorization: 'Bearer mailvoidr_test_YOUR_KEY' } } } },
         null,
         2,
       ),
@@ -196,7 +196,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
         'auth',
         'Authenticate',
         'bash',
-        'export MAILVOIDR_API_KEY="mvdr_live_your_key_here"',
+        'export MAILVOIDR_API_KEY="mailvoidr_live_your_key_here"',
         'Every request uses `Authorization: Bearer` with a scoped API key from the dashboard.',
       ),
       {
@@ -229,11 +229,13 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
     sections: [
       prose('intro', 'Two auth paths', [
         'The dashboard SPA uses JWT bearer tokens obtained from `POST /api/v1/auth/login`. Tokens refresh silently while you work.',
-        'The public mail API uses workspace API keys. Create them under Dashboard → API keys. Pass `Authorization: Bearer mvdr_live_…` or `mvdr_test_…` on every request.',
+        'The public mail API uses workspace API keys. Create them under Dashboard → API keys. Pass `Authorization: Bearer mailvoidr_live_…` or `mailvoidr_test_…` on every request.',
       ]),
       prose('environments', 'Live vs test keys', [
-        'Live keys (`mvdr_live_…`) send real mail and require a verified domain. Test keys (`mvdr_test_…`) route `POST /api/v1/mail/send` to your sandbox inbox — same endpoint, no credits consumed.',
+        'Live keys (`mailvoidr_live_…`) send real mail and require a verified domain. Test keys (`mailvoidr_test_…`) route `POST /api/v1/mail/send` to your sandbox inbox — same endpoint, no credits consumed.',
+        'Older keys that start with `mvdr_live_` or `mvdr_test_` keep working.',
         'Each key belongs to the workspace that was selected when you created it. Switching workspaces in the dashboard does not change what a key can reach. Deleting a workspace also stops its keys.',
+        'Keys are shared by the workspace. Everyone in it can see them, and owners and admins can create, view, rotate and revoke them. A key keeps working when the person who created it leaves, so rotate any key they had a copy of.',
         'Use test keys in CI and staging. Swap to a live key only when you are ready for production delivery.',
       ]),
       table('scopes', 'API key scopes', ['Scope', 'Environment', 'Grants'], [
@@ -480,7 +482,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
         'Messages appear in the dashboard instantly — no credits consumed, no external delivery.',
       ]),
       prose('api-test', 'Test via the HTTP API', [
-        'Create a test API key (`mvdr_test_…`) under Dashboard → API keys → Test. POST to the same `/api/v1/mail/send` endpoint — mail lands in your sandbox inbox instead of being delivered.',
+        'Create a test API key (`mailvoidr_test_…`) under Dashboard → API keys → Test. POST to the same `/api/v1/mail/send` endpoint — mail lands in your sandbox inbox instead of being delivered.',
         'No verified domain is required when using a test key. Use this path in CI pipelines where SMTP is unavailable.',
       ]),
       prose('checks', 'What you can inspect', [
@@ -648,7 +650,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
     description: 'Send through the same relay as the HTTP API using workspace credentials.',
     sections: [
       prose('intro', 'Credentials', [
-        'Generate live SMTP username and password in Dashboard → SMTP → Live. Use port 2525 with STARTTLS. Do not use SSL/TLS on connect.',
+        'Create a live SMTP username and password in Dashboard → SMTP. Each workspace has its own, shared by its team, and everything sent with them counts toward that workspace. Use port 2525 with STARTTLS. Do not use SSL/TLS on connect.',
         'Sandbox capture uses port 587 — do not point production traffic there.',
       ]),
       code('swaks', 'Quick test with swaks', 'bash', `swaks --to you@example.com \\
@@ -783,7 +785,7 @@ const { id, status } = await mailvoidr.send({
 });`),
       code('laravel', 'Laravel', 'php', `// .env
 MAIL_MAILER=mailvoidr
-MAILVOIDR_API_KEY=mvdr_live_your_key_here
+MAILVOIDR_API_KEY=mailvoidr_live_your_key_here
 
 // Anywhere in your app
 Mail::to('riya@example.com')->send(new WelcomeMail());`,

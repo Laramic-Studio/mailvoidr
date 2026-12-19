@@ -119,7 +119,7 @@ export function SandboxShowcase() {
 
               <div className="relative hidden h-full lg:block">
                 <Note side="right" top={34} label="Sent with">
-                  mvdr_test_… key
+                  mailvoidr_test_… key
                 </Note>
                 <Note side="right" top={268} label="Delivered to">
                   Nobody. <span className="text-white/45">It stays here.</span>
@@ -132,7 +132,7 @@ export function SandboxShowcase() {
               {[
                 ["Spam score", `${MAIL.spam.toFixed(1)} / 10 · low`],
                 ["HTML support", `${MAIL.html}% of clients`],
-                ["Sent with", "mvdr_test_… key"],
+                ["Sent with", "mailvoidr_test_… key"],
                 ["Delivered to", "Nobody"],
               ].map(([k, v]) => (
                 <div key={k}>

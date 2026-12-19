@@ -6,12 +6,14 @@ import {
 } from '@/lib/api/smtp-credentials';
 import { queryKeys } from '@/lib/query-keys';
 import { useAuth } from '@/hooks/useAuth';
+import { useWorkspaceStore } from '@/stores/workspace-store';
 
 export function useSmtpCredentials() {
   const { user } = useAuth();
+  const workspaceId = useWorkspaceStore((s) => s.workspaceId);
 
   return useQuery({
-    queryKey: queryKeys.smtpCredentials.all,
+    queryKey: queryKeys.smtpCredentials.workspace(workspaceId),
     queryFn: fetchSmtpCredentials,
     enabled: Boolean(user?.onboarding_completed),
   });

@@ -57,7 +57,7 @@ function SandboxArt() {
         <polygon points="120,58 156,76 120,94 84,76" fill="#1d1d1d" stroke={STROKE} strokeWidth="1" />
         <polyline points="84,76 120,82 156,76" fill="none" stroke={STROKE} strokeWidth="0.9" />
       </g>
-      <Note x1={150} y1={73} x2={200} y2={40} text="mvdr_test_…" />
+      <Note x1={150} y1={73} x2={200} y2={40} text="mailvoidr_test_…" />
       <Note x1={70} y1={96} x2={34} y2={124} text="never delivered" anchor="end" />
     </svg>
   );

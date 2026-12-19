@@ -17,6 +17,7 @@ import {
   storePendingInviteToken,
   storePendingInviteWorkspace,
 } from "@/lib/invite-flow";
+import { enterWorkspace } from "@/lib/enter-workspace";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
@@ -86,7 +87,7 @@ export default function InviteAccept() {
     if (inviteToken) {
       await run(async () => {
         const result = await accept.mutateAsync();
-        nav(result.redirect || "/dashboard");
+        enterWorkspace(result.workspace.id, result.redirect || "/dashboard");
       }, { fallbackMessage: "Could not accept invitation" });
       return;
     }
@@ -95,7 +96,7 @@ export default function InviteAccept() {
 
     await run(async () => {
       const result = await accept.mutateAsync();
-      nav(result.redirect || "/dashboard");
+      enterWorkspace(result.workspace.id, result.redirect || "/dashboard");
     }, { fallbackMessage: "Could not accept invitation" });
   }
 
