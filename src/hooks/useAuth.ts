@@ -105,6 +105,8 @@ export function useAuth() {
         window.location.replace(VIEW_AS_PATH);
         return;
       }
+      // Loaded on demand to keep socket.io out of the main bundle.
+      void import('@/lib/email-socket').then((m) => m.disconnectEmailSocket());
       clearSession();
       clearWorkspace();
       queryClient.removeQueries({ queryKey: queryKeys.me });

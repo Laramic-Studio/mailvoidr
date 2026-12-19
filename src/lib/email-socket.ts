@@ -1,4 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
+import { api } from '@/lib/api';
 
 let socket: Socket | null = null;
 let subscribedUserId: string | null = null;
@@ -83,8 +84,8 @@ export function getEmailSocket(): Socket {
 
     socket.on('connect', () => {
       console.info('[mailvoidr realtime] connected', origin);
-      if (subscribedUserId) {
-        socket?.emit('join-user-room', subscribedUserId);
+      if (socket && subscribedUserId) {
+        void sendJoin(socket, subscribedUserId);
       }
     });
 
@@ -100,6 +101,55 @@ export function getEmailSocket(): Socket {
   return socket;
 }
 
+const PASS_RETRY_DELAYS_MS = [3000, 10000, 30000];
+
+/** "socketId:userId" of the last join, so re-renders do not request another pass. */
+let joinedAs: string | null = null;
+
+async function fetchRealtimePass(): Promise<string | null> {
+  try {
+    const { data } = await api.get<{ pass: string }>('/realtime/pass');
+    return data.pass;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Join the user's room with a signed pass from the API. Without one we still send the
+ * user ID, which the server accepts only while REALTIME_REQUIRE_PASS is off.
+ */
+async function sendJoin(s: Socket, userId: string, attempt = 0): Promise<void> {
+  const key = `${s.id}:${userId}`;
+  if (attempt === 0) {
+    if (joinedAs === key) return;
+    joinedAs = key;
+  }
+
+  const pass = await fetchRealtimePass();
+
+  // The connection or the account changed while we waited.
+  if (socket !== s || !s.connected || joinedAs !== key || `${s.id}:${subscribedUserId}` !== key) {
+    return;
+  }
+
+  if (pass) {
+    s.emit('join-user-room', userId, pass);
+    return;
+  }
+
+  if (attempt === 0) {
+    s.emit('join-user-room', userId);
+  }
+
+  const delay = PASS_RETRY_DELAYS_MS[attempt];
+  if (delay !== undefined) {
+    window.setTimeout(() => {
+      if (socket === s && joinedAs === key) void sendJoin(s, userId, attempt + 1);
+    }, delay);
+  }
+}
+
 export function joinUserRoom(userId: string | number): void {
   if (typeof window === 'undefined') {
     return;
@@ -108,21 +158,17 @@ export function joinUserRoom(userId: string | number): void {
   subscribedUserId = userId.toString();
   const s = getEmailSocket();
 
-  const emitJoin = () => {
-    s.emit('join-user-room', subscribedUserId);
-  };
-
+  // When not connected yet, the 'connect' handler joins.
   if (s.connected) {
-    emitJoin();
-    return;
+    void sendJoin(s, subscribedUserId);
+  } else {
+    s.connect();
   }
-
-  s.once('connect', emitJoin);
-  s.connect();
 }
 
 export function disconnectEmailSocket(): void {
   subscribedUserId = null;
+  joinedAs = null;
   if (socket) {
     socket.disconnect();
     socket = null;
