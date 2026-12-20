@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronUp } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { PillLink } from "@/components/avara/PillLink";
 import { FOCUS } from "@/components/avara/styles";
 import { useBilling } from "@/hooks/useBilling";
@@ -20,9 +20,8 @@ function tone(percent: number) {
 /** What the plan allows and how much is used, at the bottom of the sidebar. A ring while the sidebar is closed. */
 export function SidebarUsageCard({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () => void }) {
   const { data } = useBilling();
-  const { pathname } = useLocation();
-  // Closed, so the pages above keep their room. Billing sends people here for their usage.
-  const [open, setOpen] = useState(pathname === "/dashboard/billing");
+  // Closed, so the pages above keep their room.
+  const [open, setOpen] = useState(false);
   const usage = data?.usage;
   if (!usage) return null;
 
