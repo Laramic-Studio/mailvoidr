@@ -429,6 +429,7 @@ export function normalizeCampaign(raw: unknown): Campaign {
     audience_name: strOrNull(body.audience_name),
     include_tags: strList(body.include_tags),
     exclude_tags: strList(body.exclude_tags),
+    can_delete: body.can_delete === true,
     eligible_count: numOrNull(body.eligible_count),
     pending_excluded: numOrNull(body.pending_excluded),
     suppressed_excluded: numOrNull(body.suppressed_excluded),

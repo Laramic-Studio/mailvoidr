@@ -5,6 +5,7 @@ import { ReviewStep } from '@/components/campaigns/builder/ReviewStep';
 import { StepRail } from '@/components/campaigns/builder/StepRail';
 import { SubjectTestStep } from '@/components/campaigns/builder/SubjectTestStep';
 import { TestSendStep } from '@/components/campaigns/builder/TestSendStep';
+import { DeleteCampaignButton } from '@/components/campaigns/DeleteCampaignButton';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { PageHeader } from '@/components/PageHeader';
 import { useCampaignBuilder } from '@/hooks/useCampaignBuilder';
@@ -20,7 +21,7 @@ export default function CampaignBuilder({ campaign }: { campaign: Campaign }) {
   return (
     <DashboardLayout>
       <BackLink to="/dashboard/campaigns">Campaigns</BackLink>
-      <PageHeader title={builder.campaign.name} />
+      <PageHeader title={builder.campaign.name} actions={<DeleteCampaignButton campaign={builder.campaign} />} />
       <StepRail step={builder.step} onOpen={builder.goTo} />
       <Step builder={builder} />
     </DashboardLayout>

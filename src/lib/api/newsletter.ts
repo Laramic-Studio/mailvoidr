@@ -345,6 +345,11 @@ export async function cancelCampaign(id: string): Promise<{ campaign: Campaign; 
   return { campaign: normalizeCampaign(unwrapResource(data, 'campaign')), message: messageOf(data) };
 }
 
+export async function deleteCampaign(id: string): Promise<{ message: string }> {
+  const { data } = await api.delete(`/newsletter/campaigns/${id}`);
+  return { message: messageOf(data) };
+}
+
 export async function pickCampaignWinner(
   id: string,
   variant: 'a' | 'b',

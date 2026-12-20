@@ -270,6 +270,8 @@ export interface Campaign {
   ab_status: AbStatus | string | null;
   ab_variant_a_clicks: number | null;
   ab_variant_b_clicks: number | null;
+  /** Never started sending, and not waiting to. */
+  can_delete: boolean;
   scheduled_at: string | null;
   timezone: string | null;
   sent_at: string | null;

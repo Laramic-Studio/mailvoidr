@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   cancelCampaign,
+  deleteCampaign,
   commitAudienceImport,
   createAudience,
   createCampaign,
@@ -302,7 +303,8 @@ export function useCampaignMutations() {
     mutationFn: ({ id, variant }: { id: string; variant: 'a' | 'b' }) => pickCampaignWinner(id, variant),
     onSuccess: (result) => invalidate(result.campaign.id),
   });
-  return { create, update, test, schedule, send, pause, resume, cancel, pickWinner };
+  const remove = useMutation({ mutationFn: deleteCampaign, onSuccess: () => invalidate() });
+  return { create, update, test, schedule, send, pause, resume, cancel, pickWinner, remove };
 }
 
 export function useCampaignReport(id: string | undefined) {
