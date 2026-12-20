@@ -9,9 +9,9 @@ import { Laravel } from "@/components/ui/svgs/laravel";
 import {
   buildCodeSamples,
   CODE_SAMPLE_LANGS,
-  mailSendUrl,
   type CodeSampleId,
-} from "@/content/marketing/home";
+} from "@/content/marketing/code-samples";
+import { mailSendUrl } from "@/content/marketing/home";
 import { cn } from "@/lib/utils";
 
 function CurlIcon(props: SVGProps<SVGSVGElement>) {

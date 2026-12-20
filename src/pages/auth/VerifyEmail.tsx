@@ -16,7 +16,6 @@ import {
   storePendingInviteWorkspace,
 } from "@/lib/invite-flow";
 import { toastError, toastSuccess } from "@/lib/toast";
-import { Mail } from "lucide-react";
 
 const OTP_LENGTH = 6;
 
@@ -99,10 +98,7 @@ export default function VerifyEmail() {
 
   return (
     <AuthLayout>
-      <div className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-primary/15 border border-primary/30 text-primary mb-5">
-        <Mail className="h-4 w-4" />
-      </div>
-      <h1 className="text-2xl tracking-tight font-medium">Verify your email</h1>
+      <h1 className="text-2xl font-medium tracking-tight">Verify your email</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         We sent a 6-digit code to{" "}
         <span className="font-mono text-foreground">{user?.email ?? "your email"}</span>.
@@ -111,7 +107,7 @@ export default function VerifyEmail() {
         ) : null}
       </p>
       <form data-testid="verify-form" onSubmit={handleSubmit} className="mt-8 space-y-6">
-        <fieldset disabled={inputsDisabled} className="space-y-6 border-0 p-0 m-0 min-w-0">
+        <fieldset disabled={inputsDisabled} className="min-w-0 p-0 m-0 space-y-6 border-0">
           <OtpInput
             data-testid="verify-otp"
             value={code}

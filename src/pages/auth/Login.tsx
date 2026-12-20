@@ -92,8 +92,8 @@ export default function Login() {
   return (
     <AuthLayout>
       <div>
-        <h1 className="text-2xl tracking-tight font-medium">Welcome back</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">Sign in to your Mailvoidr workspace</p>
+        <h1>Welcome back</h1>
+        <p className="mt-2">Sign in to send your emails and newsletters.</p>
       </div>
       <div className="mt-8 space-y-2.5">
         <SocialBtn
@@ -112,9 +112,9 @@ export default function Login() {
         />
       </div>
       <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/[0.08]" />
-        <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">or</span>
-        <div className="h-px flex-1 bg-white/[0.08]" />
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-[12.5px] text-muted-foreground">or use your email</span>
+        <div className="h-px flex-1 bg-border" />
       </div>
       <form data-testid="login-form" onSubmit={handleSubmit} className="space-y-4">
         <fieldset disabled={loading} className="space-y-4 border-0 p-0 m-0 min-w-0">
@@ -134,7 +134,7 @@ export default function Login() {
             data-testid="field-password"
             required
             autoComplete="current-password"
-            rightLabel={<Link to="/forgot-password" className="text-[11.5px] text-muted-foreground hover:text-foreground">Forgot?</Link>}
+            rightLabel={<Link to="/forgot-password" className="text-[12.5px] text-muted-foreground transition-colors hover:text-foreground">Forgot password?</Link>}
           />
           <RecaptchaField ref={recaptchaRef} />
           <SubmitButton data-testid="login-submit" loading={loading} loadingText="Signing in…">
@@ -142,8 +142,8 @@ export default function Login() {
           </SubmitButton>
         </fieldset>
       </form>
-      <p className="mt-6 text-center text-[13px] text-muted-foreground">
-        Don&apos;t have an account? <Link to={registerHref} className="text-primary underline-offset-4 hover:underline">Create one</Link>
+      <p className="mt-8 text-center text-[13.5px] text-muted-foreground">
+        New to Mailvoidr? <Link to={registerHref} className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">Create a free account</Link>
       </p>
     </AuthLayout>
   );
@@ -170,7 +170,7 @@ function SocialBtn({
       data-testid={`social-${provider}`}
       className={authSecondaryButtonClass}
     >
-      <Icon className="h-4 w-4" /> {label}
+      <Icon className={provider === "github" ? "h-4 w-4 invert dark:invert-0" : "h-4 w-4"} /> {label}
     </button>
   );
 }

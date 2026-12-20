@@ -31,7 +31,7 @@ function InvitationSummary({
   role: string;
 }) {
   return (
-    <div className="mt-6 rounded-xl border border-[#2b2b2b] bg-[#161616] p-4 text-left">
+    <div className="mt-6 rounded-[1.25rem] bg-foreground/[0.04] p-4 ring-1 ring-border/60 text-left">
       <div className="label-mono">Workspace</div>
       <div className="mt-1.5 flex items-center gap-2.5">
         <div className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-primary/30 bg-primary/20 font-mono text-[10px]">

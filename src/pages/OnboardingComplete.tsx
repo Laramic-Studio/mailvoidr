@@ -18,13 +18,13 @@ export default function OnboardingComplete() {
   };
 
   return (
-    <OnboardingShell backdrop>
+    <OnboardingShell>
       <div className="flex flex-col items-center px-4 pb-20 pt-16 text-center sm:pt-28">
         <motion.span
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 320, damping: 20 }}
-          className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-primary/40 bg-primary/10"
+          className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 ring-1 ring-primary/40"
         >
           <Check className="h-6 w-6 text-primary" />
         </motion.span>
@@ -38,7 +38,7 @@ export default function OnboardingComplete() {
         >
           <h1>You&apos;re all set{firstName ? `, ${firstName}` : ""}.</h1>
           <p className="mt-3">
-            Your workspace is ready. Head to your dashboard to send your first test email or create an API key.
+            Your workspace is ready. From your dashboard you can send your first email or start a newsletter.
           </p>
           <button
             type="button"

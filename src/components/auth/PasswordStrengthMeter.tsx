@@ -30,7 +30,7 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
                 />
               ))}
             </div>
-            <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wide">
+            <span className="text-[12px] text-muted-foreground">
               {STRENGTH_LABELS[strength as Exclude<PasswordStrength, "empty">]}
             </span>
           </div>

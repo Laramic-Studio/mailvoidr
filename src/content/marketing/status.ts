@@ -1,4 +1,4 @@
-export type StatusComponentId = 'api' | 'dashboard' | 'sandbox-smtp' | 'live-smtp' | 'webhooks';
+export type StatusComponentId = 'api' | 'dashboard' | 'newsletters' | 'sandbox-smtp' | 'live-smtp' | 'webhooks';
 
 export interface StatusComponent {
   id: StatusComponentId;
@@ -9,47 +9,23 @@ export interface StatusComponent {
 }
 
 export const STATUS_HERO = {
+  up: 'Mailvoidr is working',
+  down: "We can't reach Mailvoidr",
+  checking: 'Checking…',
   subtitle:
-    'This page checks the REST API from your browser when it loads. Other services are not monitored here yet.',
+    'Your browser checks our API when this page opens. The other parts below have no automatic check yet. If one of them has a problem, we post it here.',
 };
 
 export const STATUS_COMPONENTS: StatusComponent[] = [
-  {
-    id: 'api',
-    name: 'REST API',
-    desc: 'GET /api/v1/health — auth, sends, domains, webhooks',
-    monitored: true,
-  },
-  {
-    id: 'dashboard',
-    name: 'Dashboard',
-    desc: 'Signed-in app — compose, logs, analytics, settings',
-    monitored: false,
-  },
-  {
-    id: 'sandbox-smtp',
-    name: 'Sandbox SMTP',
-    desc: 'Captures test mail before live sending',
-    monitored: false,
-  },
-  {
-    id: 'live-smtp',
-    name: 'Live SMTP',
-    desc: 'Outbound relay with live SMTP credentials',
-    monitored: false,
-  },
-  {
-    id: 'webhooks',
-    name: 'Webhook delivery',
-    desc: 'Signed POST callbacks for send and engagement events',
-    monitored: false,
-  },
+  { id: 'api', name: 'API', desc: 'Sign-in, sending from your app, domains and app updates', monitored: true },
+  { id: 'dashboard', name: 'Dashboard', desc: 'Writing emails, history, reports and settings', monitored: false },
+  { id: 'newsletters', name: 'Newsletters', desc: 'Sending newsletters and collecting sign-ups', monitored: false },
+  { id: 'sandbox-smtp', name: 'Test inbox', desc: 'Catching test emails before they reach anyone', monitored: false },
+  { id: 'live-smtp', name: 'Sending over SMTP', desc: 'Emails your app sends with SMTP settings', monitored: false },
+  { id: 'webhooks', name: 'Updates for your app', desc: 'Telling your app when an email is delivered or opened', monitored: false },
 ];
 
 export const STATUS_INCIDENTS = {
-  title: 'Past incidents',
-  empty: 'No incidents posted. When something breaks, we post updates here.',
+  title: 'Past problems',
+  empty: "Nothing posted. When something goes wrong, we'll post updates here.",
 };
-
-export const STATUS_FOOTNOTE =
-  'Services marked "Not monitored" have no automatic check on this page. If one has a problem, we post it under Past incidents.';

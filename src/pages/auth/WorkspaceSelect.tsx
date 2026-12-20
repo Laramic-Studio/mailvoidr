@@ -63,7 +63,7 @@ export default function WorkspaceSelect() {
         <button
           type="button"
           onClick={handleLogout}
-          className="inline-flex items-center gap-1.5 text-[13px] text-white/45 transition-colors hover:text-white"
+          className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
         >
           <LogOut className="h-3.5 w-3.5" /> Sign out
         </button>
@@ -81,7 +81,7 @@ export default function WorkspaceSelect() {
         ) : isError ? (
           <p className="mt-8 text-sm text-destructive">Could not load workspaces.</p>
         ) : (
-          <div className={cn(shellCardClass, "mt-8 divide-y divide-[#232323] overflow-hidden")}>
+          <div className={cn(shellCardClass, "mt-8 divide-y divide-border/60 overflow-hidden")}>
             {workspaces.map((w) => (
               <button
                 key={w.id}
@@ -89,9 +89,9 @@ export default function WorkspaceSelect() {
                 onClick={() => handleSelect(w.id)}
                 disabled={switching}
                 data-testid={`workspace-${w.slug}`}
-                className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-[#1c1c1c] disabled:opacity-60"
+                className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-foreground/[0.04] disabled:opacity-60"
               >
-                <div className="h-9 w-9 rounded-md border border-primary/40 bg-primary/10 text-primary inline-flex items-center justify-center font-mono text-[12px]">
+                <div className="h-9 w-9 rounded-full bg-primary/10 ring-1 ring-primary/40 text-primary inline-flex items-center justify-center font-mono text-[12px]">
                   {workspaceInitials(w.name)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -107,11 +107,11 @@ export default function WorkspaceSelect() {
 
             <form onSubmit={handleCreate} className="p-4 space-y-3" data-testid="workspace-create-form">
               <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-md border border-dashed border-[#3a3a3a] inline-flex items-center justify-center shrink-0">
+                <div className="h-9 w-9 rounded-full border border-dashed border-border inline-flex items-center justify-center shrink-0">
                   <Plus className="h-3.5 w-3.5 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <label className="mb-1.5 block text-[13px] font-medium text-white/70" htmlFor="new-workspace-name">New workspace</label>
+                  <label className="mb-1.5 block px-1 text-[13px]" htmlFor="new-workspace-name">New workspace</label>
                   <input
                     id="new-workspace-name"
                     data-testid="workspace-create-name"
@@ -119,7 +119,7 @@ export default function WorkspaceSelect() {
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Team or project name"
                     disabled={!canCreate || creating || switching}
-                    className={cn(authInputClass, "bg-[#111]")}
+                    className={authInputClass}
                   />
                 </div>
               </div>
@@ -129,7 +129,7 @@ export default function WorkspaceSelect() {
                 </p>
               )}
               {canCreate && quota && quota.plan_slug !== "free" ? (
-                <p className="text-[12.5px] text-white/70">
+                <p className="text-[12.5px] text-muted-foreground">
                   A new workspace starts on the Free plan. Your paid plan stays with the workspace you bought it for.
                 </p>
               ) : null}

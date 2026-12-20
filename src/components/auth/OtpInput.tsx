@@ -38,8 +38,8 @@ export function OtpInput({
             index={index}
             data-testid={testId ? `${testId}-${index}` : undefined}
             className={cn(
-              "aspect-square h-auto w-full flex-1 rounded-md border border-[#2b2b2b] bg-[#161616] font-code text-[22px] text-white transition-[border-color,box-shadow] duration-200",
-              "first:rounded-md first:border-l last:rounded-md data-[active=true]:z-10 data-[active=true]:border-primary/60 data-[active=true]:ring-2 data-[active=true]:ring-primary/15 data-[filled=true]:border-primary/40",
+              "aspect-square h-auto w-full flex-1 rounded-2xl border-0 bg-[#F4F4F3] font-code text-[22px] text-foreground ring-2 ring-transparent transition-shadow duration-300 dark:bg-white/[0.05]",
+              "first:rounded-2xl first:border-l-0 last:rounded-2xl data-[active=true]:z-10 data-[active=true]:ring-ring/40",
             )}
           />
         ))}

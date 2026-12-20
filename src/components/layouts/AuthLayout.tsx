@@ -1,7 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { useTheme } from "next-themes";
 import { Logo } from "@/components/Logo";
 import { AuthShowcase } from "@/components/auth/AuthShowcase";
+import { cn } from "@/lib/utils";
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -9,20 +11,21 @@ interface AuthLayoutProps {
 }
 
 /**
- * Auth screens share the flat marketing look: the form on one side, a product
- * panel on the other (desktop only). The `dark` class pins the theme
- * tokens so shared form components render dark regardless of the app theme.
+ * Auth screens share the marketing site's look: the form on one side, our mark on a
+ * rounded panel on the other (desktop only). Follows the site theme, like the homepage.
  */
 export function AuthLayout({ children, side = "right" }: AuthLayoutProps) {
   const location = useLocation();
+  const { resolvedTheme } = useTheme();
+  const dark = resolvedTheme !== "light";
 
   return (
-    <div className="auth-scope dark grain grid min-h-screen bg-black text-foreground lg:grid-cols-[1fr_1.05fr]">
-      <div className={`relative flex flex-col px-6 py-8 sm:px-10 lg:px-14 ${side === "right" ? "" : "order-2"}`}>
+    <div className={cn("auth-scope mkt-tone grid min-h-screen bg-background text-foreground lg:grid-cols-[1fr_1.05fr]", dark && "dark grain")}>
+      <div className={cn("relative flex flex-col px-6 py-7 sm:px-10 lg:px-14", side === "left" && "order-2")}>
         <div className="flex items-center justify-between">
           <Logo />
-          <Link to="/" className="text-[13px] text-white/45 transition-colors hover:text-white">
-            ← Back to site
+          <Link to="/" className="text-[13.5px] text-muted-foreground transition-colors hover:text-foreground">
+            Back to site
           </Link>
         </div>
         <div className="flex flex-1 items-center py-12">
@@ -39,20 +42,20 @@ export function AuthLayout({ children, side = "right" }: AuthLayoutProps) {
             </motion.div>
           </AnimatePresence>
         </div>
-        <div className="flex items-center justify-between text-[12px] text-white/35">
+        <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
           <span>© 2026 Mailvoidr</span>
-          <div className="flex items-center gap-5 font-code text-[11px]">
-            <Link to="/docs" className="transition-colors hover:text-white">Docs</Link>
-            <Link to="/status" className="transition-colors hover:text-white">Status</Link>
-            <Link to="/contact" className="transition-colors hover:text-white">Help</Link>
+          <div className="flex items-center gap-5">
+            <Link to="/docs" className="transition-colors hover:text-foreground">Docs</Link>
+            <Link to="/status" className="transition-colors hover:text-foreground">Status</Link>
+            <Link to="/contact" className="transition-colors hover:text-foreground">Help</Link>
           </div>
         </div>
       </div>
 
-      <div
-        className={`relative hidden border-[#1f1f1f] bg-[#0b0b0b] lg:flex ${side === "right" ? "order-2 border-l" : "border-r"}`}
-      >
-        <AuthShowcase />
+      <div className={cn("relative hidden p-3 lg:flex", side === "right" ? "order-2" : "")}>
+        <div className="flex w-full rounded-[1.75rem] bg-foreground/[0.03] ring-1 ring-border/60">
+          <AuthShowcase />
+        </div>
       </div>
     </div>
   );

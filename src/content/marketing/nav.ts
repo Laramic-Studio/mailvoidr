@@ -18,19 +18,19 @@ export const MARKETING_HEADER_NAV = [
   { to: '/about', label: 'About' },
 ] as const;
 
-export type ProductMenuIcon = 'send' | 'test' | 'verify' | 'observe' | 'team' | 'agent';
+export type ProductMenuIcon = 'newsletter' | 'send' | 'test' | 'verify' | 'observe' | 'team' | 'agent';
 
 export const PRODUCT_MENU: ReadonlyArray<{
   icon: ProductMenuIcon;
   title: string;
   desc: string;
-  to?: string;
-  soon?: boolean;
+  to: string;
 }> = [
-  { icon: 'send', title: 'Send', desc: 'One REST call per email, from any stack.', to: '/features#chapter-send' },
-  { icon: 'test', title: 'Sandbox', desc: 'Catch test mail and check its spam score.', to: '/features#chapter-test' },
-  { icon: 'verify', title: 'Domains', desc: 'SPF and DKIM set up for your domain.', to: '/features#chapter-verify' },
-  { icon: 'observe', title: 'Logs and webhooks', desc: 'Follow every email to the inbox.', to: '/features#chapter-observe' },
-  { icon: 'team', title: 'Teams', desc: 'Roles and access for everyone on the project.', to: '/features#chapter-team' },
-  { icon: 'agent', title: 'MCP for AI assistants', desc: 'Send and check mail from Claude or Cursor.', to: '/docs/ai-agents' },
+  { icon: 'newsletter', title: 'Newsletters', desc: 'Write to your subscribers. No code needed.', to: '/features#newsletters' },
+  { icon: 'send', title: 'App emails', desc: 'Receipts and resets, by API or SMTP.', to: '/features#send' },
+  { icon: 'test', title: 'Test inbox', desc: 'See an email before anyone else does.', to: '/features#test' },
+  { icon: 'verify', title: 'Your domain', desc: 'Send from your own name, not ours.', to: '/features#domain' },
+  { icon: 'observe', title: 'Email logs', desc: 'Follow every email to the inbox.', to: '/features#logs' },
+  { icon: 'team', title: 'Teams', desc: 'Choose who can see and change what.', to: '/features#team' },
+  { icon: 'agent', title: 'AI assistants', desc: 'Ask Claude or ChatGPT about your emails.', to: '/docs/ai-agents' },
 ];

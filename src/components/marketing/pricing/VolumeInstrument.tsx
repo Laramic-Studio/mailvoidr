@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { PricingToggles } from "./PricingToggles";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { VolumeStepSlider } from "@/components/billing/VolumeStepSlider";
+import { TRAY, WELL } from "@/components/avara/styles";
 import { cn } from "@/lib/utils";
 import { DOLLAR_BILLED_RATES, ENTERPRISE_VOLUME_THRESHOLD, formatVolumeLabel, PRICING_TIERS, tierForVolume, VOLUME_STEPS } from "@/content/marketing/pricing";
 import type { BillingPlanPrice, PricingCurrency } from "@/types";
@@ -24,7 +25,7 @@ function CostReadout({ volume, price }: { volume: number; price: BillingPlanPric
   ];
   if (price?.currency === "NGN") {
     cells.push({
-      label: "Same plan, billed in dollars",
+      label: "Same plan, paid in dollars",
       value: custom ? "On request" : free || usd === null ? "Not needed" : `≈ ${money(usd * DOLLAR_BILLED_RATES[0], "NGN")} / mo`,
       muted: true,
     });
@@ -32,12 +33,12 @@ function CostReadout({ volume, price }: { volume: number; price: BillingPlanPric
   return (
     <dl
       data-testid="cost-readout"
-      className={cn("relative mt-8 grid gap-px overflow-hidden rounded-lg border border-[#2b2b2b] bg-[#2b2b2b]", cells.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}
+      className={cn("relative mt-8 grid gap-2", cells.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}
     >
       {cells.map((c) => (
-        <div key={c.label} className="bg-[#121212] px-5 py-4">
-          <dt className="font-code text-[10px] uppercase tracking-[0.14em] text-white/40">{c.label}</dt>
-          <dd className={cn("mt-1.5 font-sora text-[20px] font-medium tracking-[-0.03em]", c.muted ? "text-white/45" : "text-white")}>{c.value}</dd>
+        <div key={c.label} className={cn(WELL, "rounded-[1.25rem] px-5 py-4")}>
+          <dt className="text-[12.5px] text-muted-foreground">{c.label}</dt>
+          <dd className={cn("mt-1 text-[20px] font-medium tabular-nums tracking-[-0.02em]", c.muted && "text-muted-foreground")}>{c.value}</dd>
         </div>
       ))}
     </dl>
@@ -103,26 +104,26 @@ export function VolumeInstrument({
   }, []);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-[#2b2b2b] bg-[#161616] p-6 md:p-10">
+    <div className={cn(TRAY, "relative overflow-hidden p-6 md:p-10")}>
 
-      <div className="relative flex flex-wrap items-center justify-end gap-3">
+      <div className="relative flex flex-wrap items-center justify-center gap-3 md:justify-end">
         <PricingToggles id="estimate" currency={currency} onCurrency={onCurrency} annual={annual} onAnnual={onAnnual} />
       </div>
 
       <div className="relative mt-10 grid gap-8 md:grid-cols-2 md:items-end">
         <div>
-          <div className="font-code text-[10.5px] uppercase tracking-[0.16em] text-white/40">Monthly production sends</div>
-          <div data-testid="volume-display" className="mt-2 font-sora text-[clamp(3rem,8vw,5.5rem)] font-medium leading-none tracking-[-0.05em] text-white">
+          <div className="text-[13.5px] text-muted-foreground">App emails a month</div>
+          <div data-testid="volume-display" className="mt-2 text-[clamp(3rem,8vw,5.5rem)] font-normal leading-none tracking-[-0.045em]">
             <AnimatedNumber key={unitKey(formatVolumeLabel(volume))} value={formatVolumeLabel(volume)} duration={500} />
           </div>
         </div>
         <div className="md:text-right">
-          <div className="font-code text-[10.5px] uppercase tracking-[0.16em] text-white/40">
-            Estimated price{tierName ? <span className="ml-2 normal-case tracking-normal text-primary">· {tierName}</span> : null}
+          <div className="text-[13.5px] text-muted-foreground">
+            Your price{tierName ? <span className="text-primary"> · {tierName}</span> : null}
           </div>
-          <div data-testid="price-display" className="mt-2 font-sora text-[clamp(3rem,8vw,5.5rem)] font-medium leading-none tracking-[-0.05em] text-primary">
+          <div data-testid="price-display" className="mt-2 text-[clamp(3rem,8vw,5.5rem)] font-normal leading-none tracking-[-0.045em] text-primary">
             <AnimatedNumber key={unitKey(priceLabel)} value={priceLabel} duration={500} />
-            {priceSuffix ? <span className="ml-1 text-[18px] font-normal tracking-normal text-white/40">/{priceSuffix}</span> : null}
+            {priceSuffix ? <span className="ml-1 text-[18px] font-normal tracking-normal text-muted-foreground">/{priceSuffix}</span> : null}
           </div>
         </div>
       </div>
@@ -135,12 +136,12 @@ export function VolumeInstrument({
           {heights.map((h, i) => (
             <span
               key={i}
-              className="flex-1 origin-bottom rounded-[2px] transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="flex-1 origin-bottom rounded-[3px] transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 height: `${h}%`,
                 transitionDelay: `${Math.abs(i - lit) * 6}ms`,
                 transform: i < lit ? "scaleY(1)" : "scaleY(0.55)",
-                backgroundColor: i < lit ? `hsl(var(--primary) / ${0.35 + (i / BARS) * 0.65})` : "rgba(255,255,255,0.07)",
+                backgroundColor: i < lit ? `hsl(var(--primary) / ${0.35 + (i / BARS) * 0.65})` : "hsl(var(--foreground) / 0.07)",
               }}
             />
           ))}
@@ -154,17 +155,17 @@ export function VolumeInstrument({
                 className="absolute top-0 flex h-full items-center"
                 style={{ left: `${b.from * 100}%`, width: `${(b.to - b.from) * 100}%` }}
               >
-                <span className={cn("h-px flex-1 transition-colors duration-500", on ? "bg-primary" : "bg-white/10")} />
+                <span className={cn("h-px flex-1 transition-colors duration-500", on ? "bg-primary" : "bg-foreground/10")} />
                 <span
                   className={cn(
-                    "whitespace-nowrap px-2 font-code text-[10px] uppercase tracking-[0.12em] transition-colors duration-500",
+                    "whitespace-nowrap px-2 text-[12px] transition-colors duration-500",
                     // On a phone the bands are too narrow for every name: show only the current plan.
-                    on ? "text-primary" : "hidden text-white/30 sm:inline",
+                    on ? "text-primary" : "hidden text-muted-foreground/70 sm:inline",
                   )}
                 >
                   {b.name}
                 </span>
-                <span className={cn("h-px flex-1 transition-colors duration-500", on ? "bg-primary" : "bg-white/10")} />
+                <span className={cn("h-px flex-1 transition-colors duration-500", on ? "bg-primary" : "bg-foreground/10")} />
               </div>
             );
           })}
@@ -173,8 +174,8 @@ export function VolumeInstrument({
 
       <VolumeStepSlider className="relative mt-6" stepIndex={stepIndex} onStepChange={onStepChange} data-testid="volume-slider" />
 
-      <p className="relative mt-6 max-w-2xl text-[12.5px] leading-relaxed text-white/40">
-        Only production sends count here. Sandbox testing and virtual inboxes come with every plan.
+      <p className="relative mt-6 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
+        Only app emails count here. Newsletters, test emails and throwaway inboxes come with every plan.
       </p>
     </div>
   );

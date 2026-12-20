@@ -1,4 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { FIELD } from "@/components/avara/TextField";
+import { marketingButtonClass } from "@/components/marketing/MarketingButton";
 import { cn } from "@/lib/utils";
 
 interface AuthFieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -7,17 +9,15 @@ interface AuthFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 /** Shared look for auth inputs (also used by PasswordField). */
-export const authInputClass =
-  "h-10 w-full rounded-md border border-[#2b2b2b] bg-[#161616] px-3 text-[14px] text-white placeholder:text-white/25 outline-none transition-[border-color,box-shadow] duration-200 hover:border-[#3a3a3a] focus:border-primary/60 focus:ring-2 focus:ring-primary/15 read-only:text-white/60 disabled:cursor-not-allowed disabled:opacity-60";
+export const authInputClass = cn(FIELD, "h-11 rounded-full text-[14px] read-only:text-muted-foreground");
 
-/** Flat secondary button for auth screens (social sign-in, resend). Matches the marketing secondary button. */
-export const authSecondaryButtonClass =
-  "flex h-10 w-full items-center justify-center gap-2.5 rounded-md border border-[#2b2b2b] bg-[#161616] px-4 text-[14px] text-white/85 outline-none transition-[background-color,border-color,color] duration-200 hover:border-[#3a3a3a] hover:bg-[#1c1c1c] hover:text-white focus-visible:ring-2 focus-visible:ring-primary/60 disabled:cursor-not-allowed disabled:opacity-60";
+/** Round secondary button for auth screens (social sign-in, resend): the marketing secondary button. */
+export const authSecondaryButtonClass = marketingButtonClass("secondary", "md", "h-11 w-full gap-2.5 disabled:cursor-not-allowed disabled:opacity-60");
 
 export function AuthLabel({ htmlFor, label, rightLabel }: { htmlFor: string; label: string; rightLabel?: ReactNode }) {
   return (
-    <div className="mb-2 flex items-center justify-between">
-      <label htmlFor={htmlFor} className="text-[13px] font-medium text-white/70">
+    <div className="mb-1.5 flex items-center justify-between px-1">
+      <label htmlFor={htmlFor} className="text-[13px]">
         {label}
       </label>
       {rightLabel}

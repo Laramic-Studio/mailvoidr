@@ -1,30 +1,20 @@
 import type { ReactNode } from "react";
+import { useTheme } from "next-themes";
 import { Logo } from "@/components/Logo";
+import { cn } from "@/lib/utils";
 
 /**
- * Dark, flat shell for the steps right after sign-up (onboarding, workspace picker).
- * Same look as the auth screens and marketing site: black page, #1f1f1f rules,
- * #161616 cards. `auth-scope` gives the shared heading and submit button styles.
+ * Shell for the steps right after sign-up (onboarding, workspace picker). Same look as
+ * the auth screens: follows the site theme, marketing green, round fields and buttons.
+ * `auth-scope` gives the shared heading and submit button styles.
  */
-export function OnboardingShell({
-  right,
-  backdrop = false,
-  children,
-}: {
-  right?: ReactNode;
-  /** Faint grid behind the content, fading out from the top centre. Header loses its rule. */
-  backdrop?: boolean;
-  children: ReactNode;
-}) {
+export function OnboardingShell({ right, children }: { right?: ReactNode; children: ReactNode }) {
+  const { resolvedTheme } = useTheme();
+  const dark = resolvedTheme !== "light";
+
   return (
-    <div className="auth-scope dark grain relative flex min-h-screen flex-col bg-black text-foreground">
-      {backdrop ? (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_70%_55%_at_50%_0%,black_20%,transparent_75%)]"
-        />
-      ) : null}
-      <header className={`relative flex h-16 items-center justify-between px-6 sm:px-10 ${backdrop ? "" : "border-b border-[#1f1f1f]"}`}>
+    <div className={cn("auth-scope mkt-tone relative flex min-h-screen flex-col bg-background text-foreground", dark && "dark grain")}>
+      <header className="relative flex h-16 items-center justify-between px-6 sm:px-10">
         <Logo />
         <div className="flex items-center gap-4">{right}</div>
       </header>
@@ -33,5 +23,5 @@ export function OnboardingShell({
   );
 }
 
-/** Flat card used on these screens. */
-export const shellCardClass = "rounded-xl border border-[#2b2b2b] bg-[#161616]";
+/** The rounded card used on these screens, like the dashboard's panels. */
+export const shellCardClass = "rounded-[1.5rem] bg-card ring-1 ring-black/[0.05] dark:bg-foreground/[0.03] dark:ring-border/60";

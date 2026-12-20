@@ -3,23 +3,24 @@ import { Link, type LinkProps } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 /**
- * The one marketing button. Supabase-style: compact, solid fill, thin lighter border.
+ * The one marketing button. A round pill, the same shape and colours as the dashboard's.
  * Used by the navbar and the hero, so a change here changes both.
  */
 export type MarketingButtonVariant = "primary" | "secondary";
-export type MarketingButtonSize = "sm" | "md";
+export type MarketingButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border font-medium transition-[background-color,border-color,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border font-medium transition-[background-color,border-color,color,transform] duration-300 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const variants: Record<MarketingButtonVariant, string> = {
-  primary: "border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]",
-  secondary: "border-border bg-muted/70 text-foreground hover:border-foreground/25 hover:bg-accent",
+  primary: "border-primary/60 bg-[hsl(151_48%_25%)] text-white hover:border-primary/80 hover:bg-[hsl(151_48%_29%)]",
+  secondary: "border-transparent bg-foreground/[0.06] text-foreground hover:bg-foreground/[0.1]",
 };
 
 const sizes: Record<MarketingButtonSize, string> = {
-  sm: "h-[34px] px-3.5 text-[13.5px]",
-  md: "h-[38px] px-4 text-[14px]",
+  sm: "h-9 px-4 text-[13.5px]",
+  md: "h-10 px-[18px] text-[14px]",
+  lg: "h-12 px-6 text-[15px]",
 };
 
 export function marketingButtonClass(variant: MarketingButtonVariant = "primary", size: MarketingButtonSize = "md", className?: string) {

@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { FREE_SENDS_PER_MONTH } from "@/content/marketing/home";
 import { MarketingButton } from "@/components/marketing/MarketingButton";
-import { RevealText } from "./RevealText";
+import { FREE_SENDS_PER_MONTH } from "@/content/marketing/home";
+import { FreeDots } from "./free/FreeDots";
 import { prefersReducedMotion } from "./useSmoothScroll";
 
 /*
- * Home's closing section. The heartbeat pulse from the hero comes back, runs in
- * along a line, and lands on the button, which gives one green beat.
+ * The homepage's last section: the free allowance drawn in dots, then the way in.
+ * A pulse runs along the line and lands on the button, which gives one green beat.
  */
 export function PulseCta() {
   const ref = useRef<HTMLElement>(null);
   const [live, setLive] = useState(false);
 
-  // Only beat while the section is on screen.
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
@@ -22,46 +21,34 @@ export function PulseCta() {
   }, []);
 
   return (
-    <section
-      ref={ref}
-      data-testid="landing-cta"
-      data-live={live ? "" : undefined}
-      className="pulse-cta relative isolate overflow-x-clip px-5 py-28 text-center text-white md:px-10 md:py-40"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,#000_15%,transparent_65%)]"
-      />
-
-      <RevealText
-        className="mx-auto max-w-[16ch] font-sora text-[clamp(2.3rem,4.6vw,4.2rem)] font-medium leading-[1.02] tracking-[-0.045em]"
-        text="Your first send is a minute away."
-      />
-      <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-white/50">
-        Create a workspace, grab an API key and watch it land in your sandbox inbox.
-      </p>
-
-      {/* the line the pulse runs along, broken by the buttons */}
-      <div className="mt-12 flex items-center justify-center gap-5">
-        <span aria-hidden className="relative hidden h-px flex-1 overflow-hidden bg-white/[0.08] sm:block">
-          <span className="pulse-cta-in" />
-        </span>
-        <div className="flex shrink-0 flex-col items-center gap-3 sm:flex-row">
-          <span className="pulse-cta-beat rounded-md">
-            <MarketingButton to="/register">Start sending free</MarketingButton>
-          </span>
-          <MarketingButton to="/docs" variant="secondary">
-            Read the docs
-          </MarketingButton>
+    <section ref={ref} data-testid="landing-cta" data-live={live ? "" : undefined} className="pulse-cta px-5 py-20 md:px-10 md:py-24">
+      <div className="mx-auto max-w-[1180px] text-center">
+        <div className="mx-auto max-w-[900px]">
+          <FreeDots text={FREE_SENDS_PER_MONTH} on={live} />
         </div>
-        <span aria-hidden className="relative hidden h-px flex-1 overflow-hidden bg-white/[0.08] sm:block">
-          <span className="pulse-cta-out" />
-        </span>
-      </div>
+        <h2 className="mx-auto mt-6 max-w-[18ch] text-balance text-[clamp(2rem,3.8vw,3.2rem)] font-normal leading-[1.06] tracking-[-0.035em]">
+          <span className="sr-only">{FREE_SENDS_PER_MONTH} </span>emails free every month. Start today.
+        </h2>
+        <p className="mx-auto mt-4 max-w-[34rem] text-pretty text-[16px] leading-relaxed text-muted-foreground">
+          Newsletters are free too, for up to 3,000 subscribers, and they don't use up your emails. No card required.
+        </p>
 
-      <p className="mt-6 font-code text-[11px] text-white/35">
-        {FREE_SENDS_PER_MONTH} emails free every month · No card required
-      </p>
+        {/* the line the pulse runs along, broken by the buttons */}
+        <div className="mt-10 flex items-center justify-center gap-5">
+          <span aria-hidden className="relative hidden h-px flex-1 overflow-hidden bg-foreground/10 sm:block">
+            <span className="pulse-cta-in" />
+          </span>
+          <div className="flex shrink-0 flex-col items-center gap-3 sm:flex-row">
+            <span className="pulse-cta-beat rounded-full">
+              <MarketingButton to="/register" size="lg">Start sending free</MarketingButton>
+            </span>
+            <MarketingButton to="/pricing" variant="secondary" size="lg">See all plans</MarketingButton>
+          </div>
+          <span aria-hidden className="relative hidden h-px flex-1 overflow-hidden bg-foreground/10 sm:block">
+            <span className="pulse-cta-out" />
+          </span>
+        </div>
+      </div>
     </section>
   );
 }

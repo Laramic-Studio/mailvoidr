@@ -20,11 +20,14 @@ export function RepelMatrix({
   className,
   litOpacity = 0.22,
   offOpacity = 0.04,
+  reach = RADIUS_CELLS,
 }: {
   rows: readonly string[];
   className?: string;
   litOpacity?: number;
   offOpacity?: number;
+  /** How far the cursor pushes, in cells. */
+  reach?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cols = rows[0]?.length ?? 0;
@@ -81,7 +84,7 @@ export function RepelMatrix({
     }
 
     function step() {
-      const R = cell * RADIUS_CELLS;
+      const R = cell * reach;
       let moving = false;
       for (const d of dots) {
         if (mouse.on) {
@@ -136,7 +139,7 @@ export function RepelMatrix({
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
     };
-  }, [rows, cols, litOpacity, offOpacity]);
+  }, [rows, cols, litOpacity, offOpacity, reach]);
 
   return <canvas ref={canvasRef} aria-hidden className={cn("block w-full select-none text-foreground", className)} />;
 }

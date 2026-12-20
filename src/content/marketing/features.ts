@@ -1,194 +1,107 @@
-export type FeatureIcon =
-  | 'send'
-  | 'flask-conical'
-  | 'inbox'
-  | 'shield-check'
-  | 'line-chart'
-  | 'webhook'
-  | 'key-round'
-  | 'server'
-  | 'layout-template'
-  | 'list-checks'
-  | 'users'
-  | 'scan-eye';
+import { FREE_SENDS_PER_MONTH } from './home';
 
-export interface MarketingFeature {
-  icon: FeatureIcon;
+/*
+ * The Features page: everything Mailvoidr does, in plain words, grouped by who it is for.
+ * Plan notes follow content/marketing/pricing.ts. A feature with no plan is on Free.
+ */
+
+export type FeatureIconName =
+  | 'list'
+  | 'form'
+  | 'pen'
+  | 'clock'
+  | 'split'
+  | 'chart'
+  | 'door'
+  | 'send'
+  | 'flask'
+  | 'inbox'
+  | 'history'
+  | 'bell'
+  | 'pointer'
+  | 'key'
+  | 'globe'
+  | 'layout'
+  | 'users'
+  | 'sparkles'
+  | 'scroll';
+
+export interface Feature {
+  /** Set when other pages link straight to this row (`/features#test`). */
+  id?: string;
+  icon: FeatureIconName;
   title: string;
-  desc: string;
-  docHref: string;
-  /** Not on the Free plan (see PlanSeeder). Shown as a "Paid plans" tag. */
-  paid?: boolean;
+  body: string;
+  /** The cheapest plan that has it, when Free does not. */
+  plan?: string;
+}
+
+export interface FeatureGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  /** One line under the list, about limits on Free. */
+  note: string;
+  features: Feature[];
 }
 
 export const FEATURES_HERO = {
-  eyebrow: 'Features',
-  title: 'Everything in one',
-  titleMuted: 'email workspace.',
+  title: 'Everything you can do with Mailvoidr',
   subtitle:
-    'Send production mail, capture test traffic, verify domains and follow every delivery, without gluing together a relay, an inbox tool and a webhook debugger.',
-};
+    "Newsletters for people who don't write code, app emails for people who do. Both live in the same workspace, so you can start with one and add the other later.",
+  primaryCta: 'Start sending free',
+  secondaryCta: 'See pricing',
+  note: `${FREE_SENDS_PER_MONTH} emails free every month. No card required.`,
+} as const;
 
-export const FEATURES_LIST: MarketingFeature[] = [
+export const FEATURE_GROUPS: FeatureGroup[] = [
   {
-    icon: 'send',
-    title: 'Send',
-    desc: 'Queue mail from the dashboard or `POST /api/v1/mail/send`. Suppression checks and an async relay are built in.',
-    docHref: '/docs/send-first-email',
+    id: 'newsletters',
+    title: 'Newsletters',
+    subtitle: 'Collect subscribers, write to them and see how each email did. All from the dashboard.',
+    note: "Free for up to 3,000 subscribers. Newsletters don't use up your monthly emails.",
+    features: [
+      { icon: 'list', title: 'Subscriber lists', body: 'Keep your subscribers in lists. Add people one by one, import a file, or let them sign up.' },
+      { icon: 'form', title: 'Sign-up forms', body: 'Put a form on your site or share its link. New people confirm their address before they join.' },
+      { icon: 'pen', title: 'Write and send', body: 'Write your email in the dashboard and choose which list gets it. No code needed.' },
+      { icon: 'clock', title: 'Send it later', body: 'Pick a day and time, and it goes out on its own.' },
+      { icon: 'split', title: 'Test two subject lines', body: 'Send two versions to a small part of your list first. The one more people open goes to everyone else.' },
+      { icon: 'chart', title: 'See how it did', body: 'How many people opened, clicked and unsubscribed, for every newsletter you send.' },
+      { icon: 'door', title: 'Unsubscribe built in', body: 'Every newsletter has an unsubscribe link, and people who use it come off your list straight away.' },
+    ],
   },
   {
-    icon: 'flask-conical',
-    title: 'Sandbox inbox',
-    desc: 'Capture mail on SMTP :587, inspect HTML, and run spam and render checks before you enable live sending.',
-    docHref: '/docs/testing-overview',
+    id: 'app-emails',
+    title: 'App emails',
+    subtitle: 'Receipts, invites and password resets, sent from your own code.',
+    note: 'Email history is kept for 7 days on Free and longer on paid plans.',
+    features: [
+      { id: 'send', icon: 'send', title: 'Send with an API or SMTP', body: 'One API call, or the SMTP settings your app already uses. Both go through the same checks and show up in the same history.' },
+      { id: 'test', icon: 'flask', title: 'Test inbox', body: 'Point your test setup here. Emails are caught and checked for spam, and no real person gets them.' },
+      { icon: 'inbox', title: 'Throwaway inboxes', body: 'Addresses that receive real email and delete themselves later. Handy for testing your own sign-ups.' },
+      { id: 'logs', icon: 'history', title: 'Email history', body: 'Every email your app sends, step by step: sent, delivered or bounced. Resend failed ones from the same page.' },
+      { icon: 'bell', title: 'Updates for your app', body: 'We tell your app the moment an email is delivered, opened or bounced.', plan: 'Lite and up' },
+      { icon: 'pointer', title: 'Open and click tracking', body: 'Find out who opened an email and which links they clicked.', plan: 'Lite and up' },
+      { icon: 'key', title: 'API keys', body: 'Make a separate key for each app, and switch one off at once if it leaks.' },
+    ],
   },
   {
-    icon: 'inbox',
-    title: 'Virtual inboxes',
-    desc: 'Create disposable addresses with TTL and optional forwarding — ideal for QA flows and integration tests.',
-    docHref: '/docs/temporary-inboxes',
-  },
-  {
-    icon: 'shield-check',
-    title: 'Domain verification',
-    desc: 'Add a sending domain, copy DNS records for SPF and DKIM, and verify from the dashboard.',
-    docHref: '/docs/verify-domain',
-  },
-  {
-    icon: 'line-chart',
-    title: 'Analytics',
-    desc: 'Volume, delivery, opens and clicks for each workspace, in the dashboard.',
-    docHref: '/docs/api-reference',
-    paid: true,
-  },
-  {
-    icon: 'webhook',
-    title: 'Webhooks',
-    desc: 'Subscribe to lifecycle events — queued, sent, delivered, deferred, bounced, failed, complained, opened, clicked — with signed payloads and replay.',
-    docHref: '/docs/webhooks',
-    paid: true,
-  },
-  {
-    icon: 'key-round',
-    title: 'API keys',
-    desc: 'Issue scoped keys for send, logs, domains, and templates. Revoke instantly when a credential leaks.',
-    docHref: '/docs/authentication',
-  },
-  {
-    icon: 'server',
-    title: 'Live SMTP',
-    desc: 'Connect your app over SMTP on port 2525 with workspace credentials — same deliverability path as the HTTP API.',
-    docHref: '/docs/smtp',
-  },
-  {
-    icon: 'layout-template',
-    title: 'Templates',
-    desc: 'Versioned HTML templates with variables, a workspace library, and a free marketplace to copy starter designs.',
-    docHref: '/docs/templates',
-    paid: true,
-  },
-  {
-    icon: 'list-checks',
-    title: 'Email logs',
-    desc: 'Filter outbound sends, open a full lifecycle timeline, inspect payloads, and retry failed messages.',
-    docHref: '/docs/api-reference',
-  },
-  {
-    icon: 'users',
-    title: 'Teams',
-    desc: 'Invite developers with role-based access — owner, admin, developer, billing manager, viewer — inside shared workspaces.',
-    docHref: '/docs/authentication',
-  },
-  {
-    icon: 'scan-eye',
-    title: 'Open & click tracking',
-    desc: 'Optional pixel and link wrapping on HTML sends. Events flow to analytics and webhook subscribers.',
-    docHref: '/docs/send-first-email',
-    paid: true,
-  },
-];
-
-export const FEATURES_PILLARS = [
-  {
-    kicker: 'Deliverability',
-    title: 'Verified sending, parsed bounces',
-    body:
-      'Verify domains before you send, sign with DKIM, route bounces back through VERP addresses, and suppress hard-bounced recipients automatically.',
-    stats: [
-      ['SPF · DKIM', 'DNS guided setup'],
-      ['VERP', 'bounce routing'],
-    ] as const,
-  },
-  {
-    kicker: 'Observability',
-    title: 'Logs, analytics, and webhooks',
-    body:
-      'Every send gets a lifecycle timeline. Dashboard analytics summarize volume and engagement. Webhooks push the same events to your app with HMAC signatures.',
-    stats: [
-      ['9 email events', 'lifecycle + engagement'],
-      ['Replay', 'failed deliveries'],
-    ] as const,
-  },
-  {
-    kicker: 'Developer workflow',
-    title: 'Test locally, ship confidently',
-    body:
-      'Point staging at a sandbox inbox or virtual address, iterate on templates, then flip on live sending with the same domain and credentials.',
-    stats: [
-      ['REST + SMTP', 'two send paths'],
-      [':587', 'sandbox capture'],
-    ] as const,
-  },
-] as const;
-
-export interface FeatureChapter {
-  id: string;
-  kicker: string;
-  title: string;
-  body: string;
-  /** Titles from FEATURES_LIST covered by this chapter. */
-  features: string[];
-}
-
-export const FEATURES_CHAPTERS: FeatureChapter[] = [
-  {
-    id: 'send',
-    kicker: 'Send',
-    title: 'Two ways in. One pipeline.',
-    body: 'Call the REST API or point any SMTP client at port 2525. Both land in the same queue, the same suppression checks and the same logs.',
-    features: ['Send', 'Live SMTP', 'API keys'],
-  },
-  {
-    id: 'test',
-    kicker: 'Test',
-    title: 'Catch it before a customer does.',
-    body: 'Staging talks to a sandbox inbox on port 587. Nothing leaves. Every message gets a spam score and an HTML support check, and disposable addresses expire on their own.',
-    features: ['Sandbox inbox', 'Virtual inboxes'],
-  },
-  {
-    id: 'verify',
-    kicker: 'Verify',
-    title: 'Mail that proves where it came from.',
-    body: 'Add your domain, copy the SPF and DKIM records, verify from the dashboard. Bounces route back through VERP and hard-bounced recipients are suppressed automatically.',
-    features: ['Domain verification'],
-  },
-  {
-    id: 'observe',
-    kicker: 'Observe',
-    title: 'See every message, end to end.',
-    body: 'Each send gets a lifecycle timeline. Webhooks push the same events to your app with HMAC signatures, and failed deliveries can be replayed.',
-    features: ['Email logs', 'Webhooks', 'Analytics', 'Open & click tracking'],
-  },
-  {
-    id: 'team',
-    kicker: 'Collaborate',
-    title: 'Built for the whole team.',
-    body: 'Shared workspaces with role-based access, scoped keys and a versioned template library everyone builds from.',
-    features: ['Teams', 'Templates'],
+    id: 'everyone',
+    title: 'For both',
+    subtitle: 'The parts every workspace shares, whatever you send.',
+    note: 'Every plan, Free included, can send from its own domain.',
+    features: [
+      { id: 'domain', icon: 'globe', title: 'Your own domain', body: 'Copy three records into your domain settings. Then emails come from your address, and inboxes can tell they are really from you.' },
+      { icon: 'chart', title: 'Reports', body: 'Emails sent, delivered, opened and clicked over time, for each domain you send from.', plan: 'Lite and up' },
+      { icon: 'layout', title: 'Templates', body: 'Save a design once and reuse it, or start from a free one in the template library.', plan: 'Lite and up' },
+      { id: 'team', icon: 'users', title: 'Your team', body: 'Invite people to your workspace. On Growth and up, choose who can see and change what.', plan: 'Lite and up' },
+      { icon: 'sparkles', title: 'AI assistants', body: 'Connect Claude, ChatGPT or Cursor and ask about your emails in plain words.' },
+      { icon: 'scroll', title: 'Activity history', body: 'A record of who changed what in your workspace, and when.', plan: 'Growth and up' },
+    ],
   },
 ];
 
 export const FEATURES_CTA = {
-  title: 'See it in your workspace.',
-  note: '3,000 emails free every month. No card required.',
-};
+  title: 'Try it in your own workspace.',
+  note: `${FREE_SENDS_PER_MONTH} emails free every month. No card required.`,
+} as const;

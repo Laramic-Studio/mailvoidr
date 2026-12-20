@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { buildCodeSamples, CODE_SAMPLE_LANGS, type CodeSampleId } from "@/content/marketing/home";
+import { buildCodeSamples, CODE_SAMPLE_LANGS, type CodeSampleId } from "@/content/marketing/code-samples";
 import { CopyIcon, useCopy } from "./ui";
 
 // Public docs URL, so a local .env never leaks into the sample. Tracking flags are paid-only, so they're dropped here.

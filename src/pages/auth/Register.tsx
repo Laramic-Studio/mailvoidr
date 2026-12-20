@@ -9,6 +9,7 @@ import {
   RecaptchaField,
   type RecaptchaFieldHandle,
 } from "@/components/auth/RecaptchaField";
+import { FREE_SENDS_PER_MONTH } from "@/content/marketing/home";
 import { SubmitButton } from "@/components/SubmitButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
@@ -85,11 +86,11 @@ export default function Register() {
   return (
     <AuthLayout>
       <div>
-        <h1 className="text-2xl tracking-tight font-medium">Create your account</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
+        <h1>Create your account</h1>
+        <p className="mt-2">
           {invitePreview.data?.workspace
             ? `Join ${invitePreview.data.workspace.name} on Mailvoidr.`
-            : "Start sending in under 5 minutes. No credit card required."}
+            : `${FREE_SENDS_PER_MONTH} emails free every month. No card required.`}
         </p>
       </div>
       <div className="mt-8 space-y-2.5">
@@ -100,7 +101,7 @@ export default function Register() {
           data-testid="social-github"
           className={authSecondaryButtonClass}
         >
-          <GithubIcon className="h-4 w-4" /> Continue with GitHub
+          <GithubIcon className="h-4 w-4 invert dark:invert-0" /> Continue with GitHub
         </button>
         <button
           type="button"
@@ -113,9 +114,9 @@ export default function Register() {
         </button>
       </div>
       <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/[0.08]" />
-        <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">or</span>
-        <div className="h-px flex-1 bg-white/[0.08]" />
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-[12.5px] text-muted-foreground">or use your email</span>
+        <div className="h-px flex-1 bg-border" />
       </div>
       <form data-testid="register-form" onSubmit={handleSubmit} className="space-y-4">
         <fieldset disabled={loading} className="space-y-4 border-0 p-0 m-0 min-w-0">
@@ -124,18 +125,18 @@ export default function Register() {
             name="name"
             type="text"
             required
-            placeholder="John Doe"
+            placeholder="Your name"
             data-testid="field-name"
             autoComplete="name"
           />
           <AuthField
-            label="email"
+            label="Email"
             name="email"
             type="email"
             required
             defaultValue={invitePreview.data?.email ?? ""}
             readOnly={Boolean(invitePreview.data?.email)}
-            placeholder="you@gmail.com"
+            placeholder="you@example.com"
             data-testid="field-email"
             autoComplete="email"
           />
@@ -157,21 +158,21 @@ export default function Register() {
           <SubmitButton data-testid="register-submit" loading={loading} loadingText="Creating account…">
             Create account
           </SubmitButton>
-          <p className="text-[11.5px] text-muted-foreground text-center">
-            By signing up, you agree to our{" "}
-            <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
+          <p className="px-2 text-center text-[12.5px] leading-relaxed text-muted-foreground">
+            By creating an account you agree to our{" "}
+            <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
               Terms
             </Link>{" "}
             and{" "}
-            <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
+            <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">
               Privacy Policy
             </Link>
             .
           </p>
         </fieldset>
       </form>
-      <p className="mt-6 text-center text-[13px] text-muted-foreground">
-        Already have an account? <Link to={loginHref} className="text-primary underline-offset-4 hover:underline">Sign in</Link>
+      <p className="mt-8 text-center text-[13.5px] text-muted-foreground">
+        Already have an account? <Link to={loginHref} className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">Sign in</Link>
       </p>
     </AuthLayout>
   );

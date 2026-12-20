@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { MarketingLayout } from "@/components/layouts/MarketingLayout";
-import { Eyebrow } from "@/components/marketing/landing/PageHero";
+import { marketingButtonClass } from "@/components/marketing/MarketingButton";
 import { RevealText } from "@/components/marketing/landing/RevealText";
 import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
+import { TRAY, WELL } from "@/components/avara/styles";
 import { cn } from "@/lib/utils";
 import type { LegalDocumentContent } from "@/content/marketing/legal";
 
@@ -75,43 +76,36 @@ export function LegalDocument({ document }: LegalDocumentProps) {
     <MarketingLayout immersive>
       {/* Reading progress */}
       <div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[2px]">
-        <div ref={progressRef} className="h-full origin-left bg-gradient-to-r from-primary to-[#b8ffdc] shadow-[0_0_12px_hsl(var(--primary))]" style={{ transform: "scaleX(0)" }} />
+        <div ref={progressRef} className="h-full origin-left bg-primary" style={{ transform: "scaleX(0)" }} />
       </div>
 
-      <section data-testid="legal-hero" className="relative overflow-x-clip px-5 pb-16 pt-36 text-white md:px-10 md:pt-44">
-        <div aria-hidden className="pointer-events-none absolute -top-32 left-[10%] h-[460px] w-[760px] rounded-full bg-primary/[0.07] blur-[140px]" />
-        <div className="relative mx-auto max-w-[1200px]">
-          <Eyebrow>{document.eyebrow}</Eyebrow>
+      <section data-testid="legal-hero" className="px-5 pb-14 pt-[138px] md:px-10 md:pb-20 md:pt-[154px]">
+        <div className="mx-auto max-w-[1180px]">
           <RevealText
             as="h1"
             onMount
-            delay={0.1}
-            className="mt-7 font-sora text-[clamp(2.6rem,6vw,5.25rem)] font-medium leading-[0.98] tracking-[-0.05em]"
+            className="text-balance text-[clamp(2.6rem,5.4vw,4.6rem)] font-normal leading-[1.04] tracking-[-0.04em]"
             text={document.title}
           />
-          <p className="mt-6 max-w-2xl text-[16px] leading-relaxed text-white/55 md:text-[17px]">{document.summary}</p>
-          <div className="mt-8 flex flex-wrap gap-3 font-code text-[11.5px] text-white/45">
-            <span className="rounded-full bg-white/[0.04] px-3 py-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-              Last updated {document.lastUpdated}
-            </span>
-            <span className="rounded-full bg-white/[0.04] px-3 py-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-              {document.sections.length} sections
-            </span>
+          <p className="mt-6 max-w-2xl text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[18px]">{document.summary}</p>
+          <div className="mt-7 flex flex-wrap gap-2 text-[13px] text-muted-foreground">
+            <span className={cn(WELL, "rounded-full px-3.5 py-1.5")}>Last updated {document.lastUpdated}</span>
+            <span className={cn(WELL, "rounded-full px-3.5 py-1.5")}>{document.sections.length} sections</span>
           </div>
         </div>
       </section>
 
-      <div className="relative px-5 pb-28 text-white md:px-10">
-        <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[260px_1fr] lg:gap-20">
+      <div className="px-5 pb-28 md:px-10">
+        <div className="mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-[260px_1fr] lg:gap-20">
           {/* Table of contents */}
           <nav aria-label="Table of contents" className="lg:block">
             <div className="lg:sticky lg:top-28">
-              <div className="font-code text-[10.5px] uppercase tracking-[0.18em] text-white/35">On this page</div>
+              <div className="text-[13px] text-muted-foreground">On this page</div>
               <div className="relative mt-5 pl-4">
-                <span aria-hidden className="absolute bottom-1 left-0 top-1 w-px bg-white/10" />
+                <span aria-hidden className="absolute bottom-1 left-0 top-1 w-px bg-foreground/10" />
                 <span
                   aria-hidden
-                  className="absolute left-0 w-px bg-primary shadow-[0_0_8px_hsl(var(--primary))] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="absolute left-0 w-px bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{ top: 4, height: 26, transform: `translateY(${activeIndex * 30}px)` }}
                 />
                 <ol className="max-h-[60vh] overflow-y-auto pr-2 [scrollbar-width:none] max-lg:max-h-none">
@@ -129,10 +123,10 @@ export function LegalDocument({ document }: LegalDocumentProps) {
                           aria-current={on ? "true" : undefined}
                           className={cn(
                             "flex h-[30px] items-center gap-2.5 truncate text-[13.5px] outline-none transition-colors focus-visible:text-primary",
-                            on ? "text-white" : "text-white/40 hover:text-white/75",
+                            on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                           )}
                         >
-                          {num ? <span className={cn("font-code text-[10.5px]", on ? "text-primary" : "text-white/25")}>{num}</span> : null}
+                          {num ? <span className={cn("text-[11.5px] tabular-nums", on ? "text-primary" : "text-muted-foreground/60")}>{num}</span> : null}
                           <span className="truncate">{label}</span>
                         </a>
                       </li>
@@ -154,15 +148,15 @@ export function LegalDocument({ document }: LegalDocumentProps) {
                   ref={(el) => {
                     sectionRefs.current[i] = el;
                   }}
-                  className="scroll-mt-28 border-t border-white/[0.07] py-12 first:border-0 first:pt-0"
+                  className="scroll-mt-28 border-t border-foreground/[0.07] py-12 first:border-0 first:pt-0"
                 >
                   <div className="flex items-baseline gap-4">
-                    {num ? <span className="font-code text-[13px] text-primary">{num}</span> : null}
-                    <h2 className="font-sora text-[clamp(1.4rem,2.4vw,1.9rem)] font-medium tracking-[-0.03em]">{label}</h2>
+                    {num ? <span className="text-[14px] tabular-nums text-primary">{num}</span> : null}
+                    <h2 className="text-[clamp(1.4rem,2.4vw,1.9rem)] font-normal tracking-[-0.03em]">{label}</h2>
                   </div>
                   <div className="mt-5 max-w-[68ch] space-y-4">
                     {section.paragraphs.map((paragraph) => (
-                      <p key={paragraph} className="text-[15.5px] leading-[1.75] text-white/60">
+                      <p key={paragraph} className="text-[15.5px] leading-[1.75] text-muted-foreground">
                         {paragraph}
                       </p>
                     ))}
@@ -170,7 +164,7 @@ export function LegalDocument({ document }: LegalDocumentProps) {
                   {section.bullets?.length ? (
                     <ul className="mt-5 max-w-[68ch] space-y-2.5">
                       {section.bullets.map((bullet) => (
-                        <li key={bullet} className="flex gap-3 text-[15px] leading-[1.7] text-white/60">
+                        <li key={bullet} className="flex gap-3 text-[15px] leading-[1.7] text-muted-foreground">
                           <span className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-primary" />
                           {bullet}
                         </li>
@@ -181,21 +175,21 @@ export function LegalDocument({ document }: LegalDocumentProps) {
               );
             })}
 
-            <div className="mt-6 flex flex-col gap-5 rounded-[22px] bg-white/[0.025] p-7 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] sm:flex-row sm:items-center sm:justify-between">
+            <div className={cn(TRAY, "mt-6 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between md:p-7")}>
               <div className="flex items-center gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <span className={cn(WELL, "grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground")}>
                   <Mail className="h-[18px] w-[18px]" />
                 </span>
                 <div>
-                  <div className="font-sora text-[18px] font-medium tracking-[-0.02em]">Questions about this policy?</div>
-                  <a href={`mailto:${document.contactEmail}`} className="font-code text-[12.5px] text-primary hover:underline">
+                  <div className="text-[17px] font-medium tracking-[-0.01em]">Questions about this page?</div>
+                  <a href={`mailto:${document.contactEmail}`} className="text-[13.5px] text-muted-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-foreground">
                     {document.contactEmail}
                   </a>
                 </div>
               </div>
               <Link
                 to="/contact"
-                className="inline-flex h-10 items-center gap-1.5 self-start rounded-full bg-white/[0.06] px-4 text-[13.5px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-white/[0.1] sm:self-auto"
+                className={marketingButtonClass("secondary", "md", "self-start sm:self-auto")}
               >
                 Contact page <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
