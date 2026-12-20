@@ -7,7 +7,7 @@ import "@/index.css";
 import App from "@/App";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AppProviders } from "@/components/AppProviders";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/avara/toast/Toaster";
 import "blobatar/motion.css";
 
 

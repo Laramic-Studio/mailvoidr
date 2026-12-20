@@ -653,8 +653,8 @@ export interface WebhookEndpointListResponse {
   };
 }
 
-/** sending: still on its way. rejected: an error reply. paused: never sent. */
-export type WebhookOutcome = 'sending' | 'delivered' | 'rejected' | 'no_reply' | 'paused';
+/** sending: still on its way. rejected: an error reply. paused and blocked: never sent. */
+export type WebhookOutcome = 'sending' | 'delivered' | 'rejected' | 'no_reply' | 'paused' | 'blocked';
 
 export interface WebhookDeliveryFilters {
   webhook_id?: string;

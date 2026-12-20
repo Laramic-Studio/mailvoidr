@@ -111,7 +111,7 @@ export function ApiKeyRevealDialog({
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
+                className="rounded-full border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
               >
                 Cancel
               </button>
@@ -119,7 +119,7 @@ export function ApiKeyRevealDialog({
                 data-testid="apikey-reveal-submit"
                 loading={reveal.isPending}
                 disabled={!password}
-                className="w-auto rounded-md px-3 py-1.5 text-[13px]"
+                className="w-auto rounded-full px-3 py-1.5 text-[13px]"
               >
                 View key
               </SubmitButton>
@@ -200,7 +200,7 @@ export function ApiKeyRevealDialog({
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
+                className="rounded-full bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
               >
                 Done
               </button>

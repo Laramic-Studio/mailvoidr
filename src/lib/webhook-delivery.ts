@@ -14,6 +14,9 @@ export function formatDuration(ms: number | null): string {
   return ms < 1000 ? `${ms} ms` : `${Number((ms / 1000).toFixed(1))} s`;
 }
 
+/** Whether a request went out at all. */
+export const wasSent = ({ outcome }: Pick<WebhookDelivery, 'outcome'>) => outcome !== 'paused' && outcome !== 'blocked';
+
 /** What happened to a delivery, in words. */
 export function deliveryResult({ outcome, status_code }: Pick<WebhookDelivery, 'outcome' | 'status_code'>): Result {
   switch (outcome) {
@@ -25,10 +28,12 @@ export function deliveryResult({ outcome, status_code }: Pick<WebhookDelivery, '
       return { label: 'No reply', tone: 'error', detail: 'We could not reach your app, or it took longer than 10 seconds to reply.' };
     case 'paused':
       return { label: 'Not sent', tone: 'neutral', detail: 'The endpoint was paused, so nothing was sent.' };
+    case 'blocked':
+      return { label: 'Blocked', tone: 'error', detail: 'The URL leads to a private network, so nothing was sent. Change it to a public address.' };
     default:
       return { label: 'Sending', tone: 'warn', detail: 'On its way to your app.' };
   }
 }
 
 /** Whether it is over and your app did not get it. */
-export const isMissed = ({ outcome }: Pick<WebhookDelivery, 'outcome'>) => ['rejected', 'no_reply', 'paused'].includes(outcome);
+export const isMissed = ({ outcome }: Pick<WebhookDelivery, 'outcome'>) => ['rejected', 'no_reply', 'paused', 'blocked'].includes(outcome);

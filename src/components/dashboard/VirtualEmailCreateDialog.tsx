@@ -99,7 +99,7 @@ export function VirtualEmailCreateDialog({
               type="button"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
-              className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
+              className="rounded-full border border-border px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
             >
               Cancel
             </button>

@@ -1,7 +1,7 @@
 import type { DataColumn } from '@/components/avara/DataTable';
 import { StatusPill } from '@/components/avara/StatusPill';
 import { formatRelativeTime } from '@/lib/relative-time';
-import { deliveryResult, formatDuration } from '@/lib/webhook-delivery';
+import { deliveryResult, formatDuration, wasSent } from '@/lib/webhook-delivery';
 import type { WebhookDelivery } from '@/types';
 
 export function DeliveryPill({ delivery }: { delivery: WebhookDelivery }) {
@@ -31,7 +31,7 @@ export function deliveryColumns(onOpen: (delivery: WebhookDelivery) => void): Da
       ),
     },
     { key: 'result', header: 'Result', className: 'max-sm:rounded-r-[1.1rem]', cell: (row) => <DeliveryPill delivery={row} /> },
-    { key: 'took', header: 'Reply time', className: 'hidden md:table-cell tabular-nums text-muted-foreground', cell: (row) => (row.outcome === 'paused' ? '—' : formatDuration(row.duration_ms)) },
+    { key: 'took', header: 'Reply time', className: 'hidden md:table-cell tabular-nums text-muted-foreground', cell: (row) => (wasSent(row) ? formatDuration(row.duration_ms) : '—') },
     { key: 'when', header: 'Sent', className: 'hidden sm:table-cell whitespace-nowrap tabular-nums text-muted-foreground', cell: (row) => formatRelativeTime(row.created_at) },
   ];
 }

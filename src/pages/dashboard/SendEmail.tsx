@@ -314,7 +314,7 @@ export default function SendEmail() {
                   onClick={handlePreview}
                   disabled={preview.isPending}
                   data-testid="send-preview-btn"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-50 bg-muted/70 hover:border-foreground/25"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent disabled:opacity-50 bg-muted/70 hover:border-foreground/25"
                 >
                   {preview.isPending ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -326,7 +326,7 @@ export default function SendEmail() {
                 <button
                   type="button"
                   disabled
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-[13px] text-muted-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] text-muted-foreground"
                   title="Scheduled sends ship in a later module"
                 >
                   <Calendar className="h-3 w-3" />
@@ -338,7 +338,7 @@ export default function SendEmail() {
                 onClick={handleSend}
                 disabled={send.isPending || !liveSendingEnabled}
                 data-testid="send-now-btn"
-                className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium disabled:opacity-50 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 h-[34px] text-[13.5px] font-medium disabled:opacity-50 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
               >
                 {send.isPending ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -545,7 +545,7 @@ export default function SendEmail() {
                     type="button"
                     onClick={handleTemplatePreview}
                     disabled={preview.isPending}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
                   >
                     {preview.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Eye className="h-3 w-3" />}
                     Preview
@@ -554,7 +554,7 @@ export default function SendEmail() {
                     type="button"
                     onClick={handleTemplateSend}
                     disabled={send.isPending}
-                    className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 h-[34px] text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
                   >
                     {send.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
                     Send with template

@@ -101,7 +101,7 @@ export function TemplateVersionsDialog({
             <button
               type="button"
               onClick={onResetToCurrent}
-              className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
+              className="rounded-full border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
             >
               Reset to current (v{current.version})
             </button>
@@ -110,7 +110,7 @@ export function TemplateVersionsDialog({
             type="button"
             onClick={onPublish}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
           >
             {isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
             Publish new version

@@ -4,6 +4,7 @@ import { X } from "lucide-react"
 
 import { DIALOG_PANEL, DIALOG_VEIL, FOCUS, WELL, WELL_HOVER } from "@/components/avara/styles"
 import { cn } from "@/lib/utils"
+import { keepOpenForToasts } from "./keep-open-for-toasts"
 import { SheetHandle, useDialogEntrance } from "./dialog-motion"
 
 const Dialog = DialogPrimitive.Root
@@ -30,12 +31,13 @@ interface DialogContentProps extends React.ComponentPropsWithoutRef<typeof Dialo
   closeButton?: boolean
 }
 
-const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, DialogContentProps>(({ className, children, closeButton = true, ...props }, ref) => (
+const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, DialogContentProps>(({ className, children, closeButton = true, onInteractOutside, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={useDialogEntrance(ref)}
       className={cn(DIALOG_PANEL, "max-sm:pt-10", className)}
+      onInteractOutside={keepOpenForToasts(onInteractOutside)}
       {...props}>
       {children}
       <SheetHandle />

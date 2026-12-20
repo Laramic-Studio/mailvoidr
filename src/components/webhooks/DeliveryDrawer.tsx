@@ -4,7 +4,7 @@ import { DRAWER } from '@/components/avara/styles';
 import { formatTimestamp } from '@/components/email-logs/formatTimestamp';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { useLastValue } from '@/hooks/useLastValue';
-import { deliveryResult, formatDuration } from '@/lib/webhook-delivery';
+import { deliveryResult, formatDuration, wasSent } from '@/lib/webhook-delivery';
 import type { WebhookDelivery } from '@/types';
 import { DeliveryPill } from './deliveryColumns';
 import { ResendFooter } from './ResendFooter';
@@ -30,7 +30,7 @@ export function DeliveryDrawer({ delivery, onClose }: { delivery: WebhookDeliver
                 rows={[
                   ['Sent to', shown.endpoint?.url ?? '—'],
                   ['Sent', formatTimestamp(shown.created_at)],
-                  ['Reply time', shown.outcome === 'paused' ? '—' : formatDuration(shown.duration_ms)],
+                  ['Reply time', wasSent(shown) ? formatDuration(shown.duration_ms) : '—'],
                   ['Times sent', shown.attempts],
                   ['Delivery ID', shown.id],
                 ]}

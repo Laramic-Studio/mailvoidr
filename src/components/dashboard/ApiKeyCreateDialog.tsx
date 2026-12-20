@@ -122,7 +122,7 @@ export function ApiKeyCreateDialog({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
+              className="rounded-full border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
             >
               Cancel
             </button>
@@ -130,7 +130,7 @@ export function ApiKeyCreateDialog({
               data-testid="apikey-create-submit"
               loading={create.isPending}
               disabled={!name.trim() || scopes.length === 0}
-              className="w-auto rounded-md px-3 py-1.5 text-[13px]"
+              className="w-auto rounded-full px-3 py-1.5 text-[13px]"
             >
               Create key
             </SubmitButton>

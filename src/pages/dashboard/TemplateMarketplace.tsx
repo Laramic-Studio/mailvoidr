@@ -73,7 +73,7 @@ export default function TemplateMarketplace() {
         actions={
           <Link
             to="/dashboard/templates"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
           >
             My templates
           </Link>
@@ -159,7 +159,7 @@ export default function TemplateMarketplace() {
                   type="button"
                   onClick={() => handlePreview(item)}
                   disabled={preview.isPending}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[12px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 h-[34px] text-[12px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
                 >
                   <Eye className="h-3 w-3" /> Preview
                 </button>
@@ -168,7 +168,7 @@ export default function TemplateMarketplace() {
                   data-testid={`marketplace-add-${item.id}`}
                   onClick={() => handleAdd(item)}
                   disabled={addingId === item.id || item.in_library}
-                  className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[12px] font-medium disabled:opacity-60 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 h-[34px] text-[12px] font-medium disabled:opacity-60 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
                 >
                   {addingId === item.id ? (
                     <Loader2 className="h-3 w-3 animate-spin" />

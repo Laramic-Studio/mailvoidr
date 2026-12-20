@@ -248,7 +248,7 @@ export default function VirtualEmailDetail() {
                 <button
                   type="button"
                   onClick={copyAddress}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   <Copy className="h-3.5 w-3.5" />
                 </button>
@@ -258,7 +258,7 @@ export default function VirtualEmailDetail() {
                   type="button"
                   onClick={() => setDeleteAddressOpen(true)}
                   data-testid="virtual-email-delete"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -290,7 +290,7 @@ export default function VirtualEmailDetail() {
                       type="button"
                       onClick={handleRefresh}
                       disabled={messagesFetching}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-primary disabled:opacity-50"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-primary disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`h-3.5 w-3.5 ${messagesFetching ? 'animate-spin' : ''}`}
@@ -303,7 +303,7 @@ export default function VirtualEmailDetail() {
                         type="button"
                         onClick={() => setDeleteMessageOpen(true)}
                         data-testid="message-delete"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -536,7 +536,7 @@ export default function VirtualEmailDetail() {
                             <button
                               type="button"
                               onClick={() => setPreviewMode(mode)}
-                              className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium ${
+                              className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium ${
                                 previewMode === mode
                                   ? 'bg-accent text-foreground'
                                   : 'text-muted-foreground hover:text-foreground'
@@ -563,7 +563,7 @@ export default function VirtualEmailDetail() {
                       <button
                         type="button"
                         onClick={() => refetchMessage()}
-                        className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
+                        className="rounded-full border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
                       >
                         Retry
                       </button>

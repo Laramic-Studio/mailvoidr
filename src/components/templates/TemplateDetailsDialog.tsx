@@ -125,7 +125,7 @@ export function TemplateDetailsDialog({
               <button
                 type="button"
                 onClick={() => onVariablesChange([...variables, emptyDraftVariable()])}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-1 text-[12px] hover:bg-accent"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-2 py-1 text-[12px] hover:bg-accent"
               >
                 <Plus className="h-3 w-3" />
                 Add
@@ -190,7 +190,7 @@ export function TemplateDetailsDialog({
                           variables.filter((item) => item.clientId !== variable.clientId),
                         )
                       }
-                      className="rounded-md border border-border px-3 py-1.5 text-[12px] text-destructive hover:bg-destructive/10"
+                      className="rounded-full border border-border px-3 py-1.5 text-[12px] text-destructive hover:bg-destructive/10"
                     >
                       Remove
                     </button>
@@ -206,7 +206,7 @@ export function TemplateDetailsDialog({
             type="button"
             onClick={onSave}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[13px] hover:bg-accent disabled:opacity-60"
           >
             {isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
             Save details

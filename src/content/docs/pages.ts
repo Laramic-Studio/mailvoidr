@@ -673,6 +673,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
     sections: [
       prose('intro', 'Register an endpoint', [
         'Dashboard → Webhooks → Add endpoint. Choose events or subscribe to all with the * wildcard.',
+        'The URL must start with https:// and be reachable from the public internet. Redirects are not followed, so use the final address.',
         'Mailvoidr signs each delivery with HMAC-SHA256. Failed deliveries can be replayed from the UI.',
       ]),
       table('headers', 'Delivery headers', ['Header', 'Description'], [
@@ -694,7 +695,15 @@ subscriber.pending
 subscriber.created
 subscriber.confirmed
 subscriber.unsubscribed
-subscriber.complained`),
+subscriber.complained
+campaign.scheduled
+campaign.in_review
+campaign.sending
+campaign.sent
+campaign.paused
+campaign.auto_paused
+campaign.cancelled
+campaign.unsubscribed`),
       code('verify', 'Verify signatures', 'javascript', `import crypto from 'node:crypto';
 
 function verifyWebhook(rawBody, signatureHeader, secret, toleranceSec = 300) {
@@ -717,13 +726,17 @@ function verifyWebhook(rawBody, signatureHeader, secret, toleranceSec = 300) {
         'Use the raw request body (not re-serialized JSON). The signed payload is {timestamp}.{body}.',
       ),
       code('payload', 'Example payload', 'json', JSON.stringify({
-        id: 'whd_abc123',
-        event: 'email.delivered',
-        created_at: '2026-06-25T12:00:00Z',
+        id: 'evt_k3x9pa7mq2wd',
+        type: 'email.delivered',
+        created: '2026-06-25T12:00:00+00:00',
         data: {
-          email_send_id: 1842,
+          email_send_id: '01jyk3v8q2m4n6p8r0s2t4v6x8',
           message_id: '<...@mail.yourdomain.com>',
-          to: ['riya@example.com'],
+          recipient: 'riya@example.com',
+          from: 'hello@mail.yourdomain.com',
+          subject: 'Your receipt',
+          status: 'delivered',
+          workspace_id: '01jyk3tz5c7d9f1g3h5j7k9m1n',
         },
       }, null, 2)),
       links('next', 'Next steps', [

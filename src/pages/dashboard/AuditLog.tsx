@@ -64,7 +64,7 @@ export default function AuditLog() {
             type="button"
             onClick={() => chooseCategory(id)}
             data-testid={`audit-filter-${id || 'all'}`}
-            className={`rounded-md border px-3 py-1.5 text-[12.5px] transition-colors ${
+            className={`rounded-full border px-3 py-1.5 text-[12.5px] transition-colors ${
               category === id
                 ? 'border-primary bg-primary/5 text-foreground'
                 : 'border-border bg-card text-muted-foreground hover:bg-accent'
@@ -132,7 +132,7 @@ export default function AuditLog() {
               type="button"
               disabled={page <= 1 || query.isFetching}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-md border border-border bg-card px-3 py-1.5 hover:bg-accent disabled:opacity-50"
+              className="rounded-full border border-border bg-card px-3 py-1.5 hover:bg-accent disabled:opacity-50"
             >
               Previous
             </button>
@@ -140,7 +140,7 @@ export default function AuditLog() {
               type="button"
               disabled={page >= meta.last_page || query.isFetching}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-md border border-border bg-card px-3 py-1.5 hover:bg-accent disabled:opacity-50"
+              className="rounded-full border border-border bg-card px-3 py-1.5 hover:bg-accent disabled:opacity-50"
             >
               Next
             </button>

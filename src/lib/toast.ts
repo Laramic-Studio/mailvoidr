@@ -1,31 +1,24 @@
 import axios from "axios";
-import { toast as sonnerToast } from "sonner";
 import { getApiErrorMessage } from "@/lib/api";
+import { addToast } from "@/lib/toast-store";
 
 const billingAction = {
   label: "View billing",
   onClick: () => {
     window.location.href = "/dashboard/billing";
   },
-} as const;
+};
 
 export function toastError(error: unknown, fallback = "Something went wrong") {
-  const message = getApiErrorMessage(error, fallback);
+  const planLimit = axios.isAxiosError(error) && error.response?.status === 402;
 
-  if (axios.isAxiosError(error) && error.response?.status === 402) {
-    sonnerToast.error(message, { action: billingAction });
-    return;
-  }
-
-  sonnerToast.error(message);
+  addToast({ type: "error", title: getApiErrorMessage(error, fallback), action: planLimit ? billingAction : undefined });
 }
 
 export function toastSuccess(message: string) {
-  sonnerToast.success(message);
+  addToast({ type: "success", title: message });
 }
 
 export function toastFailure(message: string) {
-  sonnerToast.error(message);
+  addToast({ type: "error", title: message });
 }
-
-export { sonnerToast as toast };

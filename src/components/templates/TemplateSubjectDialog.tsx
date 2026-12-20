@@ -51,14 +51,14 @@ export function TemplateSubjectDialog({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
+            className="rounded-full border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onSave}
-            className="rounded-md bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
+            className="rounded-full bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
           >
             Update subject
           </button>
