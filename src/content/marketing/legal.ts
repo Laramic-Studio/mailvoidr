@@ -25,14 +25,14 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
   title: "Terms of Service",
   summary:
     "These terms govern your access to Mailvoidr — our email sending, testing, and observability platform. By creating an account or using the service, you agree to them.",
-  lastUpdated: "December 19, 2026",
+  lastUpdated: "December 20, 2026",
   contactEmail: LEGAL_CONTACT.legal,
   sections: [
     {
       id: "agreement",
       title: "1. Agreement",
       paragraphs: [
-        "These Terms of Service (\"Terms\") are a binding agreement between you and Mailvoidr, Inc. (\"Mailvoidr,\" \"we,\" \"us\") governing use of the Mailvoidr website, dashboard, API, SMTP endpoints, and related services (collectively, the \"Service\").",
+        "These Terms of Service (\"Terms\") are a binding agreement between you and Mailvoidr (\"Mailvoidr,\" \"we,\" \"us\") governing use of the Mailvoidr website, dashboard, API, SMTP endpoints, and related services (collectively, the \"Service\").",
         "If you use the Service on behalf of a company or other entity, you represent that you have authority to bind that entity, and \"you\" refers to that entity.",
         "If you do not agree to these Terms, do not use the Service.",
       ],
@@ -41,9 +41,9 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       id: "service",
       title: "2. The Service",
       paragraphs: [
-        "Mailvoidr provides developer-focused email infrastructure, including production sending over HTTP and SMTP, sandbox capture for testing, virtual inboxes, domain verification, delivery logs, analytics, templates, webhooks, team workspaces, and related features.",
+        "Mailvoidr lets you send newsletters and app emails, including newsletters and sign-up forms, sending over HTTP and SMTP, sandbox capture for testing, virtual inboxes, domain verification, delivery logs, analytics, templates, webhooks, team workspaces, and related features.",
         "We may add, change, or remove features at any time. Plan limits, retention windows, and feature availability are described on our pricing page and in your workspace settings.",
-        "The Service is not intended for consumers sending personal correspondence. It is built for software teams integrating email into applications and workflows.",
+        "The Service is for businesses, creators, organisations and developers sending newsletters and app emails. It is not intended for personal one-to-one correspondence.",
       ],
     },
     {
@@ -148,7 +148,7 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       paragraphs: [
         "These Terms are governed by the laws of the State of California, excluding conflict-of-law rules. Disputes will be resolved in the state or federal courts located in San Francisco County, California, unless applicable law requires otherwise.",
         "If any provision is unenforceable, the remainder stays in effect. Our failure to enforce a provision is not a waiver.",
-        "Questions about these Terms: mailvoidr@gmail.com. Mailvoidr, Inc., 548 Market St, San Francisco, CA 94104, United States.",
+        "Questions about these Terms: mailvoidr@gmail.com. Mailvoidr, 283 Herbert Macaulay Way, Sabo, Yaba, Lagos, Nigeria.",
       ],
     },
   ],
@@ -159,14 +159,14 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
   title: "Privacy Policy",
   summary:
     "This policy explains what information Mailvoidr collects, how we use it, and the choices you have when you use our email platform.",
-  lastUpdated: "June 26, 2026",
+  lastUpdated: "December 20, 2026",
   contactEmail: LEGAL_CONTACT.privacy,
   sections: [
     {
       id: "introduction",
       title: "1. Introduction",
       paragraphs: [
-        "Mailvoidr, Inc. (\"Mailvoidr,\" \"we,\" \"us\") respects your privacy. This Privacy Policy describes how we collect, use, share, and protect personal information when you visit mailvoidr.com, use our dashboard, API, SMTP service, or otherwise interact with us.",
+        "Mailvoidr (\"Mailvoidr,\" \"we,\" \"us\") respects your privacy. This Privacy Policy describes how we collect, use, share, and protect personal information when you visit mailvoidr.com, use our dashboard, API, SMTP service, or otherwise interact with us.",
         "This policy applies to account holders and website visitors. It does not cover third-party websites or services you connect to Mailvoidr.",
       ],
     },
@@ -282,7 +282,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       paragraphs: [
         "Privacy questions and requests: mailvoidr@gmail.com",
         "General support: mailvoidr@gmail.com",
-        "Mailvoidr, Inc., 548 Market St, San Francisco, CA 94104, United States",
+        "Mailvoidr, 283 Herbert Macaulay Way, Sabo, Yaba, Lagos, Nigeria",
       ],
     },
   ],
