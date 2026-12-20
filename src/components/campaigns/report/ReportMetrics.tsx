@@ -13,7 +13,7 @@ export function ReportMetrics({ report }: { report: CampaignReport }) {
         { label: 'Click rate', value: formatRate(report.click_rate) },
         { label: 'Open rate', value: formatRate(report.open_rate), note: 'A rough guide. Apple Mail opens every email by itself.' },
         { label: 'Delivered', value: formatCount(report.delivered_count) },
-        { label: 'Bounced', value: formatCount(report.bounced_count), note: split ? `${formatCount(report.bounced_hard_count)} for good, ${formatCount(report.bounced_soft_count)} for now` : '' },
+        { label: 'Bounced', value: formatCount(report.bounced_count), note: split ? `${formatCount(report.bounced_hard_count)} permanent, ${formatCount(report.bounced_soft_count)} temporary` : '' },
         { label: 'Unsubscribed', value: formatCount(report.unsubscribed_count) },
         { label: 'Marked as spam', value: known ? complaints : '—', note: known ? '' : complaints },
       ]}

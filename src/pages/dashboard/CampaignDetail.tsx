@@ -34,7 +34,7 @@ export default function CampaignDetail({ campaign }: { campaign: Campaign }) {
         actions={
           <>
             <StatusPill status={campaign.status} />
-            {campaign.status !== 'draft' && <PillLink to={`/dashboard/campaigns/${campaign.id}/report`} testId="campaign-report">View report</PillLink>}
+            {campaign.sent_count > 0 && <PillLink to={`/dashboard/campaigns/${campaign.id}/report`} testId="campaign-report">View report</PillLink>}
           </>
         }
       />

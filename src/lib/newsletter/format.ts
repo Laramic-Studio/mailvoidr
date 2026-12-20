@@ -521,13 +521,13 @@ export function doiImportCopy(settings: {
   if (paidToggleOff) {
     const name = settings?.doi_imports_disabled_by?.name;
     return name
-      ? `Double opt-in is off for imports. The attestation is logged against ${name}.`
-      : 'Double opt-in is off for imports. The attestation is logged against the person who turned it off.';
+      ? `New people are subscribed straight away, because ${name} turned off confirmation emails for imports.`
+      : 'New people are subscribed straight away, because confirmation emails are off for imports.';
   }
   if (settings?.plan === 'free' || settings?.doi_imports_editable === false) {
-    return 'Free plan: everyone imported gets a confirmation email and stays pending until they confirm.';
+    return 'On the free plan, everyone you import is emailed a link to confirm before they are subscribed.';
   }
-  return 'Everyone imported gets a confirmation email and stays pending until they confirm.';
+  return 'Everyone you import is emailed a link to confirm before they are subscribed.';
 }
 
 export function campaignScheduleLabel(campaign: {

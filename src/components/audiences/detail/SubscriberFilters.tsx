@@ -16,10 +16,10 @@ export function SubscriberFilters({ list }: { list: ReturnType<typeof useSubscri
   return (
     <>
       <SearchField value={list.search} onChange={(search) => list.filter({ search })} placeholder="Search email or name" testId="subscriber-search" />
-      <div className="flex flex-wrap gap-3">
-        <FormSelect ariaLabel="Status" className="min-w-0 flex-1 basis-44" value={list.status} onValueChange={(status) => list.filter({ status })} options={[{ value: 'all', label: 'Any status' }, ...statuses]} />
+      <div className="flex gap-3">
+        <FormSelect ariaLabel="Status" className="min-w-0 flex-1 md:w-44 md:flex-none" value={list.status} onValueChange={(status) => list.filter({ status })} options={[{ value: 'all', label: 'Any status' }, ...statuses]} />
         {tags.length > 0 && (
-          <FormSelect ariaLabel="Tag" className="min-w-0 flex-1 basis-36" value={list.tag} onValueChange={(tag) => list.filter({ tag })} options={[{ value: 'all', label: 'Any tag' }, ...tags.map((tag) => ({ value: tag, label: tag }))]} />
+          <FormSelect ariaLabel="Tag" className="min-w-0 flex-1 md:w-36 md:flex-none" value={list.tag} onValueChange={(tag) => list.filter({ tag })} options={[{ value: 'all', label: 'Any tag' }, ...tags.map((tag) => ({ value: tag, label: tag }))]} />
         )}
       </div>
     </>

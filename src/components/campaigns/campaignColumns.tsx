@@ -34,7 +34,7 @@ export function campaignColumns(settings?: NewsletterSettings): DataColumn<Campa
       },
     },
     { key: 'status', header: 'Status', cell: (campaign) => <StatusPill status={campaign.status} /> },
-    { key: 'audience', header: 'Audience', className: 'hidden lg:table-cell', cell: (campaign) => campaign.audience_name || '—' },
+    { key: 'audience', header: 'Audience', className: 'hidden lg:table-cell', cell: (campaign) => <span className="block max-w-36 truncate">{campaign.audience_name || '—'}</span> },
     { key: 'recipients', header: 'Recipients', className: 'hidden md:table-cell tabular-nums', cell: (campaign) => formatCount(campaign.total_recipients ?? campaign.eligible_count) },
     { key: 'clicks', header: 'Click rate', className: 'hidden md:table-cell tabular-nums', cell: (campaign) => formatRate(campaign.click_rate) },
     { key: 'when', header: 'Send time', className: 'hidden sm:table-cell', cell: (campaign) => <When campaign={campaign} /> },

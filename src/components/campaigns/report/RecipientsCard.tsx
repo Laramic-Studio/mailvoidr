@@ -7,6 +7,7 @@ import { TableCard } from '@/components/avara/TableCard';
 import { EmptyState } from '@/components/EmptyState';
 import { MetaPager } from '@/components/newsletter/MetaPager';
 import { StatusPill } from '@/components/newsletter/StatusPill';
+import { useCanEdit } from '@/hooks/useCanEdit';
 import { useCampaignRecipients } from '@/hooks/useNewsletter';
 import { exportCampaignRecipients } from '@/lib/api/newsletter';
 import { saveBlob } from '@/lib/newsletter/download';
@@ -37,6 +38,7 @@ async function download(id: string) {
 
 /** Everyone the campaign went to, and what happened to each email. */
 export function RecipientsCard({ id }: { id: string }) {
+  const canEdit = useCanEdit();
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const query = useCampaignRecipients(id, status, page);
@@ -53,7 +55,7 @@ export function RecipientsCard({ id }: { id: string }) {
       toolbar={
         <>
           <PillTabs label="Filter by status" items={FILTERS} value={status} onChange={choose} testId="recipient-filter" />
-          <PillButton icon={Download} onClick={() => void download(id)} className="w-fit">Export CSV</PillButton>
+          {canEdit && <PillButton icon={Download} onClick={() => void download(id)} className="w-fit">Export CSV</PillButton>}
         </>
       }
       rows={query.data?.data ?? []}

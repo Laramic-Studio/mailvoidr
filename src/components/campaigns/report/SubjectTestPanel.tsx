@@ -14,7 +14,7 @@ export function SubjectTestPanel({ test }: { test: NonNullable<CampaignReport['a
           <article key={variant.variant} className={cn('rounded-[1.25rem] p-5', WELL)}>
             <div className="flex min-h-6 items-center justify-between gap-3 text-[12.5px] text-muted-foreground">
               Subject {variant.variant.toUpperCase()}
-              {variant.winner && <StatusPill status="winner_picked" />}
+              {variant.winner && <StatusPill status="winner" />}
             </div>
             <p className="mt-1.5 text-[15px] font-medium">{variant.subject || 'No subject'}</p>
             <p className="mt-4 text-[22px] font-medium leading-none tabular-nums tracking-tight">{formatRate(variant.click_rate)}</p>

@@ -1,7 +1,7 @@
 import type { DataColumn } from '@/components/avara/DataTable';
-import { StatusPill } from '@/components/newsletter/StatusPill';
 import { formatCount, formatRate } from '@/lib/newsletter/format';
 import type { NewsletterForm } from '@/types/newsletter';
+import { FormStatusPill } from './FormStatusPill';
 
 const AUDIENCE: DataColumn<NewsletterForm> = {
   key: 'audience',
@@ -17,6 +17,6 @@ export function formColumns(withAudience: boolean): DataColumn<NewsletterForm>[]
     ...(withAudience ? [AUDIENCE] : []),
     { key: 'signups', header: 'Signups, 30 days', className: 'tabular-nums', cell: (form) => formatCount(form.signups_30d) },
     { key: 'rate', header: 'Confirmed', className: 'hidden md:table-cell tabular-nums', cell: (form) => formatRate(form.confirmation_rate) },
-    { key: 'status', header: 'Status', className: 'hidden sm:table-cell', cell: (form) => <StatusPill status={form.status} /> },
+    { key: 'status', header: 'Status', className: 'hidden sm:table-cell', cell: (form) => <FormStatusPill status={form.status} /> },
   ];
 }
