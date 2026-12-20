@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import { Notice } from '@/components/avara/Notice';
 import { PanelSkeleton } from '@/components/avara/PanelSkeleton';
 import { PillTabs } from '@/components/avara/PillTabs';
-import { BackLink } from '@/components/BackLink';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { PageHeader } from '@/components/PageHeader';
 import { QueryErrorState } from '@/components/QueryErrorState';
@@ -63,7 +62,6 @@ export default function FormBuilder() {
   const { id = '' } = useParams();
   return (
     <DashboardLayout>
-      <BackLink to="/dashboard/forms">Signup forms</BackLink>
       <Builder key={id} id={id} />
     </DashboardLayout>
   );

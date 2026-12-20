@@ -1,6 +1,6 @@
 import { StatusPill } from '@/components/avara/StatusPill';
+import { CodePanel } from '@/components/avara/CodePanel';
 import { WELL } from '@/components/avara/styles';
-import { CodeBlock } from '@/components/CodeBlock';
 import { cn } from '@/lib/utils';
 import type { EmailSendLog, EmailSendRecipientDelivery, EmailSendTimelineEvent } from '@/types';
 import { formatTimestamp } from './formatTimestamp';
@@ -77,7 +77,7 @@ export function LogDetails({ log, timeline }: { log: EmailSendLog; timeline: Ema
       )}
       <section>
         <h4 className={HEADING}>Raw event</h4>
-        <CodeBlock language="json" code={JSON.stringify({ email_send: log, timeline }, null, 2)} />
+        <CodePanel language="json" filename="email-event.json" code={JSON.stringify({ email_send: log, timeline }, null, 2)} />
       </section>
     </div>
   );

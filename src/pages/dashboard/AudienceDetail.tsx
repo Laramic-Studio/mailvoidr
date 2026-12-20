@@ -8,7 +8,6 @@ import { AudienceHeaderActions } from '@/components/audiences/detail/AudienceHea
 import { AudienceMetrics } from '@/components/audiences/detail/AudienceMetrics';
 import { AudienceSettings } from '@/components/audiences/detail/AudienceSettings';
 import { SubscribersCard } from '@/components/audiences/detail/SubscribersCard';
-import { BackLink } from '@/components/BackLink';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { ImportWizard } from '@/components/newsletter/ImportWizard';
 import { SubscriberCapNotice } from '@/components/newsletter/SubscriberLimitNotice';
@@ -34,7 +33,6 @@ export default function AudienceDetail() {
 
   return (
     <DashboardLayout>
-      <BackLink to="/dashboard/audiences">Audiences</BackLink>
       {audience ? (
         <>
           <PageHeader

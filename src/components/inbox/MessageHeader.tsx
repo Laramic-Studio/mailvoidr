@@ -1,4 +1,5 @@
-import { ArrowLeft, Paperclip } from 'lucide-react';
+import { ArrowLeft, Maximize2, Paperclip } from 'lucide-react';
+import { IconAction } from '@/components/avara/IconAction';
 import { PillButton } from '@/components/avara/PillButton';
 import { UserAvatar } from '@/components/BoringAvatar';
 import { downloadAttachment } from '@/lib/api/virtual-emails';
@@ -20,7 +21,7 @@ function AttachmentButton({ file }: { file: EmailAttachment }) {
 }
 
 /** Who sent the open email, to whom, when, and its files. `full` arrives a moment after `summary`. */
-export function MessageHeader({ summary, full, onBack }: { summary: EmailMessageSummary; full?: EmailMessage; onBack: () => void }) {
+export function MessageHeader({ summary, full, onBack, onOpenPreview }: { summary: EmailMessageSummary; full?: EmailMessage; onBack: () => void; onOpenPreview: () => void }) {
   const from = parseEmailAddress(summary.from);
   const copies = [
     ['Cc', full?.cc],
@@ -32,8 +33,18 @@ export function MessageHeader({ summary, full, onBack }: { summary: EmailMessage
       <PillButton icon={ArrowLeft} onClick={onBack} data-testid="inbox-back" className="mb-4 lg:hidden">
         Emails
       </PillButton>
-      <h2 className="text-xl font-medium tracking-tight [overflow-wrap:anywhere]">{summary.subject || 'No subject'}</h2>
-      <div className="mt-4 flex items-start gap-3">
+      <div className="flex items-start gap-3">
+        <h2 className="min-w-0 flex-1 text-xl font-medium tracking-tight [overflow-wrap:anywhere]">{summary.subject || 'No subject'}</h2>
+        <IconAction
+          icon={Maximize2}
+          label="Open full-screen preview"
+          data-testid="inbox-preview-expand"
+          disabled={!full}
+          onClick={onOpenPreview}
+          className="-mt-1 text-foreground/70 hover:text-foreground"
+        />
+      </div>
+      <div className="flex items-start gap-3 mt-4">
         <UserAvatar name={from.email || from.name} size={38} />
         <div className="min-w-0 flex-1 text-[13px] leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
           <p>
@@ -52,7 +63,7 @@ export function MessageHeader({ summary, full, onBack }: { summary: EmailMessage
         </p>
       </div>
       {full?.attachments && full.attachments.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 mt-4">
           {full.attachments.map((file) => (
             <AttachmentButton key={file.id} file={file} />
           ))}

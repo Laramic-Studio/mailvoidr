@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { PillButton } from '@/components/avara/PillButton';
+import { TextArea } from '@/components/avara/TextArea';
 import { TextField } from '@/components/avara/TextField';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -28,7 +29,7 @@ function NameForm({ title, submitLabel, initialName = '', withDescription, pendi
         <DialogTitle>{title}</DialogTitle>
       </DialogHeader>
       <TextField label="Name" value={name} onChange={setName} />
-      {withDescription && <TextField label="Description (optional)" value={description} onChange={setDescription} />}
+      {withDescription && <TextArea label="Description (optional)" value={description} onChange={setDescription} />}
       <DialogFooter>
         <PillButton onClick={onCancel}>Cancel</PillButton>
         <PillButton type="submit" primary busy={pending} disabled={!name.trim() || pending}>

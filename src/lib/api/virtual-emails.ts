@@ -9,7 +9,6 @@ import { api } from '@/lib/api';
 
 export interface CreateVirtualEmailPayload {
   label?: string;
-  forward_to?: string;
   ttl?: VirtualEmailTtl;
 }
 
