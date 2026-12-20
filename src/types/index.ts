@@ -603,6 +603,8 @@ export interface TemplateMarketplaceItem {
   } | null;
   published_at?: string | null;
   current_version?: TemplateVersion | null;
+  /** Published from the open workspace. */
+  is_own?: boolean;
   in_library: boolean;
 }
 

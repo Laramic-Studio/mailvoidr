@@ -91,8 +91,8 @@ export const queryKeys = {
     detail: (id: string) => ['templates', 'detail', id] as const,
   },
   templateMarketplace: {
-    list: (search?: string, category?: string) =>
-      ['template-marketplace', 'list', search ?? '', category ?? ''] as const,
+    list: (search?: string, category?: string, page = 1) =>
+      ['template-marketplace', 'list', search ?? '', category ?? '', page] as const,
     detail: (id: string) => ['template-marketplace', 'detail', id] as const,
   },
   webhooks: {

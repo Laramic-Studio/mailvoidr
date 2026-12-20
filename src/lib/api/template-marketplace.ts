@@ -1,7 +1,6 @@
 import type {
   TemplateMarketplaceItem,
   TemplateMarketplaceListResponse,
-  TemplatePreview,
 } from '@/types';
 import { api } from '@/lib/api';
 
@@ -21,17 +20,6 @@ export async function fetchTemplateMarketplaceItem(
 ): Promise<{ template: TemplateMarketplaceItem }> {
   const { data } = await api.get<{ template: TemplateMarketplaceItem }>(
     `/template-marketplace/${id}`,
-  );
-  return data;
-}
-
-export async function previewMarketplaceTemplate(
-  id: string,
-  payload?: { variables?: Record<string, string> },
-): Promise<{ preview: TemplatePreview }> {
-  const { data } = await api.post<{ preview: TemplatePreview }>(
-    `/template-marketplace/${id}/preview`,
-    payload ?? {},
   );
   return data;
 }

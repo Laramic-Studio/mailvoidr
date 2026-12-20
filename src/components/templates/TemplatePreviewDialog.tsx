@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { EMAIL_PREVIEW_SANDBOX } from '@/lib/email-utils';
 import { useLastValue } from '@/hooks/useLastValue';
 
 interface TemplatePreviewDialogProps {
@@ -19,7 +20,7 @@ export function TemplatePreviewDialog({ open, preview, title = 'Template preview
           <DialogTitle>{shownTitle}</DialogTitle>
           <DialogDescription>{shown?.subject}</DialogDescription>
         </DialogHeader>
-        <iframe title={shownTitle ?? title} className="h-[65vh] w-full rounded-[1.1rem] bg-white ring-1 ring-border" srcDoc={shown?.html ?? ''} />
+        <iframe title={shownTitle ?? title} sandbox={EMAIL_PREVIEW_SANDBOX} className="h-[65vh] w-full rounded-[1.1rem] bg-white ring-1 ring-border" srcDoc={shown?.html ?? ''} />
       </DialogContent>
     </Dialog>
   );
