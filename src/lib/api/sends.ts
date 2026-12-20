@@ -23,6 +23,10 @@ export async function fetchSends(filters: SendLogFilters = {}): Promise<EmailSen
   if (filters.period) {
     params.set('period', filters.period);
   }
+  if (filters.from && filters.to) {
+    params.set('from', filters.from);
+    params.set('to', filters.to);
+  }
   if (filters.page && filters.page > 1) {
     params.set('page', String(filters.page));
   }

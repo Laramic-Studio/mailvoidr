@@ -51,7 +51,7 @@ export function ConfirmDeleteDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-testid={testId} className="max-w-md border-border sm:rounded-none">
+      <DialogContent data-testid={testId} className="max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-base font-medium text-destructive">
@@ -82,7 +82,7 @@ export function ConfirmDeleteDialog({
             />
           </div>
 
-          <DialogFooter className="mt-6 gap-2 sm:gap-2">
+          <DialogFooter className="mt-6">
             <button
               type="button"
               onClick={() => onOpenChange(false)}

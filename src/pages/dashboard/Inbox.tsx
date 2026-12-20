@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { PillButton } from '@/components/avara/PillButton';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { CodeBlock } from '@/components/CodeBlock';
 import { SmtpConnectPanel } from '@/components/dashboard/SmtpConnectPanel';
@@ -34,7 +37,6 @@ import {
   Settings,
   Smartphone,
   Trash2,
-  X,
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 
@@ -627,75 +629,44 @@ export default function Inbox() {
         </div>
       </div>
 
-      {clearDialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md border border-border bg-card p-6 shadow-lg">
-            <h3 className="text-base font-medium">Clear all emails?</h3>
-            <p className="mt-2 text-[13px] text-muted-foreground">
-              This permanently deletes all messages in your sandbox inbox.
-            </p>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setClearDialogOpen(false)}
-                className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleClearAll}
-                disabled={clearAll.isPending}
-                className="rounded-md bg-destructive px-3 py-1.5 text-[13px] text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
-              >
-                {clearAll.isPending ? 'Clearing…' : 'Clear all'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={clearDialogOpen}
+        onClose={() => setClearDialogOpen(false)}
+        title="Clear all emails?"
+        description="This permanently deletes all messages in your sandbox inbox."
+        confirmLabel="Clear all"
+        pending={clearAll.isPending}
+        onConfirm={() => void handleClearAll()}
+      />
 
-      {showSettings && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md border border-border bg-card shadow-lg">
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <h3 className="text-sm font-medium">Sandbox SMTP credentials</h3>
-              <IconTooltip label="Close">
-                <button type="button" onClick={() => setShowSettings(false)}>
-                  <X className="h-4 w-4 text-muted-foreground" />
+      <Dialog open={showSettings} onOpenChange={setShowSettings}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Sandbox SMTP credentials</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-0.5 font-mono text-[12px]">
+            <SettingsRow label="Host" value={inbox.smtp_host} />
+            <SettingsRow label="Port" value={String(inbox.smtp_port)} />
+            <SettingsRow label="Username" value={inbox.username} />
+            <div className="grid grid-cols-[88px_1fr] gap-3 py-2">
+              <span className="text-muted-foreground">Password</span>
+              <IconTooltip label={showPassword ? 'Hide password' : 'Show password'}>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="flex items-center gap-1.5 break-all text-left hover:text-foreground"
+                >
+                  {showPassword ? inbox.password : '••••••••••••••••'}
+                  {showPassword ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                 </button>
               </IconTooltip>
             </div>
-            <div className="space-y-0.5 p-4 font-mono text-[12px]">
-              <SettingsRow label="Host" value={inbox.smtp_host} />
-              <SettingsRow label="Port" value={String(inbox.smtp_port)} />
-              <SettingsRow label="Username" value={inbox.username} />
-              <div className="grid grid-cols-[88px_1fr] gap-3 py-2">
-                <span className="text-muted-foreground">Password</span>
-                <IconTooltip label={showPassword ? 'Hide password' : 'Show password'}>
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="flex items-center gap-1.5 break-all text-left hover:text-foreground"
-                  >
-                    {showPassword ? inbox.password : '••••••••••••••••'}
-                    {showPassword ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                  </button>
-                </IconTooltip>
-              </div>
-            </div>
-            <div className="border-t border-border p-4">
-              <button
-                type="button"
-                onClick={copyEnvSnippet}
-                className="w-full rounded-md border border-border py-2 text-[12.5px] hover:bg-accent"
-              >
-                Copy .env snippet
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+          <DialogFooter>
+            <PillButton onClick={copyEnvSnippet}>Copy .env snippet</PillButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

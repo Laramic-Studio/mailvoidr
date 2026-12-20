@@ -153,11 +153,11 @@ export default function Onboarding() {
                         <SelectTrigger
                           id="onb-referral-source"
                           data-testid="onb-referral-source"
-                          className="h-10 rounded-md border-[#2b2b2b] bg-[#161616] px-3 text-[14px] text-white shadow-none hover:border-[#3a3a3a] focus:border-primary/60 focus:ring-2 focus:ring-primary/15 data-[placeholder]:text-white/30"
+                          className="h-10 rounded-full border border-[#2b2b2b] bg-[#161616] pl-4 pr-2 text-[14px] text-white shadow-none hover:border-[#3a3a3a] focus:border-primary/60 focus:ring-2 focus:ring-primary/15 data-[placeholder]:text-white/30"
                         >
                           <SelectValue placeholder="Select one…" />
                         </SelectTrigger>
-                        <SelectContent className="dark border-[#2b2b2b] bg-[#161616] text-white">
+                        <SelectContent className="dark bg-[#161616] text-white">
                           {REFERRAL_SOURCES.map((r) => (
                             <SelectItem
                               key={r.value}

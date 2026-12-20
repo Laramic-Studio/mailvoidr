@@ -13,18 +13,22 @@ const MAP = {
   bounced: "error", complained: "error", failed: "error", fail: "error", paused: "error", down: "error", revoked: "error", expired: "error", canceled: "error",
 };
 
-type ToneKey = keyof typeof TONE;
+export type StatusTone = keyof typeof TONE;
+
+export function statusTone(status: string): StatusTone {
+  return MAP[String(status).toLowerCase()] || "neutral";
+}
 
 interface StatusBadgeProps {
   status: string;
   label?: string;
-  tone?: ToneKey;
+  tone?: StatusTone;
   withDot?: boolean;
   className?: string;
 }
 
 export function StatusBadge({ status, label, tone, withDot = true, className = "" }: StatusBadgeProps) {
-  const computedTone = tone || MAP[String(status).toLowerCase()] || "neutral";
+  const computedTone = tone || statusTone(status);
   return (
     <span
       data-testid={`status-badge-${status}`}

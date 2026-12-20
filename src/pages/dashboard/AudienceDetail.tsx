@@ -194,7 +194,7 @@ export default function AudienceDetail() {
             <QueryErrorState error={subscribers.error} subject="subscribers" onRetry={() => void subscribers.refetch()} />
           ) : null}
           {subscribers.isSuccess && subscribers.data.data.length === 0 ? (
-            <EmptyState size="compact" title="No subscribers match" description="Add someone manually or import a CSV you have consent for." />
+            <EmptyState art="search" size="compact" title="No subscribers match" description="Add someone manually or import a CSV you have consent for." />
           ) : null}
           <div className="hidden border border-border bg-card md:block">
             <table className="w-full text-[13px]">
@@ -230,7 +230,7 @@ export default function AudienceDetail() {
       {tab === 'forms' ? (
         <div className="space-y-3">
           {(forms.data?.data ?? []).length === 0 ? (
-            <EmptyState framed title="No forms for this audience" action={<Link to="/dashboard/forms" className={primaryButtonClass}>New form</Link>} />
+            <EmptyState art="pages" framed title="No forms for this audience" action={<Link to="/dashboard/forms" className={primaryButtonClass}>New form</Link>} />
           ) : (
             (forms.data?.data ?? []).map((form) => (
               <Link key={form.id} to={`/dashboard/forms/${form.id}`} className="block border border-border bg-card p-4 hover:bg-accent/40">

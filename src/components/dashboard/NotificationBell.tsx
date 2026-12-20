@@ -5,7 +5,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -13,6 +12,7 @@ import {
   useNotifications,
   useUnreadNotificationCount,
 } from '@/hooks/useNotifications';
+import { PillButton } from '@/components/avara/PillButton';
 import { cn } from '@/lib/utils';
 
 function formatWhen(value: string | null | undefined) {
@@ -35,25 +35,18 @@ export function NotificationBell() {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          data-testid="topbar-notifications"
-          className="relative inline-flex h-8 w-8 items-center justify-center rounded-md border border-border transition-colors hover:bg-accent"
-          aria-label="Notifications"
-        >
-          <Bell className="h-3.5 w-3.5" />
-          {unreadCount > 0 ? (
-            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
-          ) : null}
-        </button>
+        <PillButton data-testid="topbar-notifications" className="relative w-9 px-0" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}>
+          <Bell className="h-4 w-4" />
+          {unreadCount > 0 ? <span className="pop-in absolute right-2 top-2 h-2 w-2 rounded-full bg-primary ring-2 ring-background" /> : null}
+        </PillButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 p-0">
-        <div className="flex items-center justify-between border-b border-border px-3 py-2">
-          <div className="text-[13px] font-medium">Notifications</div>
+      <DropdownMenuContent align="end" sideOffset={8} className="w-[22rem] max-w-[calc(100vw-1rem)]">
+        <div className="flex items-center justify-between px-3 pb-2 pt-2">
+          <div className="text-[14px] font-medium">Notifications</div>
           {unreadCount > 0 ? (
             <button
               type="button"
-              className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
               disabled={markAllRead.isPending}
               onClick={() => markAllRead.mutate()}
             >
@@ -68,25 +61,28 @@ export function NotificationBell() {
               <Loader2 className="h-4 w-4 animate-spin" />
             </div>
           ) : notifications.length === 0 ? (
-            <div className="px-3 py-8 text-center text-[12px] text-muted-foreground">
+            <div className="px-3 py-8 text-center text-[13px] text-muted-foreground">
               No notifications yet.
             </div>
           ) : (
             notifications.map((item) => {
               const unread = !item.read_at;
               const content = (
-                <div className="flex flex-col gap-0.5">
-                  <div className={cn('text-[13px]', unread && 'font-medium')}>{item.title}</div>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className={cn('flex items-start gap-2 text-[13.5px]', unread && 'font-medium')}>
+                    <span className="min-w-0 flex-1">{item.title}</span>
+                    {unread ? <span aria-label="Unread" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" /> : null}
+                  </div>
                   {item.body ? (
-                    <div className="text-[12px] text-muted-foreground">{item.body}</div>
+                    <div className="text-[12.5px] text-muted-foreground">{item.body}</div>
                   ) : null}
-                  <div className="text-[11px] text-muted-foreground">{formatWhen(item.created_at)}</div>
+                  <div className="text-[12px] text-muted-foreground">{formatWhen(item.created_at)}</div>
                 </div>
               );
 
               if (item.href) {
                 return (
-                  <DropdownMenuItem key={item.id} asChild className="cursor-pointer px-3 py-2.5">
+                  <DropdownMenuItem key={item.id} asChild className="cursor-pointer items-start py-2.5">
                     <Link
                       to={item.href}
                       onClick={() => {
@@ -102,7 +98,7 @@ export function NotificationBell() {
               return (
                 <DropdownMenuItem
                   key={item.id}
-                  className="cursor-pointer px-3 py-2.5"
+                  className="cursor-pointer items-start py-2.5"
                   onClick={() => {
                     if (unread) markRead.mutate(item.id);
                   }}
@@ -113,7 +109,6 @@ export function NotificationBell() {
             })
           )}
         </div>
-        {notifications.length > 0 ? <DropdownMenuSeparator /> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

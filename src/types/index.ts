@@ -488,6 +488,9 @@ export interface SendLogFilters {
   search?: string;
   domain?: string;
   period?: '24h' | '7d' | '30d';
+  /** A custom range, as ISO moments. Sent together, instead of `period`. */
+  from?: string;
+  to?: string;
   page?: number;
 }
 
@@ -700,6 +703,8 @@ export interface DashboardStat {
 
 export interface DashboardChartPoint {
   date: string;
+  /** The moment this step begins. */
+  start: string;
   sent: number;
   delivered: number;
   bounced: number;
@@ -745,8 +750,16 @@ export interface DashboardActivityItem {
   occurred_at: string | null;
 }
 
-export interface DashboardOverviewResponse {
-  period: DashboardPeriod;
+/** The dates a report covers, as the server read them. */
+export interface ReportDates {
+  period: DashboardPeriod | 'custom';
+  range: { from: string; to: string };
+}
+
+/** A quick period, or exact moments for custom dates. */
+export type DashboardDates = { period: DashboardPeriod } | { from: string; to: string };
+
+export interface DashboardOverviewResponse extends ReportDates {
   stats: DashboardStat[];
   chart: {
     summary: {
@@ -766,6 +779,10 @@ export interface DashboardOverviewResponse {
 
 export interface AnalyticsSummary {
   total_sent: number;
+  delivered: number;
+  bounced: number;
+  opens: number;
+  clicks: number;
   delivery_rate: number;
   open_rate: number | null;
   click_rate: number | null;
@@ -773,23 +790,26 @@ export interface AnalyticsSummary {
   complaint_rate: number | null;
 }
 
-export interface AnalyticsVolumePoint {
+/** One step of a chart. */
+export interface ReportStep {
   date: string;
+  /** The moment this step begins. */
+  start: string;
+}
+
+export interface AnalyticsVolumePoint extends ReportStep {
   sent: number;
   delivered: number;
   bounced: number;
   failed: number;
 }
 
-export interface AnalyticsOverviewResponse {
-  period: DashboardPeriod;
+export interface AnalyticsOverviewResponse extends ReportDates {
   summary: AnalyticsSummary;
   volume_chart: AnalyticsVolumePoint[];
-  bounce_chart: Array<{ date: string; bounced: number; failed: number }>;
 }
 
-export interface AnalyticsEngagementResponse {
-  period: DashboardPeriod;
+export interface AnalyticsEngagementResponse extends ReportDates {
   available: boolean;
   summary: {
     open_rate: number | null;
@@ -799,7 +819,7 @@ export interface AnalyticsEngagementResponse {
     total_open_events: number;
     total_click_events: number;
   };
-  engagement_chart: Array<{ date: string; opens: number; clicks: number }>;
+  engagement_chart: Array<ReportStep & { opens: number; clicks: number }>;
   providers: Array<{ name: string; value: number }>;
   devices: Array<{ name: string; value: number }>;
   geography: {
@@ -825,13 +845,11 @@ export interface AnalyticsTemplateRow {
   click_rate: number | null;
 }
 
-export interface AnalyticsDomainsResponse {
-  period: DashboardPeriod;
+export interface AnalyticsDomainsResponse extends ReportDates {
   data: AnalyticsDomainRow[];
 }
 
-export interface AnalyticsTemplatesResponse {
-  period: DashboardPeriod;
+export interface AnalyticsTemplatesResponse extends ReportDates {
   data: AnalyticsTemplateRow[];
 }
 

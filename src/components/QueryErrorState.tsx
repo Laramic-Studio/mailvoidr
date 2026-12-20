@@ -34,9 +34,9 @@ export function QueryErrorState({
   if (status === 402) {
     return (
       <EmptyState
+        art="door"
         {...common}
         testId={`${testId}-plan`}
-        eyebrow="Upgrade required"
         title="Not included in your plan"
         description={getApiErrorMessage(error, `Your current plan doesn't include ${subject}.`)}
         action={<EmptyStateButton to="/dashboard/billing">View plans</EmptyStateButton>}
@@ -47,9 +47,9 @@ export function QueryErrorState({
   if (status === 403) {
     return (
       <EmptyState
+        art="door"
         {...common}
         testId={`${testId}-forbidden`}
-        eyebrow="No access"
         title={`You can't view ${subject}`}
         description="You don't have permission for this in the current workspace. Ask a workspace owner if you need access."
       />
@@ -60,9 +60,9 @@ export function QueryErrorState({
 
   return (
     <EmptyState
+      art="broken"
       {...common}
       testId={testId}
-      eyebrow={network ? 'Connection problem' : 'Something went wrong'}
       title={network ? "Can't reach Mailvoidr" : `Could not load ${subject}`}
       description={
         network

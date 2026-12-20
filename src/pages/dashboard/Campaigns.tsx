@@ -1,20 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState, EmptyStateButton } from '@/components/EmptyState';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { StatusPill } from '@/components/newsletter/StatusPill';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { fieldClass, primaryButtonClass } from '@/components/newsletter/classes';
-import { useCampaignMutations, useCampaigns, useNewsletterSettings } from '@/hooks/useNewsletter';
+import { NewCampaignDialog } from '@/components/newsletter/NewCampaignDialog';
+import { primaryButtonClass } from '@/components/newsletter/classes';
+import { useCampaigns, useNewsletterSettings } from '@/hooks/useNewsletter';
 import {
   campaignReasonLine,
   campaignScheduleLabel,
@@ -23,36 +17,20 @@ import {
   formatRate,
 } from '@/lib/newsletter/format';
 import { CAMPAIGN_LIST_TABS, type CampaignListTab } from '@/lib/newsletter/tabs';
-import { toastError, toastSuccess } from '@/lib/toast';
 
 export default function Campaigns() {
-  const navigate = useNavigate();
   const query = useCampaigns();
   const settings = useNewsletterSettings();
   const pausePolicy = {
     bouncePausePercent: settings.data?.bounce_pause_percent,
     complaintPausePercent: settings.data?.complaint_pause_percent,
   };
-  const { create } = useCampaignMutations();
   const [tab, setTab] = useState<CampaignListTab>('all');
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
   const rows = useMemo(
     () => filterCampaigns(query.data?.data ?? [], tab),
     [query.data?.data, tab],
   );
-
-  async function handleCreate() {
-    try {
-      const result = await create.mutateAsync({ name: name.trim() });
-      setOpen(false);
-      setName('');
-      toastSuccess(result.message);
-      navigate(`/dashboard/campaigns/${result.campaign.id}`);
-    } catch (error) {
-      toastError(error, 'Could not create the campaign.');
-    }
-  }
 
   return (
     <DashboardLayout>
@@ -81,7 +59,7 @@ export default function Campaigns() {
       {query.isLoading ? <p className="text-[13px] text-muted-foreground">Loading campaigns…</p> : null}
       {query.isError ? <QueryErrorState error={query.error} subject="campaigns" onRetry={() => void query.refetch()} framed /> : null}
       {query.isSuccess && rows.length === 0 ? (
-        <EmptyState framed title="Nothing in this tab" description="Draft a campaign when you have an audience with consent." action={<EmptyStateButton onClick={() => setOpen(true)}>New campaign</EmptyStateButton>} />
+        <EmptyState art="send" framed title="Nothing in this tab" description="Draft a campaign when you have an audience with consent." action={<EmptyStateButton onClick={() => setOpen(true)}>New campaign</EmptyStateButton>} />
       ) : null}
       {rows.length > 0 ? (
         <>
@@ -130,20 +108,7 @@ export default function Campaigns() {
           </div>
         </>
       ) : null}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>New campaign</DialogTitle></DialogHeader>
-          <label className="block text-[13px]">
-            Name
-            <input className={`${fieldClass} mt-1.5`} value={name} onChange={(event) => setName(event.target.value)} />
-          </label>
-          <DialogFooter>
-            <button type="button" className={primaryButtonClass} disabled={!name.trim() || create.isPending} onClick={() => void handleCreate()}>
-              Create draft
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <NewCampaignDialog open={open} onOpenChange={setOpen} />
     </DashboardLayout>
   );
 }

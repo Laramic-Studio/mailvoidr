@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   cancelCampaign,
   commitAudienceImport,
@@ -72,6 +72,7 @@ export function useAudiences(search?: string) {
     queryKey: queryKeys.newsletter.audiences(search),
     queryFn: () => fetchAudiences(search),
     enabled,
+    placeholderData: keepPreviousData,
   });
 }
 

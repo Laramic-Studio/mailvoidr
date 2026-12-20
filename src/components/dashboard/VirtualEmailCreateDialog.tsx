@@ -59,10 +59,10 @@ export function VirtualEmailCreateDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-md gap-0 border-border bg-card p-0"
+        className="max-w-md"
         data-testid="virtual-email-create-modal"
       >
-        <DialogHeader className="border-b border-border p-4 text-left">
+        <DialogHeader>
           <DialogTitle className="text-base font-medium">Create virtual email</DialogTitle>
           <DialogDescription className="text-[12.5px]">
             Spin up a disposable address for testing in this workspace.
@@ -70,7 +70,7 @@ export function VirtualEmailCreateDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit}>
-          <fieldset disabled={submitting} className="space-y-4 p-4">
+          <fieldset disabled={submitting} className="space-y-4">
             <div>
               <label className="label-mono mb-1.5 block" htmlFor="virtual-email-label">
                 Label (optional)
@@ -94,7 +94,7 @@ export function VirtualEmailCreateDialog({
             />
           </fieldset>
 
-          <DialogFooter className="border-t border-border p-4 sm:justify-end">
+          <DialogFooter className="mt-6">
             <button
               type="button"
               onClick={() => onOpenChange(false)}

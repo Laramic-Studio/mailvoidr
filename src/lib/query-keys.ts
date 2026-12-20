@@ -1,3 +1,5 @@
+import type { DashboardDates } from '@/types';
+
 export const queryKeys = {
   health: ["health"] as const,
   me: ["auth", "me"] as const,
@@ -60,6 +62,8 @@ export const queryKeys = {
       search?: string;
       domain?: string;
       period?: string;
+      from?: string;
+      to?: string;
       page?: number;
     }) =>
       [
@@ -96,15 +100,12 @@ export const queryKeys = {
     deliveries: (webhookId?: string) => ['webhooks', 'deliveries', webhookId ?? 'all'] as const,
   },
   dashboard: {
-    overview: (period: string) => ['dashboard', 'overview', period] as const,
+    overviews: ['dashboard', 'overview'] as const,
+    overview: (dates: DashboardDates) => ['dashboard', 'overview', dates] as const,
     activity: ['dashboard', 'activity'] as const,
   },
   analytics: {
-    overview: (period: string) => ['analytics', 'overview', period] as const,
-    engagement: (period: string) => ['analytics', 'engagement', period] as const,
-    domains: (period: string) => ['analytics', 'domains', period] as const,
-    templates: (period: string) => ['analytics', 'templates', period] as const,
-    api: (period: string) => ['analytics', 'api', period] as const,
+    report: (name: string, dates: DashboardDates) => ['analytics', name, dates] as const,
   },
   notifications: {
     list: ['notifications', 'list'] as const,

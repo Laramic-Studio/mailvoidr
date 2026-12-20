@@ -50,7 +50,7 @@ export function TeamMemberManageDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-testid="team-manage-modal" className="max-w-md border-border sm:rounded-none">
+      <DialogContent data-testid="team-manage-modal" className="max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-base font-medium">Manage member</DialogTitle>
@@ -74,7 +74,7 @@ export function TeamMemberManageDialog({
             )}
           </div>
 
-          <DialogFooter className="mt-6 gap-2 sm:gap-2">
+          <DialogFooter className="mt-6">
             {!isOwner && (
               <button
                 type="button"

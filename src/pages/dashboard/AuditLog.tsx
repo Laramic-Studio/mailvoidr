@@ -92,6 +92,7 @@ export default function AuditLog() {
             </div>
           ) : entries.length === 0 ? (
             <EmptyState
+              art="activity"
               size="compact"
               testId="audit-log-empty"
               title="Nothing recorded yet"

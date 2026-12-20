@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { TemplatePreviewDialog } from '@/components/templates/TemplatePreviewDialog';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { EmptyState, EmptyStateButton } from '@/components/EmptyState';
@@ -109,9 +110,9 @@ export default function TemplateMarketplace() {
         <QueryErrorState framed error={loadError} subject="marketplace" onRetry={reload} retrying={reloading} />
       ) : listings.length === 0 ? (
         <EmptyState
+          art="pages"
           framed
           testId="marketplace-empty"
-          eyebrow="Marketplace"
           title="No public templates yet"
           description="Create a template and keep it public to share it here."
           action={<EmptyStateButton to="/dashboard/templates">Go to my templates</EmptyStateButton>}
@@ -182,35 +183,15 @@ export default function TemplateMarketplace() {
         </div>
       )}
 
-      {previewItem && previewData ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur">
-          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col border border-border bg-card">
-            <div className="flex items-center justify-between border-b border-border p-4">
-              <div>
-                <h3 className="text-base font-medium">{previewItem.name}</h3>
-                <p className="mt-0.5 text-[11.5px] text-muted-foreground">{previewData.subject}</p>
-              </div>
-              <button
-                type="button"
-                className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
-                onClick={() => {
-                  setPreviewItem(null);
-                  setPreviewData(null);
-                }}
-              >
-                Close
-              </button>
-            </div>
-            <div className="overflow-auto p-4">
-              <iframe
-                title="Marketplace template preview"
-                className="h-[60vh] w-full border border-border bg-white"
-                srcDoc={previewData.html ?? ''}
-              />
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <TemplatePreviewDialog
+        open={Boolean(previewItem && previewData)}
+        preview={previewData}
+        title={previewItem?.name}
+        onClose={() => {
+          setPreviewItem(null);
+          setPreviewData(null);
+        }}
+      />
     </DashboardLayout>
   );
 }

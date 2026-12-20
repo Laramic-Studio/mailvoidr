@@ -21,6 +21,7 @@
   "registries": {
     "@svgl": "https://svgl.app/r/{name}.json",
     "@react-bits": "https://reactbits.dev/r/{name}.json",
-    "@aceternity": "https://ui.aceternity.com/registry/{name}.json"
+    "@aceternity": "https://ui.aceternity.com/registry/{name}.json",
+    "@avara-ui": "https://avaraui.com/r/{name}.json"
   }
 }

@@ -64,6 +64,7 @@ export default function Forms() {
       ) : null}
       {query.isSuccess && forms.length === 0 ? (
         <EmptyState
+          art="pages"
           framed
           title="No forms yet"
           description="Collect subscribers with a hosted form. Every signup confirms by email."

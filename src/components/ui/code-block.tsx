@@ -145,14 +145,14 @@ function CopyBtn({ code }: { code: string }) {
 interface RendererProps {
   code: string;
   language: string;
-  showLineNumbers: boolean;
-  scrollable: boolean;
-  maxHeight: number;
+  showLineNumbers?: boolean;
+  scrollable?: boolean;
+  maxHeight?: number;
   highlightLines?: number[];
   bodyClassName?: string;
 }
 
-function CodeRenderer({
+export function CodeRenderer({
   code, language, showLineNumbers, scrollable, maxHeight, highlightLines, bodyClassName,
 }: RendererProps) {
   const [html, setHtml] = useState<string | null>(null);

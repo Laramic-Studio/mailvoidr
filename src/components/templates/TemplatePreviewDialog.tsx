@@ -1,38 +1,26 @@
-import type { TemplatePreview } from '@/types';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useLastValue } from '@/hooks/useLastValue';
 
 interface TemplatePreviewDialogProps {
   open: boolean;
-  preview: TemplatePreview | null;
+  preview: { subject?: string | null; html?: string | null } | null;
+  title?: string;
   onClose: () => void;
 }
 
-export function TemplatePreviewDialog({ open, preview, onClose }: TemplatePreviewDialogProps) {
-  if (!open || !preview) return null;
+export function TemplatePreviewDialog({ open, preview, title = 'Template preview', onClose }: TemplatePreviewDialogProps) {
+  const shown = useLastValue(preview);
+  const shownTitle = useLastValue(open ? title : null);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur">
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border p-4">
-          <div>
-            <h3 className="text-base font-medium">Template preview</h3>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">{preview.subject}</p>
-          </div>
-          <button
-            type="button"
-            className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
-            onClick={onClose}
-          >
-            Close
-          </button>
-        </div>
-        <div className="overflow-auto p-4">
-          <iframe
-            title="Template preview"
-            className="h-[60vh] w-full border border-border bg-white"
-            srcDoc={preview.html ?? ''}
-          />
-        </div>
-      </div>
-    </div>
+    <Dialog open={open && Boolean(preview)} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>{shownTitle}</DialogTitle>
+          <DialogDescription>{shown?.subject}</DialogDescription>
+        </DialogHeader>
+        <iframe title={shownTitle ?? title} className="h-[65vh] w-full rounded-[1.1rem] bg-white ring-1 ring-border" srcDoc={shown?.html ?? ''} />
+      </DialogContent>
+    </Dialog>
   );
 }

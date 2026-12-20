@@ -30,6 +30,14 @@ export function useEmailSearchEnabled() {
   return planHasFeature(data?.plan?.limits ?? null, 'email_search');
 }
 
+/** How many days of email logs the plan keeps. Undefined while loading or when there is no limit. */
+export function useLogRetentionDays() {
+  const { data } = useBilling();
+  const days = data?.plan?.limits?.log_retention_days;
+
+  return typeof days === 'number' ? days : undefined;
+}
+
 export function usePlanFeature(feature: string) {
   const { data, isFetched } = useBilling();
 
@@ -46,7 +54,7 @@ export function useBillingMutations() {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.billing.context(workspaceId ?? undefined) });
     queryClient.invalidateQueries({ queryKey: queryKeys.credits.summary });
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.overview('30d') });
+    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.overviews });
   };
 
   const checkout = useMutation({

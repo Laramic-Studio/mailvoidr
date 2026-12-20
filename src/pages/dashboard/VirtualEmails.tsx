@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { useLastValue } from '@/hooks/useLastValue';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { PageHeader } from '@/components/PageHeader';
@@ -17,6 +19,7 @@ export default function VirtualEmails() {
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<VirtualEmail | null>(null);
+  const shownTarget = useLastValue(deleteTarget);
   const { data, isLoading, isError, error: loadError, refetch: reload, isFetching: reloading } = useVirtualEmails(search);
   const { remove } = useVirtualEmailMutations();
 
@@ -170,36 +173,20 @@ export default function VirtualEmails() {
 
       <VirtualEmailCreateDialog open={showCreate} onOpenChange={setShowCreate} />
 
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md border border-border bg-card p-6 shadow-lg">
-            <h3 className="text-base font-medium">Delete virtual email?</h3>
-            <p className="mt-2 text-[13px] text-muted-foreground">
-              This permanently deletes{' '}
-              <span className="font-mono text-foreground">{deleteTarget.email_address}</span> and all
-              captured messages.
-            </p>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleDeleteConfirm()}
-                disabled={remove.isPending}
-                data-testid="virtual-email-delete-confirm"
-                className="rounded-md bg-destructive px-3 py-1.5 text-[13px] text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
-              >
-                {remove.isPending ? 'Deleting…' : 'Delete address'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete virtual email?"
+        description={
+          <>
+            This permanently deletes <span className="text-foreground">{shownTarget?.email_address}</span> and all captured messages.
+          </>
+        }
+        confirmLabel="Delete address"
+        confirmTestId="virtual-email-delete-confirm"
+        pending={remove.isPending}
+        onConfirm={() => void handleDeleteConfirm()}
+      />
     </DashboardLayout>
   );
 }

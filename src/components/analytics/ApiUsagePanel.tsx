@@ -1,106 +1,83 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { useMemo } from 'react';
+import { ChartKey } from '@/components/avara/ChartKey';
+import { DataTable, type DataColumn } from '@/components/avara/DataTable';
+import { MeterCell } from '@/components/avara/MeterCell';
+import { Panel } from '@/components/avara/Panel';
+import { StackedBars } from '@/components/avara/StackedBars';
+import { TRAY } from '@/components/avara/styles';
 import { EmptyState } from '@/components/EmptyState';
 import type { AnalyticsApiUsageResponse } from '@/lib/api/analytics';
+import { chartPoints, periodWords } from '@/lib/overview';
+import { cn } from '@/lib/utils';
 
-const tooltipStyle = {
-  background: 'hsl(var(--popover))',
-  border: '1px solid hsl(var(--border))',
-  borderRadius: 4,
-  fontSize: 11,
-  fontFamily: 'Geist Mono',
-  padding: '6px 10px',
-};
+const WORKED = { label: 'Worked', dot: 'bg-primary' };
+const FAILED = { label: 'Failed', dot: 'bg-rose-700 dark:bg-rose-600' };
+const PARTS = [
+  { key: 'worked' as const, className: 'text-primary' },
+  { key: 'errors' as const, className: 'text-rose-700 dark:text-rose-600' },
+];
+const RIGHT = 'text-right tabular-nums';
 
-function statusTone(status: number): string {
-  if (status >= 500) return 'text-destructive';
-  if (status >= 400) return 'text-amber-600 dark:text-amber-400';
-  return 'text-primary';
+type Endpoint = AnalyticsApiUsageResponse['endpoints'][number] & { id: string };
+type Status = AnalyticsApiUsageResponse['statuses'][number] & { id: string };
+
+const rows = (point: { worked: number; errors: number }) => [
+  { ...WORKED, value: point.worked.toLocaleString() },
+  { ...FAILED, value: point.errors.toLocaleString() },
+];
+
+const endpointColumns: DataColumn<Endpoint>[] = [
+  { key: 'endpoint', header: 'Endpoint', cell: (row) => <span className="block max-w-[40vw] truncate sm:max-w-[320px]"><span className="text-muted-foreground">{row.method}</span> {row.endpoint}</span> },
+  { key: 'requests', header: 'Requests', className: RIGHT, cell: (row) => row.requests.toLocaleString() },
+  { key: 'errors', header: 'Failed', className: RIGHT, cell: (row) => row.errors.toLocaleString() },
+  { key: 'time', header: 'Average time', className: cn(RIGHT, 'hidden sm:table-cell'), cell: (row) => (row.avg_ms === null ? '—' : `${row.avg_ms.toLocaleString()} ms`) },
+];
+
+const statusDot = (status: number) => (status >= 500 ? 'bg-rose-700 dark:bg-rose-600' : status >= 400 ? 'bg-amber-600 dark:bg-amber-500' : 'bg-primary');
+
+function statusColumns(items: Status[]): DataColumn<Status>[] {
+  const max = Math.max(0, ...items.map((item) => item.requests));
+  return [
+    { key: 'status', header: 'Status', cell: (row) => <span className="flex items-center gap-2 font-medium tabular-nums"><span aria-hidden className={cn('h-2 w-2 rounded-full', statusDot(row.status))} />{row.status}</span> },
+    { key: 'requests', header: 'Requests', cell: (row) => <MeterCell value={row.requests} max={max} /> },
+  ];
 }
 
 export function ApiUsagePanel({ data }: { data: AnalyticsApiUsageResponse }) {
+  const { during } = periodWords(data);
+  const points = useMemo(
+    () => chartPoints(data.chart, data.period).map((point) => ({ ...point, worked: point.requests - point.errors })),
+    [data.chart, data.period],
+  );
+  const endpoints = data.endpoints.map((row) => ({ ...row, id: `${row.method} ${row.endpoint}` }));
+  const statuses = data.statuses.map((row) => ({ ...row, id: String(row.status) }));
+
   if (data.summary.requests === 0) {
     return (
-      <div className="border border-border bg-card">
-        <EmptyState
-          size="compact"
-          testId="analytics-api-empty"
-          title="No API requests in this period"
-          description="Requests made with your API keys show up here: volume, errors, and response times."
-        />
+      <div className={TRAY}>
+        <EmptyState art="chart" testId="analytics-api-empty" title={`No API requests ${during}`} description="Requests made with your API keys show up here." />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6" data-testid="analytics-api-panel">
-      <div className="border border-border bg-card p-5">
-        <h3 className="text-sm font-medium">Requests and errors</h3>
-        <div className="mt-4 h-[240px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.chart}>
-              <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
-              <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={tooltipStyle} />
-              <Bar dataKey="requests" name="Requests" fill="hsl(var(--primary))" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="errors" name="Errors" fill="hsl(var(--destructive))" radius={[2, 2, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+    <div data-testid="analytics-api-panel" className="space-y-4 lg:space-y-5">
+      <Panel title="Requests" action={<ChartKey items={[WORKED, FAILED]} />}>
+        <div className="h-72 px-3 pb-5">
+          <StackedBars points={points} parts={PARTS} tooltipRows={rows} summary={`API requests ${during}`} />
         </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="border border-border bg-card lg:col-span-2">
-          <div className="border-b border-border p-4">
-            <h3 className="text-sm font-medium">Endpoints</h3>
+      </Panel>
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
+        <Panel title="Endpoints" className="lg:col-span-2">
+          <div className="pb-4">
+            <DataTable columns={endpointColumns} rows={endpoints} />
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-[12.5px]">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="p-3 font-normal">Endpoint</th>
-                  <th className="p-3 text-right font-normal">Requests</th>
-                  <th className="p-3 text-right font-normal">Errors</th>
-                  <th className="p-3 text-right font-normal">Avg time</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.endpoints.map((row) => (
-                  <tr key={`${row.method} ${row.endpoint}`} className="border-b border-border last:border-0">
-                    <td className="p-3 font-mono">
-                      <span className="text-muted-foreground">{row.method}</span> {row.endpoint}
-                    </td>
-                    <td className="p-3 text-right">{row.requests.toLocaleString()}</td>
-                    <td className="p-3 text-right">{row.errors.toLocaleString()}</td>
-                    <td className="p-3 text-right">{row.avg_ms == null ? '—' : `${row.avg_ms} ms`}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        </Panel>
+        <Panel title="Status codes">
+          <div className="pb-4">
+            <DataTable columns={statusColumns(statuses)} rows={statuses} />
           </div>
-        </div>
-
-        <div className="border border-border bg-card">
-          <div className="border-b border-border p-4">
-            <h3 className="text-sm font-medium">Status codes</h3>
-          </div>
-          <ul className="divide-y divide-border text-[12.5px]">
-            {data.statuses.map((row) => (
-              <li key={row.status} className="flex items-center justify-between p-3">
-                <span className={`font-mono ${statusTone(row.status)}`}>{row.status}</span>
-                <span>{row.requests.toLocaleString()}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        </Panel>
       </div>
     </div>
   );

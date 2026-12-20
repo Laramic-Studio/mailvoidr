@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react';
+import { PillButton } from '@/components/avara/PillButton';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useLastValue } from '@/hooks/useLastValue';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { EmptyState, EmptyStateButton } from '@/components/EmptyState';
@@ -33,6 +36,7 @@ export default function Webhooks() {
   const [showCreate, setShowCreate] = useState(false);
   const [endpointToDelete, setEndpointToDelete] = useState<WebhookEndpoint | null>(null);
   const [plainSecret, setPlainSecret] = useState<string | null>(null);
+  const shownSecret = useLastValue(plainSecret);
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
   const [selectedEvents, setSelectedEvents] = useState<string[]>(['email.queued', 'email.delivered']);
@@ -198,9 +202,9 @@ export default function Webhooks() {
             <QueryErrorState framed error={loadError} subject="webhook endpoints" onRetry={reload} retrying={reloading} />
           ) : endpoints.length === 0 ? (
             <EmptyState
+              art="webhook"
               framed
               testId="webhooks-empty"
-              eyebrow="Webhooks"
               title="Add your first endpoint"
               description="Create an HTTPS endpoint to receive signed event payloads."
               action={
@@ -305,6 +309,7 @@ export default function Webhooks() {
             />
           ) : deliveries.length === 0 ? (
             <EmptyState
+              art="webhook"
               size="compact"
               testId="webhook-deliveries-empty"
               title="No deliveries yet"
@@ -409,95 +414,75 @@ export default function Webhooks() {
         </div>
       )}
 
-      {showCreate ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur">
-          <div className="w-full max-w-2xl border border-border bg-card">
-            <div className="border-b border-border p-5">
-              <h3 className="text-base font-medium">New webhook endpoint</h3>
-              <p className="mt-1 text-[13px] text-muted-foreground">HTTPS URLs only. Payloads are signed with HMAC SHA-256.</p>
-            </div>
-            <div className="space-y-4 p-5">
-              <label className="block space-y-1.5">
-                <span className="label-mono">Endpoint URL</span>
-                <input
-                  value={url}
-                  onChange={(event) => setUrl(event.target.value)}
-                  placeholder="https://api.example.com/webhooks/mailvoidr"
-                  className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-[13px]"
-                />
-              </label>
-              <label className="block space-y-1.5">
-                <span className="label-mono">Description</span>
-                <input
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-[13px]"
-                />
-              </label>
-              <div>
-                <div className="label-mono mb-2">Events</div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {availableEvents.map((event) => (
-                    <label key={event.key} className="flex items-start gap-2 rounded-md border border-border p-3 text-[12px]">
-                      <input
-                        type="checkbox"
-                        checked={selectedEvents.includes(event.key)}
-                        onChange={() => toggleEvent(event.key)}
-                      />
-                      <span>
-                        <span className="font-mono">{event.key}</span>
-                        <span className="mt-0.5 block text-muted-foreground">{event.label}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>New webhook endpoint</DialogTitle>
+            <DialogDescription>HTTPS URLs only. Payloads are signed with HMAC SHA-256.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <label className="block space-y-1.5">
+              <span className="label-mono">Endpoint URL</span>
+              <input
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                placeholder="https://api.example.com/webhooks/mailvoidr"
+                className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-[13px]"
+              />
+            </label>
+            <label className="block space-y-1.5">
+              <span className="label-mono">Description</span>
+              <input
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-[13px]"
+              />
+            </label>
+            <div>
+              <div className="label-mono mb-2">Events</div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {availableEvents.map((event) => (
+                  <label key={event.key} className="flex items-start gap-2 rounded-md border border-border p-3 text-[12px]">
+                    <input
+                      type="checkbox"
+                      checked={selectedEvents.includes(event.key)}
+                      onChange={() => toggleEvent(event.key)}
+                    />
+                    <span>
+                      <span className="font-mono">{event.key}</span>
+                      <span className="mt-0.5 block text-muted-foreground">{event.label}</span>
+                    </span>
+                  </label>
+                ))}
               </div>
             </div>
-            <div className="flex justify-end gap-2 border-t border-border p-5">
-              <button
-                type="button"
-                className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
-                onClick={() => setShowCreate(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={create.isPending}
-                onClick={handleCreate}
-                className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium disabled:opacity-60 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
-              >
-                {create.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
-                Create endpoint
-              </button>
-            </div>
           </div>
-        </div>
-      ) : null}
+          <DialogFooter>
+            <PillButton onClick={() => setShowCreate(false)}>Cancel</PillButton>
+            <PillButton primary busy={create.isPending} disabled={create.isPending} onClick={handleCreate}>
+              Create endpoint
+            </PillButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      {plainSecret ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur">
-          <div className="w-full max-w-lg border border-border bg-card p-5">
-            <h3 className="text-base font-medium">Copy your signing secret</h3>
-            <p className="mt-1 text-[13px] text-muted-foreground">
-              Use this to verify `Mailvoidr-Signature` on incoming requests. It won&apos;t be shown again.
-            </p>
-            <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background p-3 font-mono text-[12px]">
-              <span className="flex-1 break-all">{plainSecret}</span>
-              <button type="button" onClick={copySecret} className="text-muted-foreground hover:text-foreground">
-                <Copy className="h-3 w-3" />
-              </button>
-            </div>
-            <button
-              type="button"
-              className="mt-4 inline-flex h-[34px] items-center rounded-md px-3.5 text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
-              onClick={() => setPlainSecret(null)}
-            >
-              Done
-            </button>
+      <Dialog open={Boolean(plainSecret)} onOpenChange={(open) => !open && setPlainSecret(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Copy your signing secret</DialogTitle>
+            <DialogDescription>Use this to verify `Mailvoidr-Signature` on incoming requests. It won&apos;t be shown again.</DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center gap-3 rounded-[1.25rem] bg-foreground/[0.05] px-4 py-3 font-code text-[12.5px]">
+            <span className="flex-1 break-all">{shownSecret}</span>
+            <PillButton icon={Copy} aria-label="Copy secret" onClick={copySecret} />
           </div>
-        </div>
-      ) : null}
+          <DialogFooter>
+            <PillButton primary onClick={() => setPlainSecret(null)}>
+              Done
+            </PillButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDeleteDialog
         open={Boolean(endpointToDelete)}

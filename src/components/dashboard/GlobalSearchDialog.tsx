@@ -9,7 +9,9 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
+import { FOCUS, WELL, WELL_HOVER } from '@/components/avara/styles';
 import { useGlobalSearch } from '@/hooks/useSearch';
+import { cn } from '@/lib/utils';
 import type { SearchGroupType, SearchResultItem } from '@/types';
 
 const GROUP_ICONS: Record<SearchGroupType, typeof Mail> = {
@@ -96,26 +98,25 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
   );
 }
 
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
+
 interface GlobalSearchTriggerProps {
   onOpen: () => void;
 }
 
 export function GlobalSearchTrigger({ onOpen }: GlobalSearchTriggerProps) {
   return (
-    <div className="relative flex-1">
-      <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-      <button
-        type="button"
-        data-testid="global-search"
-        onClick={onOpen}
-        className="w-full rounded-md border border-border bg-card py-1.5 pl-8 pr-16 text-left text-[13px] text-muted-foreground transition-colors hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-      >
-        Search logs, virtual emails, domains…
-      </button>
-      <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground md:inline-flex">
-        ⌘K
-      </kbd>
-    </div>
+    <button
+      type="button"
+      data-testid="global-search"
+      aria-label="Search this workspace"
+      onClick={onOpen}
+      className={cn('flex h-9 w-9 items-center justify-center gap-2.5 rounded-full text-[13.5px] text-muted-foreground transition-colors duration-300 hover:text-foreground md:w-64 md:justify-start md:pl-3.5 md:pr-1.5', WELL, WELL_HOVER, FOCUS)}
+    >
+      <Search className="h-4 w-4 shrink-0" />
+      <span className="hidden flex-1 text-left md:block">Search</span>
+      <kbd className="hidden rounded-full bg-card px-2 py-0.5 font-sans text-[11.5px] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-white/[0.08] md:block">{SHORTCUT}</kbd>
+    </button>
   );
 }
 

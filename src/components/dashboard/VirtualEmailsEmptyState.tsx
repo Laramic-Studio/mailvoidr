@@ -20,6 +20,7 @@ export function VirtualEmailsEmptyState({ variant, onCreate }: VirtualEmailsEmpt
   if (variant === 'search') {
     return (
       <EmptyState
+        art="search"
         size="compact"
         testId="virtual-emails-empty-search"
         title="No matching virtual emails"
@@ -31,8 +32,8 @@ export function VirtualEmailsEmptyState({ variant, onCreate }: VirtualEmailsEmpt
 
   return (
     <EmptyState
+      art="inbox"
       testId="virtual-emails-empty"
-      eyebrow="Virtual emails"
       title="Create your first address"
       description="Disposable addresses for signup flows, OTPs, and staging emails. Mail is captured in Mailvoidr — use a label so your team knows what each address is for."
       action={action}

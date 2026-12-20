@@ -1,12 +1,13 @@
 import type { ComponentType, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { EMPTY_ART, type EmptyArtName } from '@/components/empty-art';
 import { cn } from '@/lib/utils';
 
 interface EmptyStateProps {
   title: string;
   description?: ReactNode;
-  /** Small uppercase label above the title, e.g. the section name. */
-  eyebrow?: string;
+  /** The line drawing above the title. Pick the one closest to what is missing. */
+  art?: EmptyArtName;
   /** Primary call to action — usually an {@link EmptyStateButton}. */
   action?: ReactNode;
   /** Secondary text under the action, e.g. a tip or a link. */
@@ -19,14 +20,11 @@ interface EmptyStateProps {
   className?: string;
 }
 
-/**
- * Shared empty state for dashboard pages: soft primary glow, optional eyebrow,
- * title, description and a call to action.
- */
+/** Shared empty state for dashboard pages: a line drawing, what is missing, and what to do about it. */
 export function EmptyState({
   title,
   description,
-  eyebrow,
+  art = 'activity',
   action,
   hint,
   size = 'default',
@@ -35,42 +33,20 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   const compact = size === 'compact';
+  const Art = EMPTY_ART[art];
 
   return (
     <div
       data-testid={testId}
-      className={cn(
-        'relative overflow-hidden px-6 text-center',
-        compact ? 'py-10' : 'py-14',
-        framed ? 'border border-border bg-card' : 'rounded-2xl',
-        className,
-      )}
+      className={cn('px-6 text-center', compact ? 'py-8' : 'py-14', framed && 'rounded-[1.25rem] border border-border bg-card', className)}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.08),transparent_55%)]"
-      />
-
-      <div className="animate-fade relative mx-auto max-w-lg">
-        {eyebrow ? <span className="label-mono">{eyebrow}</span> : null}
-        <h3
-          className={cn(
-            'font-medium tracking-tight',
-            compact ? 'text-base' : 'text-xl',
-            eyebrow && 'mt-2',
-          )}
-        >
-          {title}
-        </h3>
+      <div className={cn('mx-auto', compact ? 'h-[104px] w-[154px]' : 'h-[168px] w-[248px]')}>
+        <Art />
+      </div>
+      <div className={cn('animate-fade mx-auto max-w-sm', compact ? 'mt-4' : 'mt-7')}>
+        <h3 className={cn('font-medium tracking-tight', compact ? 'text-[14px]' : 'text-[16px]')}>{title}</h3>
         {description ? (
-          <p
-            className={cn(
-              'mx-auto mt-2 max-w-md text-sm text-muted-foreground',
-              !compact && 'leading-relaxed',
-            )}
-          >
-            {description}
-          </p>
+          <p className={cn('mt-1 text-balance leading-relaxed text-muted-foreground', compact ? 'text-[13px]' : 'text-[14px]')}>{description}</p>
         ) : null}
         {action ? <div className={compact ? 'mt-4' : 'mt-6'}>{action}</div> : null}
         {hint ? <div className="mt-3 text-[12px] text-muted-foreground">{hint}</div> : null}

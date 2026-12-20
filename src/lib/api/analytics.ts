@@ -3,12 +3,14 @@ import type {
   AnalyticsEngagementResponse,
   AnalyticsOverviewResponse,
   AnalyticsTemplatesResponse,
+  DashboardDates,
   DashboardPeriod,
+  ReportDates,
+  ReportStep,
 } from '@/types';
 import { api } from '@/lib/api';
 
-export interface AnalyticsApiUsageResponse {
-  period: DashboardPeriod;
+export interface AnalyticsApiUsageResponse extends ReportDates {
   summary: {
     requests: number;
     error_rate: number;
@@ -17,7 +19,7 @@ export interface AnalyticsApiUsageResponse {
     p50_ms: number | null;
     p95_ms: number | null;
   };
-  chart: Array<{ date: string; requests: number; errors: number }>;
+  chart: Array<ReportStep & { requests: number; errors: number }>;
   endpoints: Array<{
     method: string;
     endpoint: string;
@@ -28,50 +30,14 @@ export interface AnalyticsApiUsageResponse {
   statuses: Array<{ status: number; requests: number }>;
 }
 
-export async function fetchAnalyticsApiUsage(
-  period: DashboardPeriod = '30d',
-): Promise<AnalyticsApiUsageResponse> {
-  const { data } = await api.get<AnalyticsApiUsageResponse>('/analytics/api', {
-    params: { period },
-  });
-  return data;
-}
+const fetchReport = async <T>(report: string, dates: DashboardDates): Promise<T> =>
+  (await api.get<T>(`/analytics/${report}`, { params: dates })).data;
 
-export async function fetchAnalyticsOverview(
-  period: DashboardPeriod = '30d',
-): Promise<AnalyticsOverviewResponse> {
-  const { data } = await api.get<AnalyticsOverviewResponse>('/analytics/overview', {
-    params: { period },
-  });
-  return data;
-}
-
-export async function fetchAnalyticsEngagement(
-  period: DashboardPeriod = '30d',
-): Promise<AnalyticsEngagementResponse> {
-  const { data } = await api.get<AnalyticsEngagementResponse>('/analytics/engagement', {
-    params: { period },
-  });
-  return data;
-}
-
-export async function fetchAnalyticsDomains(
-  period: DashboardPeriod = '30d',
-): Promise<AnalyticsDomainsResponse> {
-  const { data } = await api.get<AnalyticsDomainsResponse>('/analytics/domains', {
-    params: { period },
-  });
-  return data;
-}
-
-export async function fetchAnalyticsTemplates(
-  period: DashboardPeriod = '30d',
-): Promise<AnalyticsTemplatesResponse> {
-  const { data } = await api.get<AnalyticsTemplatesResponse>('/analytics/templates', {
-    params: { period },
-  });
-  return data;
-}
+export const fetchAnalyticsApiUsage = (dates: DashboardDates) => fetchReport<AnalyticsApiUsageResponse>('api', dates);
+export const fetchAnalyticsOverview = (dates: DashboardDates) => fetchReport<AnalyticsOverviewResponse>('overview', dates);
+export const fetchAnalyticsEngagement = (dates: DashboardDates) => fetchReport<AnalyticsEngagementResponse>('engagement', dates);
+export const fetchAnalyticsDomains = (dates: DashboardDates) => fetchReport<AnalyticsDomainsResponse>('domains', dates);
+export const fetchAnalyticsTemplates = (dates: DashboardDates) => fetchReport<AnalyticsTemplatesResponse>('templates', dates);
 
 export type AnalyticsExportType = 'sends' | 'engagement';
 
@@ -83,14 +49,14 @@ function parseFilename(contentDisposition: string | undefined, fallback: string)
 
 export async function downloadAnalyticsExport(
   type: AnalyticsExportType,
-  period: DashboardPeriod = '30d',
+  dates: { period?: DashboardPeriod; from?: string; to?: string } = {},
 ): Promise<void> {
   const response = await api.get(`/analytics/export/${type}`, {
-    params: { period },
+    params: dates,
     responseType: 'blob',
   });
 
-  const fallback = `mailvoidr-${type}-${period}.csv`;
+  const fallback = `mailvoidr-${type}-${dates.period ?? 'custom'}.csv`;
   const filename = parseFilename(response.headers['content-disposition'], fallback);
   const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8' });
   const url = window.URL.createObjectURL(blob);

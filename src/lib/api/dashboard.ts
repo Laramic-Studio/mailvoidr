@@ -1,11 +1,11 @@
-import type { DashboardOverviewResponse, DashboardPeriod } from '@/types';
+import type { DashboardDates, DashboardOverviewResponse } from '@/types';
 import { api } from '@/lib/api';
 
 export async function fetchDashboardOverview(
-  period: DashboardPeriod = '30d',
+  dates: DashboardDates,
 ): Promise<DashboardOverviewResponse> {
   const { data } = await api.get<DashboardOverviewResponse>('/dashboard/overview', {
-    params: { period },
+    params: dates,
   });
   return data;
 }

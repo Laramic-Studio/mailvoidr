@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { PillButton } from '@/components/avara/PillButton';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { EmptyState, EmptyStateButton } from '@/components/EmptyState';
@@ -130,9 +132,9 @@ export default function Templates() {
         <QueryErrorState framed error={loadError} subject="templates" onRetry={reload} retrying={reloading} />
       ) : templates.length === 0 ? (
         <EmptyState
+          art="pages"
           framed
           testId="templates-empty"
-          eyebrow="Templates"
           title="Create your first template"
           description="Create a reusable template for transactional or marketing sends."
           action={
@@ -197,83 +199,66 @@ export default function Templates() {
         </div>
       )}
 
-      {showCreate ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur">
-          <div className="w-full max-w-lg border border-border bg-card">
-            <div className="border-b border-border p-5">
-              <h3 className="text-base font-medium">New template</h3>
-              <p className="mt-1 text-[13px] text-muted-foreground">
-                Name your template, then build it in the visual editor.
-              </p>
-            </div>
-            <div className="space-y-4 p-5">
-              <label className="block space-y-1.5">
-                <span className="label-mono">Name</span>
-                <input
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-[13px]"
-                  placeholder="Password reset"
-                  autoFocus
-                />
-              </label>
-              <label className="block space-y-1.5">
-                <span className="label-mono">Category</span>
-                <div>
-                  <Select
-                    value={category}
-                    onValueChange={(value) => setCategory(value as TemplateCategory)}
-                  >
-                    <SelectTrigger className="w-full rounded-md border border-border bg-background px-3 py-2 text-[13px]">
-                      <SelectValue placeholder="Category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="transactional">Transactional</SelectItem>
-                      <SelectItem value="marketing">Marketing</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </label>
-              <label className="block space-y-1.5">
-                <span className="label-mono">Visibility</span>
-                <div>
-                  <Select
-                    value={visibility}
-                    onValueChange={(value) => setVisibility(value as TemplateVisibility)}
-                  >
-                    <SelectTrigger className="w-full rounded-md border border-border bg-background px-3 py-2 text-[13px]">
-                      <SelectValue placeholder="Visibility" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="public">Public (marketplace)</SelectItem>
-                      <SelectItem value="private">Private (library only)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </label>
-            </div>
-
-            <div className="flex justify-end gap-2 border-t border-border p-5">
-              <button
-                type="button"
-                className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
-                onClick={() => setShowCreate(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={create.isPending}
-                onClick={handleCreate}
-                className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium disabled:opacity-60 border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
-              >
-                {create.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
-                Create &amp; open editor
-              </button>
-            </div>
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>New template</DialogTitle>
+            <DialogDescription>Name your template, then build it in the visual editor.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <label className="block space-y-1.5">
+              <span className="label-mono">Name</span>
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-[13px]"
+                placeholder="Password reset"
+                autoFocus
+              />
+            </label>
+            <label className="block space-y-1.5">
+              <span className="label-mono">Category</span>
+              <div>
+                <Select
+                  value={category}
+                  onValueChange={(value) => setCategory(value as TemplateCategory)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="transactional">Transactional</SelectItem>
+                    <SelectItem value="marketing">Marketing</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="label-mono">Visibility</span>
+              <div>
+                <Select
+                  value={visibility}
+                  onValueChange={(value) => setVisibility(value as TemplateVisibility)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Visibility" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="public">Public (marketplace)</SelectItem>
+                    <SelectItem value="private">Private (library only)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </label>
           </div>
-        </div>
-      ) : null}
+          <DialogFooter>
+            <PillButton onClick={() => setShowCreate(false)}>Cancel</PillButton>
+            <PillButton primary busy={create.isPending} disabled={create.isPending} onClick={handleCreate}>
+              Create &amp; open editor
+            </PillButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDeleteDialog
         open={Boolean(templateToDelete)}

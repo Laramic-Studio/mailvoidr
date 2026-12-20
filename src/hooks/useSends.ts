@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchSendDetail, fetchSends, retrySend } from '@/lib/api/sends';
 import { queryKeys } from '@/lib/query-keys';
 import { useAuth } from '@/hooks/useAuth';
@@ -10,6 +10,12 @@ export function useSends(filters: SendLogFilters) {
   return useQuery({
     queryKey: queryKeys.sends.list(filters),
     queryFn: () => fetchSends(filters),
+    // The current rows stay up while the next page or filter loads.
+    placeholderData: keepPreviousData,
+    // New sends and status changes appear on their own, so the page needs no refresh button.
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: (query) => (query.state.status === 'error' ? false : 30_000),
     enabled: Boolean(user?.onboarding_completed),
   });
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { EmptyState, EmptyStateButton } from '@/components/EmptyState';
 import { CodeBlock } from '@/components/CodeBlock';
@@ -64,6 +65,7 @@ export default function VirtualEmailDetail() {
   const [messageSearchInput, setMessageSearchInput] = useState('');
   const [mobilePane, setMobilePane] = useState<'list' | 'detail'>('list');
   const [deleteAddressOpen, setDeleteAddressOpen] = useState(false);
+  const [deleteMessageOpen, setDeleteMessageOpen] = useState(false);
 
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
   const [selectedSummary, setSelectedSummary] = useState<EmailMessageSummary | null>(null);
@@ -159,7 +161,7 @@ export default function VirtualEmailDetail() {
   }
 
   async function handleDeleteMessage() {
-    if (!selectedMessageId || !window.confirm('Delete this message?')) return;
+    if (!selectedMessageId) return;
 
     const deletedId = selectedMessageId;
     const remaining = messages.filter((m) => m.id !== deletedId);
@@ -299,7 +301,7 @@ export default function VirtualEmailDetail() {
                     <IconTooltip side='top' label="Delete message">
                       <button
                         type="button"
-                        onClick={handleDeleteMessage}
+                        onClick={() => setDeleteMessageOpen(true)}
                         data-testid="message-delete"
                         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
                       >
@@ -412,9 +414,9 @@ export default function VirtualEmailDetail() {
             {!selectedMessageId || !displayMessage ? (
               messages.length === 0 && !messagesLoading && inbox ? (
                 <EmptyState
+                  art="inbox"
                   testId="virtual-email-waiting"
                   className="flex flex-1 flex-col justify-center"
-                  eyebrow="Virtual email"
                   title="Waiting for your first message"
                   description={
                     <>
@@ -694,38 +696,33 @@ export default function VirtualEmailDetail() {
         </div>
       </div>
 
-      {deleteAddressOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md border border-border bg-card p-6 shadow-lg">
-            <h3 className="text-base font-medium">Delete virtual email?</h3>
-            <p className="mt-2 text-[13px] text-muted-foreground">
-              This permanently deletes{' '}
-              <span className="font-mono text-foreground">{inbox.email_address}</span> and all
-              captured messages.
-            </p>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteAddressOpen(false)}
-                className="rounded-md border border-border px-3 py-1.5 text-[13px] hover:bg-accent"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleteAddressOpen(false);
-                  void handleDeleteVirtualEmail();
-                }}
-                disabled={deleteInbox.isPending}
-                className="rounded-md bg-destructive px-3 py-1.5 text-[13px] text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
-              >
-                {deleteInbox.isPending ? 'Deleting…' : 'Delete address'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={deleteAddressOpen}
+        onClose={() => setDeleteAddressOpen(false)}
+        title="Delete virtual email?"
+        description={
+          <>
+            This permanently deletes <span className="text-foreground">{inbox.email_address}</span> and all captured messages.
+          </>
+        }
+        confirmLabel="Delete address"
+        pending={deleteInbox.isPending}
+        onConfirm={() => {
+          setDeleteAddressOpen(false);
+          void handleDeleteVirtualEmail();
+        }}
+      />
+      <ConfirmDialog
+        open={deleteMessageOpen}
+        onClose={() => setDeleteMessageOpen(false)}
+        title="Delete this message?"
+        description="You can’t get it back."
+        confirmLabel="Delete message"
+        onConfirm={() => {
+          setDeleteMessageOpen(false);
+          void handleDeleteMessage();
+        }}
+      />
     </DashboardLayout>
   );
 }

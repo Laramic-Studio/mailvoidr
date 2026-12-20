@@ -322,6 +322,7 @@ export default function Teams() {
             </div>
           ) : invitations.length === 0 ? (
             <EmptyState
+              art="team"
               size="compact"
               testId="team-invitations-empty"
               title="No pending invitations"
@@ -409,6 +410,7 @@ export default function Teams() {
             </div>
           ) : activities.length === 0 ? (
             <EmptyState
+              art="activity"
               size="compact"
               testId="team-activity-empty"
               title="No team activity yet"

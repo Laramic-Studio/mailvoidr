@@ -1,39 +1,32 @@
 import { Link, useLocation } from 'react-router-dom';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
-import { resolveDashboardBreadcrumb } from '@/lib/dashboard-nav';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
+import { findNavPage } from '@/components/dashboard/sidebar/nav-groups';
 
+/** "Sending › Email logs", in the sidebar's own words. Inside a list's item, the list's name leads back to it. */
 export function DashboardHeaderBreadcrumb() {
   const { pathname } = useLocation();
-  const crumb = resolveDashboardBreadcrumb(pathname);
-
-  if (!crumb) {
-    return null;
-  }
+  const page = findNavPage(pathname);
+  if (!page) return null;
 
   return (
-    <Breadcrumb className="min-w-0 flex-1">
-      <BreadcrumbList className="flex-nowrap text-[13px]">
-        <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <Link to="/dashboard" className="text-muted-foreground hover:text-foreground">
-              Dashboard
-            </Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem className="hidden sm:inline-flex">
-          <span className="text-muted-foreground">{crumb.group}</span>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator className="hidden sm:block" />
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap text-[13.5px] sm:gap-1.5">
+        {page.group && (
+          <>
+            <BreadcrumbItem className="hidden whitespace-nowrap sm:inline-flex">{page.group}</BreadcrumbItem>
+            <BreadcrumbSeparator className="hidden text-muted-foreground/50 sm:block" />
+          </>
+        )}
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className="truncate font-medium">{crumb.label}</BreadcrumbPage>
+          {pathname === page.to ? (
+            <BreadcrumbPage className="truncate font-medium">{page.label}</BreadcrumbPage>
+          ) : (
+            <BreadcrumbLink asChild>
+              <Link to={page.to} className="truncate font-medium text-foreground underline-offset-4 hover:underline">
+                {page.label}
+              </Link>
+            </BreadcrumbLink>
+          )}
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

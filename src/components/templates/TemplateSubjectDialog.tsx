@@ -2,6 +2,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -46,7 +47,7 @@ export function TemplateSubjectDialog({
             }}
           />
         </label>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
@@ -61,7 +62,7 @@ export function TemplateSubjectDialog({
           >
             Update subject
           </button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

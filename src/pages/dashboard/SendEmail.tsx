@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { PillTabs } from '@/components/avara/PillTabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useLastValue } from '@/hooks/useLastValue';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
@@ -10,7 +13,7 @@ import { useSendHistory, useSendMutations } from '@/hooks/useSend';
 import { useTemplates } from '@/hooks/useTemplates';
 import { toastError, toastSuccess } from '@/lib/toast';
 import type { BillingUsageMetric, EmailPreview, EmailTemplate } from '@/types';
-import { Send, Calendar, Eye, Loader2, X } from 'lucide-react';
+import { Send, Calendar, Eye, Loader2 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 const TABS = [
@@ -406,6 +409,7 @@ export default function SendEmail() {
             </div>
           ) : history.length === 0 ? (
             <EmptyState
+              art="send"
               size="compact"
               testId="send-history-empty"
               title="No sends yet"
@@ -575,12 +579,15 @@ export default function SendEmail() {
         </div>
       )}
 
-      {previewOpen && previewData ? (
-        <PreviewModal preview={previewData} onClose={() => setPreviewOpen(false)} />
-      ) : null}
+      <PreviewModal preview={previewOpen ? previewData : null} onClose={() => setPreviewOpen(false)} />
     </DashboardLayout>
   );
 }
+
+const DEVICES = [
+  { value: 'desktop', label: 'Desktop' },
+  { value: 'mobile', label: 'Mobile' },
+];
 
 function FieldRow({
   label,
@@ -599,63 +606,31 @@ function FieldRow({
   );
 }
 
-function PreviewModal({
-  preview,
-  onClose,
-}: {
-  preview: EmailPreview;
-  onClose: () => void;
-}) {
-  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+function PreviewModal({ preview, onClose }: { preview: EmailPreview | null; onClose: () => void }) {
+  const [device, setDevice] = useState('desktop');
+  const shown = useLastValue(preview);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur"
-      data-testid="preview-modal"
-    >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border p-4">
-          <div>
-            <h3 className="text-base font-medium">Preview</h3>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-              {preview.subject || 'No subject'}
-              {preview.from ? ` · From ${preview.from}` : ''}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex rounded-md border border-border text-[12px]">
-              {(['desktop', 'mobile'] as const).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setDevice(d)}
-                  className={`px-3 py-1 capitalize ${device === d ? 'bg-accent' : ''}`}
-                >
-                  {d}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex h-8 w-8 items-center justify-center border border-border hover:bg-accent"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-        <div className="flex flex-1 items-start justify-center overflow-y-auto bg-muted/30 p-8">
-          <div
-            className={`${device === 'mobile' ? 'max-w-sm' : 'max-w-2xl'} w-full border border-border bg-white p-8 text-zinc-900`}
-          >
-            {preview.html ? (
-              <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: preview.html }} />
+    <Dialog open={Boolean(preview)} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent data-testid="preview-modal" className="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>Preview</DialogTitle>
+          <DialogDescription>
+            {shown?.subject || 'No subject'}
+            {shown?.from ? ` · From ${shown.from}` : ''}
+          </DialogDescription>
+        </DialogHeader>
+        <PillTabs label="Screen size" items={DEVICES} value={device} onChange={setDevice} />
+        <div className="flex max-h-[60vh] items-start justify-center overflow-y-auto rounded-[1.25rem] bg-foreground/[0.04] p-4 sm:p-8">
+          <div className={`${device === 'mobile' ? 'max-w-sm' : 'max-w-2xl'} w-full rounded-xl bg-white p-6 text-zinc-900 sm:p-8`}>
+            {shown?.html ? (
+              <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: shown.html }} />
             ) : (
               <p className="text-sm text-zinc-500">No HTML content.</p>
             )}
           </div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

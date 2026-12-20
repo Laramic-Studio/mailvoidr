@@ -83,7 +83,7 @@ export function ApiKeyRevealDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-testid="apikey-reveal-modal"
-        className="max-w-lg border-border sm:rounded-none"
+        className="max-w-lg"
       >
         {needsPassword && !plainKey ? (
           <form onSubmit={handlePasswordSubmit}>
@@ -107,7 +107,7 @@ export function ApiKeyRevealDialog({
               />
             </div>
 
-            <DialogFooter className="mt-6 gap-2 sm:gap-2">
+            <DialogFooter className="mt-6">
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}

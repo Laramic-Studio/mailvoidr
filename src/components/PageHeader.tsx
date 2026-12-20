@@ -10,7 +10,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, breadcrumbs, eyebrow }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 border-b border-border pb-6 mb-6">
+    <div className="flex flex-col gap-4 mb-7">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-2xl md:text-[28px] font-medium tracking-tight">{title}</h1>

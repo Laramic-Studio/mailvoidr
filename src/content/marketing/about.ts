@@ -4,10 +4,11 @@ export const ABOUT_HERO = {
   eyebrow: 'About',
   title: "We're building email",
   titleMuted: 'for developers who ship.',
+  body: 'MailVoidr is one place to send, test and trace the email your app sends. It’s early, and we’re building it in the open. If something is missing or broken, write to us.',
 };
 
 /**
- * The founder's letter. TODO(founder): name, role and city are placeholders until the founder sends them.
+ * The founder's letter, not shown for now (see FounderLetter.tsx). TODO(founder): name, role and city are placeholders until the founder sends them.
  * Add `photo` (a path under /public) to replace the initials.
  */
 export const ABOUT_FOUNDER = {
@@ -22,46 +23,63 @@ export const ABOUT_FOUNDER = {
   ],
 };
 
-/** The tools the origin story names, and what each one left you with. */
-export const ABOUT_BEFORE = {
+/** The origin story: one question, asked of four separate tools, then of one log. */
+export const ABOUT_STORY = {
   eyebrow: 'Why it exists',
-  title: 'Four tools, four logins, no shared logs.',
-  body: 'Each tool did its job. None of them could tell you what happened to one email from start to finish.',
+  title: ['One question.', 'Four places to look.'],
+  body: 'That was our setup. Each tool did its job, but none of them could tell us what happened to one email from start to finish.',
+  question: 'Did Ada’s receipt arrive?',
   tools: [
-    { name: 'A relay', detail: 'SMTP credentials', logs: 'its own logs' },
-    { name: 'A test inbox', detail: 'a separate login', logs: 'its own logs' },
-    { name: 'DNS scripts', detail: 'copy, paste, hope', logs: 'no logs' },
-    { name: 'A webhook debugger', detail: 'another tab', logs: 'its own logs' },
+    { name: 'SMTP relay', answer: 'I accepted it. After that, no idea.' },
+    { name: 'Test inbox', answer: 'I only see test emails.' },
+    { name: 'DNS records', answer: 'Copied over. Never checked.' },
+    { name: 'Webhook debugger', answer: 'Nothing has reached me.' },
   ],
-  /** One example email, followed in one place. Labelled as an example on the page. */
-  after: [
-    { time: '09:41:02', event: 'POST /v1/mail/send', note: '202 accepted' },
-    { time: '09:41:02', event: 'Sandbox', note: 'spam score 1.2 · pass' },
-    { time: '09:41:03', event: 'Sent', note: 'DKIM signed' },
+  answer: 'Yes, at 09:41:04.',
+  timeline: [
+    { time: '09:41:02', event: 'Accepted', note: '202 from the API' },
+    { time: '09:41:03', event: 'Sent', note: 'Signed with DKIM' },
     { time: '09:41:04', event: 'Delivered', note: '250 OK' },
-    { time: '09:41:04', event: 'Webhook email.delivered', note: '200 from your app' },
+    { time: '09:41:04', event: 'Webhook', note: '200 from your app' },
   ],
 } as const;
 
-export type ShippedStatus = 'shipped' | 'soon';
+type TodayItem = { name: string; paid?: boolean };
 
-export const ABOUT_SHIPPED = {
-  eyebrow: 'Built in the open',
+/** `paid` means not on the Free plan. Keep in step with PlanSeeder.php. */
+export const ABOUT_TODAY: { eyebrow: string; title: string; body: string; groups: { title: string; items: TodayItem[] }[] } = {
+  eyebrow: 'Where we are',
   title: 'What works today.',
-  body: 'The product is early. Everything marked shipped is live for every workspace. What isn’t built yet is marked as coming.',
-  items: [
-    { name: 'REST API and SMTP sending', status: 'shipped' },
-    { name: 'Sandbox inbox with spam and HTML checks', status: 'shipped' },
-    { name: 'Virtual inboxes', status: 'shipped' },
-    { name: 'Domain verification with DKIM and SPF', status: 'shipped' },
-    { name: 'Templates', status: 'shipped' },
-    { name: 'Signed webhooks for 9 email events', status: 'shipped' },
-    { name: 'Teams and roles', status: 'shipped' },
-    { name: 'Newsletters and campaigns', status: 'shipped' },
-    { name: 'Billing in Naira through Paystack', status: 'shipped' },
-    { name: 'AI assistant over MCP', status: 'shipped' },
-  ] satisfies { name: string; status: ShippedStatus }[],
-} as const;
+  body: 'The product is early, so here is exactly what you can use right now.',
+  groups: [
+    {
+      title: 'Send',
+      items: [
+        { name: 'REST API and SMTP' },
+        { name: 'Domains with DKIM and SPF' },
+        { name: 'Newsletters and campaigns' },
+        { name: 'Templates', paid: true },
+      ],
+    },
+    {
+      title: 'Test',
+      items: [{ name: 'Sandbox inbox' }, { name: 'Spam score and HTML checks' }, { name: 'Virtual inboxes' }],
+    },
+    {
+      title: 'Trace',
+      items: [
+        { name: 'Email logs' },
+        { name: 'Webhooks for 9 events', paid: true },
+        { name: 'Open and click tracking', paid: true },
+        { name: 'Analytics', paid: true },
+      ],
+    },
+    {
+      title: 'Run',
+      items: [{ name: 'AI assistant over MCP' }, { name: 'Pricing in Naira or dollars' }, { name: 'Team members', paid: true }],
+    },
+  ],
+};
 
 export const ABOUT_FOCUS = {
   eyebrow: 'How we build',
@@ -81,13 +99,6 @@ export const ABOUT_FOCUS = {
     },
   ],
 } as const;
-
-export const ABOUT_FACTS = [
-  [FREE_SENDS_PER_MONTH, 'free emails every month'],
-  ['REST + SMTP', 'two ways to send'],
-  ['9', 'email events over webhooks'],
-  ['₦', 'priced in Naira, or in dollars'],
-] as const;
 
 export const ABOUT_CTA = {
   title: 'Try it in your workspace.',
