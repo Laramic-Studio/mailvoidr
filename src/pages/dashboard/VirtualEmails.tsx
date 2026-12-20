@@ -1,42 +1,37 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Clock, Copy, Plus, Trash2 } from 'lucide-react';
+import type { DataColumn } from '@/components/avara/DataTable';
+import { IconAction } from '@/components/avara/IconAction';
+import { PillButton } from '@/components/avara/PillButton';
+import { SearchField } from '@/components/avara/SearchField';
+import { StatusPill } from '@/components/avara/StatusPill';
+import { TableCard } from '@/components/avara/TableCard';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { useLastValue } from '@/hooks/useLastValue';
-import { DashboardLayout } from '@/components/layouts/DashboardLayout';
-import { QueryErrorState } from '@/components/QueryErrorState';
 import { PageHeader } from '@/components/PageHeader';
 import { VirtualEmailCreateDialog } from '@/components/dashboard/VirtualEmailCreateDialog';
 import { VirtualEmailsEmptyState } from '@/components/dashboard/VirtualEmailsEmptyState';
-import { IconTooltip } from '@/components/ui/icon-tooltip';
+import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { formatVirtualEmailDate, formatVirtualEmailTtl } from '@/constants/virtual-emails';
 import { useVirtualEmailMutations, useVirtualEmails } from '@/hooks/useVirtualEmails';
 import { toastError, toastSuccess } from '@/lib/toast';
 import type { VirtualEmail } from '@/types';
-import { Plus, Search, Copy, Mail, Clock, Loader2, Trash2 } from 'lucide-react';
 
 export default function VirtualEmails() {
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState('');
-  const [searchInput, setSearchInput] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<VirtualEmail | null>(null);
-  const shownTarget = useLastValue(deleteTarget);
-  const { data, isLoading, isError, error: loadError, refetch: reload, isFetching: reloading } = useVirtualEmails(search);
+  const query = useVirtualEmails(search.trim() || undefined);
   const { remove } = useVirtualEmailMutations();
-
-  const virtualEmails = data?.data ?? [];
-  const isSearchEmpty =
-    !isLoading && !isError && virtualEmails.length === 0 && Boolean(search);
-  const isWorkspaceEmpty =
-    !isLoading && !isError && virtualEmails.length === 0 && !search;
-
-  function handleSearchSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSearch(searchInput.trim());
-  }
+  const virtualEmails = query.data?.data ?? [];
 
   async function copyAddress(address: string) {
-    await navigator.clipboard.writeText(address);
-    toastSuccess('Address copied.');
+    try {
+      await navigator.clipboard.writeText(address);
+      toastSuccess('Address copied.');
+    } catch {
+      toastError(new Error('Clipboard access is unavailable.'), 'Could not copy address');
+    }
   }
 
   async function handleDeleteConfirm() {
@@ -51,125 +46,112 @@ export default function VirtualEmails() {
     }
   }
 
+  const columns: DataColumn<VirtualEmail>[] = [
+    {
+      key: 'address',
+      header: 'Address',
+      cell: (item) => (
+        <div className="min-w-0">
+          <Link
+            to={`/dashboard/virtual-emails/${item.id}`}
+            className="block max-w-[40vw] truncate font-medium text-foreground outline-none hover:text-primary sm:max-w-[320px]"
+          >
+            {item.email_address}
+          </Link>
+          <span className="mt-1 block truncate text-[11.5px] text-muted-foreground">
+            {item.label || 'No label'}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      className: 'hidden sm:table-cell',
+      cell: (item) => (
+        <StatusPill
+          status={item.is_expired ? 'expired' : item.is_active ? 'active' : 'paused'}
+          label={item.is_expired ? 'Expired' : item.is_active ? 'Active' : 'Paused'}
+        />
+      ),
+    },
+    {
+      key: 'messages',
+      header: 'Messages',
+      cell: (item) => (
+        <span className="whitespace-nowrap font-mono text-[12px] tabular-nums">
+          {item.messages_count.toLocaleString()}
+          {item.unread_count > 0 && <span className="ml-1.5 text-primary">· {item.unread_count} unread</span>}
+        </span>
+      ),
+    },
+    {
+      key: 'ttl',
+      header: 'TTL',
+      className: 'hidden md:table-cell whitespace-nowrap text-muted-foreground',
+      cell: (item) => (
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px]">
+          <Clock className="h-3 w-3" />
+          {formatVirtualEmailTtl(item.expires_at, item.is_expired)}
+        </span>
+      ),
+    },
+    {
+      key: 'created',
+      header: 'Created',
+      className: 'hidden lg:table-cell whitespace-nowrap text-muted-foreground',
+      cell: (item) => <span className="font-mono text-[11.5px]">{formatVirtualEmailDate(item.created_at)}</span>,
+    },
+    {
+      key: 'actions',
+      header: <span className="sr-only">Actions</span>,
+      className: 'w-px whitespace-nowrap text-right max-sm:pl-0',
+      cell: (item) => (
+        <div className="flex justify-end">
+          <IconAction icon={Copy} label={`Copy ${item.email_address}`} onClick={() => void copyAddress(item.email_address)} />
+          <IconAction
+            icon={Trash2}
+            label={`Delete ${item.email_address}`}
+            data-testid={`virtual-email-delete-${item.id}`}
+            className="hover:text-destructive"
+            onClick={() => setDeleteTarget(item)}
+          />
+        </div>
+      ),
+    },
+  ];
+
   return (
     <DashboardLayout>
       <PageHeader
-        eyebrow="Disposable addresses"
+        eyebrow="Developer"
         title="Virtual emails"
-        description="Create many throwaway addresses per workspace. Generate from CI and auto-expire when you're done."
+        description="Disposable addresses for signup flows, OTPs, and staging. Messages are captured in Mailvoidr for testing."
         actions={
-          <button
-            type="button"
-            onClick={() => setShowCreate(true)}
-            data-testid="virtual-email-create-btn"
-            className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
-          >
-            <Plus className="h-3 w-3" />
-            Create virtual email 
-          </button>
+          <PillButton primary icon={Plus} data-testid="virtual-email-create-btn" onClick={() => setShowCreate(true)}>
+            Create virtual email
+          </PillButton>
         }
       />
 
-      <form onSubmit={handleSearchSubmit} className="mb-4 flex items-center gap-2">
-        <div className="relative max-w-md flex-1">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search virtual emails…"
-            className="w-full rounded-md border border-border bg-card py-1.5 pl-8 pr-3 text-[13px]"
+      <TableCard
+        subject="virtual emails"
+        query={query}
+        toolbar={
+          <SearchField
+            testId="virtual-email-search"
+            value={search}
+            onChange={setSearch}
+            placeholder="Search virtual emails"
           />
-        </div>
-      </form>
-
-      <div className="overflow-x-auto border border-border bg-card">
-        {isLoading ? (
-          <div className="flex justify-center p-12 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-          </div>
-        ) : isError ? (
-          <QueryErrorState error={loadError} subject="virtual emails" onRetry={reload} retrying={reloading} />
-        ) : isSearchEmpty ? (
-          <VirtualEmailsEmptyState variant="search" onCreate={() => setShowCreate(true)} />
-        ) : isWorkspaceEmpty ? (
-          <VirtualEmailsEmptyState variant="empty" onCreate={() => setShowCreate(true)} />
-        ) : (
-          <table className="w-full min-w-[800px] text-[13px]">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="label-mono p-3 text-left">Address</th>
-                <th className="label-mono p-3 text-left">Label</th>
-                <th className="label-mono p-3 text-left">Messages</th>
-                <th className="label-mono p-3 text-left">TTL</th>
-                <th className="label-mono p-3 text-left">Created</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {virtualEmails.map((item) => (
-                <tr
-                  key={item.id}
-                  className="border-b border-border last:border-0 hover:bg-accent/30"
-                >
-                  <td className="p-3">
-                    <Link
-                      to={`/dashboard/virtual-emails/${item.id}`}
-                      data-testid={`virtual-email-row-${item.id}`}
-                      className="inline-flex items-center gap-2 font-mono text-foreground hover:text-primary"
-                    >
-                      <Mail className="h-3 w-3 text-muted-foreground" />
-                      {item.email_address}
-                    </Link>
-                  </td>
-                  <td className="p-3">
-                    {item.label ?? <span className="text-muted-foreground/50">—</span>}
-                  </td>
-                  <td className="p-3 font-mono text-muted-foreground">
-                    {item.messages_count}
-                    {item.unread_count > 0 && (
-                      <span className="ml-2 inline-flex items-center gap-1 text-primary">
-                        · {item.unread_count} unread
-                      </span>
-                    )}
-                  </td>
-                  <td className="p-3 font-mono text-muted-foreground">
-                    <Clock className="mr-1 inline h-3 w-3" />
-                    {formatVirtualEmailTtl(item.expires_at, item.is_expired)}
-                  </td>
-                  <td className="p-3 font-mono text-muted-foreground">
-                    {formatVirtualEmailDate(item.created_at)}
-                  </td>
-                  <td className="p-3">
-                    <div className="flex items-center justify-end gap-1">
-                      <IconTooltip label="Copy address">
-                        <button
-                          type="button"
-                          aria-label={`Copy ${item.email_address}`}
-                          onClick={() => copyAddress(item.email_address)}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-                        >
-                          <Copy className="h-3 w-3" />
-                        </button>
-                      </IconTooltip>
-                      <IconTooltip label="Delete address">
-                        <button
-                          type="button"
-                          aria-label={`Delete ${item.email_address}`}
-                          onClick={() => setDeleteTarget(item)}
-                          data-testid={`virtual-email-delete-${item.id}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </IconTooltip>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+        }
+        rows={virtualEmails}
+        columns={columns}
+        rowTestId={(item) => `virtual-email-row-${item.id}`}
+        empty={<VirtualEmailsEmptyState variant="empty" onCreate={() => setShowCreate(true)} />}
+        filtered={Boolean(search.trim())}
+        onClearFilters={() => setSearch('')}
+      />
 
       <VirtualEmailCreateDialog open={showCreate} onOpenChange={setShowCreate} />
 
@@ -179,7 +161,7 @@ export default function VirtualEmails() {
         title="Delete virtual email?"
         description={
           <>
-            This permanently deletes <span className="text-foreground">{shownTarget?.email_address}</span> and all captured messages.
+            This permanently deletes <span className="text-foreground">{deleteTarget?.email_address}</span> and all captured messages.
           </>
         }
         confirmLabel="Delete address"
