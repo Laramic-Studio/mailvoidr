@@ -23,6 +23,7 @@ export function TableCard<T extends { id: string }>({
   empty,
   filtered = false,
   onClearFilters,
+  footer,
   ...table
 }: {
   /** What the list holds, in the plural: "domains". */
@@ -37,6 +38,8 @@ export function TableCard<T extends { id: string }>({
   /** Whether a search or filter is on, so an empty list means "no match". */
   filtered?: boolean;
   onClearFilters?: () => void;
+  /** Under the rows, such as a TablePager. */
+  footer?: ReactNode;
   onRowClick?: (row: T) => void;
   rowTestId?: (row: T) => string;
   rowClassName?: (row: T) => string | false;
@@ -67,7 +70,7 @@ export function TableCard<T extends { id: string }>({
     <section aria-label={subject} className={TRAY}>
       {toolbar ? <div className="grid gap-3 p-4 sm:px-6 sm:pt-6 md:grid-cols-[1fr_auto]">{toolbar}</div> : <div className="h-3" />}
       {body()}
-      <div className="h-4" />
+      {footer || <div className="h-4" />}
     </section>
   );
 }

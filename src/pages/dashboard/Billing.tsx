@@ -106,6 +106,7 @@ export default function Billing() {
   const quotedPlan = useMemo(() => plans.find((plan) => plan.quoted) ?? null, [plans]);
 
   const liveSendingEnabled = billing?.live_sending_enabled ?? false;
+  const canManage = billing?.can_manage_billing !== false;
   const currentPlan = billing?.plan;
   const subscription = billing?.subscription;
   const needsRenewal = subscription?.needs_renewal ?? false;
@@ -286,6 +287,11 @@ export default function Billing() {
       />
 
       <div className="space-y-6">
+        {!canManage && (
+          <p className="rounded-lg border border-border bg-card px-5 py-4 text-[13px]" role="status" data-testid="billing-view-only">
+            Your role can see billing but not change it. Ask an owner, admin or billing manager.
+          </p>
+        )}
         {needsRenewal && (
           <div
             className={cn(
@@ -371,7 +377,7 @@ export default function Billing() {
             <button
               type="button"
               onClick={handleKeepPlan}
-              disabled={cancelScheduledChange.isPending}
+              disabled={!canManage || cancelScheduledChange.isPending}
               className="inline-flex h-8 items-center rounded-md border border-border bg-background px-3 text-[12.5px] font-medium hover:bg-accent disabled:opacity-50"
             >
               Keep {currentPlan?.name ?? 'current plan'}
@@ -490,7 +496,7 @@ export default function Billing() {
                         <button
                           type="button"
                           data-testid={`billing-plan-cta-${plan.slug}`}
-                          disabled={!canBuy || !liveSendingEnabled || checkout.isPending}
+                          disabled={!canBuy || !canManage || !liveSendingEnabled || checkout.isPending}
                           onClick={() => startCheckout(plan, included, key)}
                           className={cn(
                             'mt-5 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md text-[13px] font-medium transition-colors',
@@ -553,6 +559,7 @@ export default function Billing() {
                     !quotedPlan
                     || isLoading
                     || checkout.isPending
+                    || !canManage
                     || !liveSendingEnabled
                     || billingPriceIsFree(quotedPlan.price)
                     || quotedIsCurrent
@@ -580,11 +587,11 @@ export default function Billing() {
           <RenewalCard
             subscription={subscription}
             autoRenewEnabled={billing?.auto_renew_enabled ?? false}
-            cardSetupOffer={billing?.card_setup}
+            cardSetupOffer={canManage ? billing?.card_setup : null}
           />
         )}
 
-        {subscription?.is_active && billing?.topup && <ExtraEmailsCard offer={billing.topup} subscription={subscription} />}
+        {canManage && subscription?.is_active && billing?.topup && <ExtraEmailsCard offer={billing.topup} subscription={subscription} />}
 
         {/* Compare */}
         <section>

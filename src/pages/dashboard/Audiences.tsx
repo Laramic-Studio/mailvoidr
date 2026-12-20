@@ -12,6 +12,7 @@ import { ImportWizard } from '@/components/newsletter/ImportWizard';
 import { SubscriberCapNotice } from '@/components/newsletter/SubscriberLimitNotice';
 import { PageHeader } from '@/components/PageHeader';
 import { useAudienceActions } from '@/hooks/useAudienceActions';
+import { useCanEdit } from '@/hooks/useCanEdit';
 import { useAudiences, useNewsletterSettings } from '@/hooks/useNewsletter';
 
 export default function Audiences() {
@@ -21,15 +22,15 @@ export default function Audiences() {
   const query = useAudiences(search.trim() || undefined);
   const settings = useNewsletterSettings();
   const actions = useAudienceActions();
+  const canEdit = useCanEdit();
   const audiences = query.data?.data ?? [];
 
   return (
     <DashboardLayout>
       <PageHeader
-        eyebrow="Newsletters"
         title="Audiences"
         description="Lists you have consent to email."
-        actions={
+        actions={canEdit &&
           <PillButton primary icon={Plus} onClick={() => actions.setCreating(true)}>
             New audience
           </PillButton>
@@ -45,7 +46,7 @@ export default function Audiences() {
         rows={audiences}
         columns={audienceColumns(actions)}
         onRowClick={(audience) => navigate(`/dashboard/audiences/${audience.id}`)}
-        empty={<AudiencesEmpty onImport={() => setImporting(true)} />}
+        empty={<AudiencesEmpty onImport={canEdit ? () => setImporting(true) : undefined} />}
         filtered={search.trim() !== ''}
         onClearFilters={() => setSearch('')}
       />

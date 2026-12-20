@@ -56,12 +56,12 @@ export function useSandboxRealtime(options: {
   userId?: string | number;
   enabled: boolean;
   search?: string;
-  unreadOnly?: boolean;
+  readFilter?: 'all' | 'unread' | 'read';
   onNewMessage?: (message: EmailMessageSummary) => void;
 }) {
   const queryClient = useQueryClient();
   const search = options.search?.trim() || undefined;
-  const unreadOnly = Boolean(options.unreadOnly);
+  const readFilter = options.readFilter ?? 'all';
   const onNewMessageRef = useRef(options.onNewMessage);
   onNewMessageRef.current = options.onNewMessage;
 
@@ -78,7 +78,7 @@ export function useSandboxRealtime(options: {
         return;
       }
 
-      const listKey = queryKeys.sandbox.messages(search, unreadOnly);
+      const listKey = queryKeys.sandbox.messages(search, readFilter);
 
       if (search) {
         void queryClient.invalidateQueries({ queryKey: listKey });
@@ -87,8 +87,9 @@ export function useSandboxRealtime(options: {
 
       try {
         const message = await fetchSandboxMessageSidebar(payload.id);
+        patchSandboxCounts(queryClient, message);
 
-        if (unreadOnly && message.is_read) {
+        if ((readFilter === 'unread' && message.is_read) || (readFilter === 'read' && !message.is_read)) {
           return;
         }
 
@@ -96,7 +97,6 @@ export function useSandboxRealtime(options: {
           const perPage = current?.pages[0]?.meta.per_page ?? 30;
           return upsertMessage(current, message, perPage);
         });
-        patchSandboxCounts(queryClient, message);
         onNewMessageRef.current?.(message);
       } catch {
         void queryClient.invalidateQueries({ queryKey: listKey });
@@ -108,5 +108,5 @@ export function useSandboxRealtime(options: {
     return () => {
       socket.off('new-email', onNew);
     };
-  }, [options.enabled, options.userId, queryClient, search, unreadOnly]);
+  }, [options.enabled, options.userId, queryClient, search, readFilter]);
 }

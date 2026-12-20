@@ -21,7 +21,7 @@ function isSandboxListQueryKey(key: readonly unknown[]): boolean {
     key.length === 4 &&
     key[0] === 'sandbox' &&
     key[1] === 'messages' &&
-    (key[3] === 'unread' || key[3] === 'all')
+    (key[3] === 'unread' || key[3] === 'read' || key[3] === 'all')
   );
 }
 
@@ -41,40 +41,31 @@ function patchSandboxUnreadCount(
   });
 }
 
-function patchInfiniteMessages(
-  queryClient: ReturnType<typeof useQueryClient>,
-  mapper: (pages: EmailMessageListResponse[]) => EmailMessageListResponse[],
-) {
-  queryClient.setQueriesData<SandboxMessagesInfinite>(
-    {
-      predicate: (query) => isSandboxListQueryKey(query.queryKey),
-    },
-    (old) => {
-      if (!old) return old;
-      return {
-        ...old,
-        pages: mapper(old.pages),
-      };
-    },
-  );
-}
-
 function markMessageReadInCache(
   queryClient: ReturnType<typeof useQueryClient>,
   messageId: string,
 ) {
   let wasUnread = false;
 
-  patchInfiniteMessages(queryClient, (pages) =>
-    pages.map((page) => ({
-      ...page,
-      data: page.data.map((item) => {
-        if (item.id !== messageId) return item;
-        if (!item.is_read) wasUnread = true;
-        return { ...item, is_read: true };
-      }),
-    })),
-  );
+  const lists = queryClient.getQueriesData<SandboxMessagesInfinite>({
+    predicate: (query) => isSandboxListQueryKey(query.queryKey),
+  });
+  for (const [key, old] of lists) {
+    if (!old) continue;
+    const readFilter = key[3];
+    queryClient.setQueryData<SandboxMessagesInfinite>(key, {
+      ...old,
+      pages: old.pages.map((page) => ({
+        ...page,
+        data: page.data.flatMap((item) => {
+          if (item.id !== messageId) return [item];
+          if (!item.is_read) wasUnread = true;
+          if (readFilter === 'unread') return [];
+          return [{ ...item, is_read: true }];
+        }),
+      })),
+    });
+  }
 
   if (wasUnread) {
     patchSandboxUnreadCount(queryClient, -1);
@@ -98,14 +89,15 @@ export function useSandboxMessages(
 ) {
   const { user } = useAuth();
   const search = filters.search?.trim() || undefined;
-  const unreadOnly = Boolean(filters.unread);
+  const readFilter = filters.unread ? 'unread' : filters.read ? 'read' : 'all';
 
   return useInfiniteQuery({
-    queryKey: queryKeys.sandbox.messages(search, unreadOnly),
+    queryKey: queryKeys.sandbox.messages(search, readFilter),
     queryFn: ({ pageParam }) =>
       fetchSandboxMessages({
         search,
-        unread: unreadOnly,
+        unread: readFilter === 'unread',
+        read: readFilter === 'read',
         cursor: pageParam,
       }),
     initialPageParam: undefined as string | undefined,
@@ -170,12 +162,21 @@ export function useSandboxMutations() {
   const markAllRead = useMutation({
     mutationFn: markAllSandboxMessagesRead,
     onSuccess: () => {
-      patchInfiniteMessages(queryClient, (pages) =>
-        pages.map((page) => ({
-          ...page,
-          data: page.data.map((item) => ({ ...item, is_read: true })),
-        })),
-      );
+      const lists = queryClient.getQueriesData<SandboxMessagesInfinite>({
+        predicate: (query) => isSandboxListQueryKey(query.queryKey),
+      });
+      for (const [key, old] of lists) {
+        if (!old) continue;
+        const isUnreadList = key[3] === 'unread';
+        queryClient.setQueryData<SandboxMessagesInfinite>(key, {
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            data: isUnreadList ? [] : page.data.map((item) => ({ ...item, is_read: true })),
+            meta: isUnreadList ? { ...page.meta, next_cursor: null } : page.meta,
+          })),
+        });
+      }
       queryClient.setQueryData<SandboxResponse>(queryKeys.sandbox.all, (old) => {
         if (!old?.inbox) return old;
         return {

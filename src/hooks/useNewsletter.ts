@@ -110,6 +110,7 @@ export function useSubscribers(
     queryKey: queryKeys.newsletter.subscribers(audienceId ?? '', filterKey),
     queryFn: () => fetchSubscribers(audienceId!, params),
     enabled: Boolean(enabled && audienceId),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -213,11 +214,15 @@ export function useFormMutations() {
     queryClient.invalidateQueries({ queryKey: ['newsletter', 'forms'] });
     if (id) queryClient.invalidateQueries({ queryKey: queryKeys.newsletter.form(id) });
   };
+  const store = (result: Awaited<ReturnType<typeof updateForm>>) => {
+    queryClient.setQueryData(queryKeys.newsletter.form(result.form.id), result);
+    invalidate(result.form.id);
+  };
   const create = useMutation({ mutationFn: createForm, onSuccess: () => invalidate() });
   const update = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof updateForm>[1] }) =>
       updateForm(id, payload),
-    onSuccess: (result) => invalidate(result.form.id),
+    onSuccess: store,
   });
   const remove = useMutation({ mutationFn: deleteForm, onSuccess: () => invalidate() });
   const uploadLogo = useMutation({
@@ -230,7 +235,7 @@ export function useFormMutations() {
       file: File;
       placement: 'confirmation_email' | 'confirmation_page';
     }) => uploadFormLogo(id, file, placement),
-    onSuccess: (result) => invalidate(result.form.id),
+    onSuccess: store,
   });
   return { create, update, remove, uploadLogo };
 }
@@ -315,5 +320,6 @@ export function useCampaignRecipients(id: string | undefined, status: string, pa
     queryKey: queryKeys.newsletter.recipients(id ?? '', status, page),
     queryFn: () => fetchCampaignRecipients(id!, { status: status || undefined, page }),
     enabled: Boolean(enabled && id),
+    placeholderData: keepPreviousData,
   });
 }

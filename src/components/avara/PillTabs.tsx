@@ -18,6 +18,7 @@ export function PillTabs({
   label,
   disabled,
   testId,
+  fullWidth = false,
 }: {
   items: readonly PillTab[];
   value: string;
@@ -25,6 +26,7 @@ export function PillTabs({
   label: string;
   disabled?: boolean;
   testId?: string;
+  fullWidth?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const { containerProps, pillRef } = useHoverPill<HTMLDivElement>();
@@ -42,6 +44,9 @@ export function PillTabs({
       });
     };
     measure();
+    // Brings the chosen tab into view when the row is wider than the screen.
+    const chosen = track.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (chosen) track.scrollLeft = chosen.offsetLeft - (track.clientWidth - chosen.offsetWidth) / 2;
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(track);
@@ -56,7 +61,8 @@ export function PillTabs({
       aria-label={label}
       data-testid={testId}
       className={cn(
-        "relative flex w-fit max-w-full shrink-0 overflow-x-auto rounded-full p-1 text-[13px] font-medium [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "relative flex max-w-full shrink-0 overflow-x-auto rounded-full p-1 text-[13px] font-medium [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        fullWidth ? "w-full" : "w-fit",
         WELL,
       )}
     >
@@ -80,7 +86,8 @@ export function PillTabs({
           disabled={disabled}
           onClick={() => onChange(item.value)}
           className={cn(
-            "relative z-10 flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 tabular-nums transition-colors duration-300",
+            "relative z-10 flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 tabular-nums transition-colors duration-300",
+            fullWidth && "flex-1",
             FOCUS,
             item.value === value ? "text-foreground" : "text-muted-foreground hover:text-foreground",
           )}

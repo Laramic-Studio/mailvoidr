@@ -1019,6 +1019,8 @@ export interface BillingContextResponse {
   card_setup?: { amount_minor: number; currency: string; formatted: string } | null;
   /** 1-based place among the first paying customers, or null. */
   founding_customer_number?: number | null;
+  /** Whether this person's role may change the plan or pay. Older servers leave it out. */
+  can_manage_billing?: boolean;
   live_sending_enabled: boolean;
   subscription: BillingSubscription | null;
   /** BILLING_AUTO_RENEW on the server. */

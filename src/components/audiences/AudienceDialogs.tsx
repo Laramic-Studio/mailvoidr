@@ -1,6 +1,6 @@
-import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import type { AudienceActions } from '@/hooks/useAudienceActions';
 import { AudienceNameDialog } from './AudienceNameDialog';
+import { DeleteAudienceDialog } from './DeleteAudienceDialog';
 
 export function AudienceDialogs({ actions }: { actions: AudienceActions }) {
   return (
@@ -23,14 +23,11 @@ export function AudienceDialogs({ actions }: { actions: AudienceActions }) {
         pending={actions.renamePending}
         onSubmit={(name) => void actions.renameAudience(name)}
       />
-      <ConfirmDeleteDialog
-        open={Boolean(actions.deleting)}
-        onOpenChange={(open) => !open && actions.setDeleting(null)}
-        resourceName={actions.deleting?.name ?? ''}
-        resourceLabel="audience"
-        description="Subscribers stay in workspace suppression. Type the audience name to confirm."
+      <DeleteAudienceDialog
+        name={actions.deleting?.name}
+        onClose={() => actions.setDeleting(null)}
         onConfirm={actions.deleteAudience}
-        isPending={actions.deletePending}
+        pending={actions.deletePending}
       />
     </>
   );

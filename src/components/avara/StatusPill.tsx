@@ -10,14 +10,23 @@ const TONE: Record<StatusTone, string> = {
 };
 
 /** A tinted status chip with a dot. Adapted from Avara UI (MIT). */
-export function StatusPill({ status }: { status: string }) {
+export function StatusPill({
+  status,
+  label,
+  tone = statusTone(status),
+}: {
+  status: string;
+  /** What it says, when that is not the status word itself. */
+  label?: string;
+  tone?: StatusTone;
+}) {
   return (
     <span
       data-testid={`status-badge-${status}`}
-      className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium capitalize", TONE[statusTone(status)])}
+      className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium", !label && "capitalize", TONE[tone])}
     >
       <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
-      {status}
+      {label ?? status}
     </span>
   );
 }

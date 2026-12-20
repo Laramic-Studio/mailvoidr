@@ -42,6 +42,7 @@ export function useAudienceActions() {
       const result = await remove.mutateAsync(deleting.id);
       setDeleting(null);
       toastSuccess(result.message);
+      navigate('/dashboard/audiences');
     } catch (error) {
       toastError(error, 'Could not delete the audience.');
     }

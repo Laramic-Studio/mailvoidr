@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PillButton } from '@/components/avara/PillButton';
-import { fieldClass } from '@/components/newsletter/classes';
+import { TextField } from '@/components/avara/TextField';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useCampaignMutations } from '@/hooks/useNewsletter';
 import { toastError, toastSuccess } from '@/lib/toast';
@@ -12,7 +12,8 @@ export function NewCampaignDialog({ open, onOpenChange }: { open: boolean; onOpe
   const { create } = useCampaignMutations();
   const [name, setName] = useState('');
 
-  async function handleCreate() {
+  async function handleCreate(event: FormEvent) {
+    event.preventDefault();
     try {
       const result = await create.mutateAsync({ name: name.trim() });
       onOpenChange(false);
@@ -27,17 +28,14 @@ export function NewCampaignDialog({ open, onOpenChange }: { open: boolean; onOpe
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader><DialogTitle>New campaign</DialogTitle></DialogHeader>
-        <label className="block text-[13px]">
-          Name
-          <input className={`${fieldClass} mt-1.5`} value={name} onChange={(event) => setName(event.target.value)} />
-        </label>
-        <DialogFooter>
-          <PillButton onClick={() => onOpenChange(false)}>Cancel</PillButton>
-          <PillButton primary busy={create.isPending} disabled={!name.trim() || create.isPending} onClick={() => void handleCreate()}>
-            Create draft
-          </PillButton>
-        </DialogFooter>
+        <form onSubmit={handleCreate} className="space-y-5">
+          <DialogHeader><DialogTitle>New campaign</DialogTitle></DialogHeader>
+          <TextField label="Name" value={name} onChange={setName} maxLength={160} placeholder="December newsletter" note="Only your team sees this." />
+          <DialogFooter>
+            <PillButton onClick={() => onOpenChange(false)}>Cancel</PillButton>
+            <PillButton type="submit" primary busy={create.isPending} disabled={!name.trim() || create.isPending}>Create draft</PillButton>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

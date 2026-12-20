@@ -7,51 +7,7 @@ export const AB_MIN_PER_VARIANT = 50;
 export const CONFIRMATION_RATE_TOOLTIP =
   'Confirmed ÷ (confirmed + pending + purged) for the last 30 days.';
 
-const PILL_GREEN =
-  'border-[hsl(var(--chart-1)/0.45)] bg-[hsl(var(--chart-1)/0.12)] text-[hsl(var(--chart-1))]';
-const PILL_SKY =
-  'border-[hsl(var(--chart-2)/0.45)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]';
-const PILL_AMBER =
-  'border-[hsl(var(--chart-3)/0.45)] bg-[hsl(var(--chart-3)/0.12)] text-[hsl(var(--chart-3))]';
-const PILL_VIOLET =
-  'border-[hsl(var(--chart-4)/0.45)] bg-[hsl(var(--chart-4)/0.12)] text-[hsl(var(--chart-4))]';
-const PILL_ROSE =
-  'border-[hsl(var(--chart-5)/0.45)] bg-[hsl(var(--chart-5)/0.12)] text-[hsl(var(--chart-5))]';
-const PILL_SLATE = 'border-border bg-muted text-muted-foreground';
-
-/** Chart-token tones from the newsletter spec. Unknown words stay slate so the label still reads. */
-export const STATUS_PILL_CLASS: Record<string, string> = {
-  pending: PILL_AMBER,
-  subscribed: PILL_GREEN,
-  unsubscribed: PILL_SLATE,
-  bounced: PILL_ROSE,
-  complained: PILL_ROSE,
-  draft: PILL_SLATE,
-  scheduled: PILL_SKY,
-  in_review: PILL_VIOLET,
-  sending: PILL_GREEN,
-  paused: PILL_AMBER,
-  auto_paused: PILL_ROSE,
-  sent: PILL_GREEN,
-  cancelled: PILL_SLATE,
-  failed: PILL_ROSE,
-  testing: PILL_SKY,
-  waiting: PILL_SKY,
-  winner_picked: PILL_GREEN,
-  needs_manual_pick: PILL_AMBER,
-  active: PILL_GREEN,
-};
-
-export function statusLabel(status: string): string {
-  if (status === 'auto_paused') return 'Auto-paused';
-  const words = status.replace(/_/g, ' ').trim();
-  if (!words) return status;
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-export function statusPillClass(status: string): string {
-  return STATUS_PILL_CLASS[status] ?? PILL_SLATE;
-}
+export { statusLabel } from './status';
 
 /**
  * API rates are already percents. 0.1 displays as 0.10%. Never multiply by 100.
@@ -572,16 +528,6 @@ export function doiImportCopy(settings: {
     return 'Free plan: everyone imported gets a confirmation email and stays pending until they confirm.';
   }
   return 'Everyone imported gets a confirmation email and stays pending until they confirm.';
-}
-
-export function exportPermission(
-  role: string | null | undefined,
-  metaCanExport: boolean | undefined,
-): { allowed: boolean; reason: string } {
-  if (metaCanExport === false || (metaCanExport == null && role !== 'owner' && role !== 'admin')) {
-    return { allowed: false, reason: 'Only owners and admins can export' };
-  }
-  return { allowed: true, reason: '' };
 }
 
 export function campaignScheduleLabel(campaign: {

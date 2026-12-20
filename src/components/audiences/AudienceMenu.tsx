@@ -1,9 +1,12 @@
 import { MoreHorizontal } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { AudienceActions } from '@/hooks/useAudienceActions';
+import { useCanEdit } from '@/hooks/useCanEdit';
 import type { Audience } from '@/types/newsletter';
 
 export function AudienceMenu({ audience, actions }: { audience: Audience; actions: AudienceActions }) {
+  if (!useCanEdit()) return null;
+
   return (
     // React passes clicks inside the menu up to the row, which would open the audience.
     <div onClick={(event) => event.stopPropagation()}>

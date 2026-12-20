@@ -31,14 +31,17 @@ export function SmtpSettingsPanels({
   replaceLabel,
   onReplace,
   footer,
+  examples,
   testId,
 }: {
   settings: SmtpSettings;
   description: string;
-  replaceLabel: string;
+  replaceLabel?: string;
   /** Left out for people who may not change the password. */
   onReplace?: () => void;
   footer?: ReactNode;
+  /** Replaces the usual code examples. */
+  examples?: ReactNode;
   testId: string;
 }) {
   const { copied, copy } = useCopy();
@@ -75,7 +78,7 @@ export function SmtpSettingsPanels({
         </div>
         {footer && <div className="mx-6 border-t border-foreground/[0.06] py-4 text-[13px] text-muted-foreground">{footer}</div>}
       </Panel>
-      <ConnectPanel settings={settings} />
+      {examples ?? <ConnectPanel settings={settings} />}
     </div>
   );
 }

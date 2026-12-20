@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { PillButton } from '@/components/avara/PillButton';
-import { fieldClass } from '@/components/newsletter/classes';
+import { TextField } from '@/components/avara/TextField';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface Props {
@@ -27,16 +27,8 @@ function NameForm({ title, submitLabel, initialName = '', withDescription, pendi
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
       </DialogHeader>
-      <label className="block text-[13px]">
-        Name
-        <input className={`${fieldClass} mt-1.5`} value={name} onChange={(event) => setName(event.target.value)} />
-      </label>
-      {withDescription ? (
-        <label className="block text-[13px]">
-          Description
-          <input className={`${fieldClass} mt-1.5`} value={description} onChange={(event) => setDescription(event.target.value)} />
-        </label>
-      ) : null}
+      <TextField label="Name" value={name} onChange={setName} />
+      {withDescription && <TextField label="Description (optional)" value={description} onChange={setDescription} />}
       <DialogFooter>
         <PillButton onClick={onCancel}>Cancel</PillButton>
         <PillButton type="submit" primary busy={pending} disabled={!name.trim() || pending}>

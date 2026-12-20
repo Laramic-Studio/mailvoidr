@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 export interface SandboxMessageFilters {
   search?: string;
   unread?: boolean;
+  read?: boolean;
   cursor?: string;
 }
 
@@ -31,6 +32,7 @@ export async function fetchSandboxMessages(
     params: {
       ...(filters.search ? { search: filters.search } : {}),
       ...(filters.unread ? { unread: true } : {}),
+      ...(filters.read ? { read: true } : {}),
       ...(filters.cursor ? { cursor: filters.cursor } : {}),
     },
   });

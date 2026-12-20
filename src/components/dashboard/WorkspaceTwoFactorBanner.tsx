@@ -21,7 +21,7 @@ export function WorkspaceTwoFactorBanner() {
       <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
       <p className="text-foreground">
         This workspace requires two-factor authentication before you can use workspace features.{' '}
-        <Link to="/dashboard/settings" className="font-medium underline underline-offset-2">
+        <Link to="/dashboard/settings?section=security" className="font-medium underline underline-offset-2">
           Enable 2FA in Settings → Security
         </Link>
       </p>

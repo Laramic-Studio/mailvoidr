@@ -26,8 +26,8 @@ export const queryKeys = {
   },
   sandbox: {
     all: ['sandbox'] as const,
-    messages: (search?: string, unreadOnly?: boolean) =>
-      ['sandbox', 'messages', search ?? '', unreadOnly ? 'unread' : 'all'] as const,
+    messages: (search?: string, readFilter: 'all' | 'unread' | 'read' = 'all') =>
+      ['sandbox', 'messages', search ?? '', readFilter] as const,
     message: (messageId: string) => ['sandbox', 'message', messageId] as const,
     messageRaw: (messageId: string) => ['sandbox', 'message', messageId, 'raw'] as const,
   },
