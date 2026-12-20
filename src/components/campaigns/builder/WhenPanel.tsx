@@ -1,7 +1,8 @@
+import { DatePicker } from '@/components/avara/DatePicker';
 import { Panel } from '@/components/avara/Panel';
 import { PillTabs } from '@/components/avara/PillTabs';
 import { SelectField } from '@/components/avara/SelectField';
-import { TextField } from '@/components/avara/TextField';
+import { TimePicker } from '@/components/avara/TimePicker';
 import type { useCampaignSend } from '@/hooks/useCampaignSend';
 import { zoneOptions } from '@/lib/time-zones';
 
@@ -18,8 +19,8 @@ export function WhenPanel({ sending }: { sending: ReturnType<typeof useCampaignS
     >
       {sending.later && (
         <div className="grid gap-4 px-6 pb-6 sm:grid-cols-2">
-          <TextField label="Date" type="date" min={today()} value={sending.date} onChange={sending.setDate} />
-          <TextField label="Time" type="time" value={sending.time} onChange={sending.setTime} />
+          <DatePicker label="Date" minDate={today()} value={sending.date} onChange={sending.setDate} />
+          <TimePicker label="Time" value={sending.time} onChange={sending.setTime} />
           <SelectField label="Time zone" className="sm:col-span-2" value={sending.timezone} onValueChange={sending.setTimezone} options={zoneOptions(sending.timezone)} />
         </div>
       )}
