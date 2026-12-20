@@ -7,6 +7,7 @@ import { PillButton } from '@/components/avara/PillButton';
 import { SearchField } from '@/components/avara/SearchField';
 import { StatusPill } from '@/components/avara/StatusPill';
 import { TableCard } from '@/components/avara/TableCard';
+import { FormSelect } from '@/components/form/FormSelect';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { PageHeader } from '@/components/PageHeader';
 import { VirtualEmailCreateDialog } from '@/components/dashboard/VirtualEmailCreateDialog';
@@ -20,10 +21,16 @@ import type { VirtualEmail } from '@/types';
 export default function VirtualEmails() {
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'expired' | 'paused'>('all');
   const [deleteTarget, setDeleteTarget] = useState<VirtualEmail | null>(null);
   const query = useVirtualEmails(search.trim() || undefined);
   const { remove } = useVirtualEmailMutations();
-  const virtualEmails = query.data?.data ?? [];
+  const virtualEmails = (query.data?.data ?? []).filter((item) => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'expired') return item.is_expired;
+    if (statusFilter === 'active') return item.is_active && !item.is_expired;
+    return !item.is_active && !item.is_expired;
+  });
 
   async function copyAddress(address: string) {
     try {
@@ -138,19 +145,36 @@ export default function VirtualEmails() {
         subject="virtual emails"
         query={query}
         toolbar={
-          <SearchField
-            testId="virtual-email-search"
-            value={search}
-            onChange={setSearch}
-            placeholder="Search virtual emails"
-          />
+          <div className="grid gap-3 sm:grid-cols-[1fr_13rem]">
+            <SearchField
+              testId="virtual-email-search"
+              value={search}
+              onChange={setSearch}
+              placeholder="Search virtual emails"
+            />
+            <FormSelect
+              data-testid="virtual-email-status-filter"
+              value={statusFilter}
+              onValueChange={(value) => setStatusFilter(value as 'all' | 'active' | 'expired' | 'paused')}
+              options={[
+                { value: 'all', label: 'All statuses' },
+                { value: 'active', label: 'Active' },
+                { value: 'expired', label: 'Expired' },
+                { value: 'paused', label: 'Paused' },
+              ]}
+              ariaLabel="Virtual inbox status"
+            />
+          </div>
         }
         rows={virtualEmails}
         columns={columns}
         rowTestId={(item) => `virtual-email-row-${item.id}`}
         empty={<VirtualEmailsEmptyState variant="empty" onCreate={() => setShowCreate(true)} />}
-        filtered={Boolean(search.trim())}
-        onClearFilters={() => setSearch('')}
+        filtered={Boolean(search.trim()) || statusFilter !== 'all'}
+        onClearFilters={() => {
+          setSearch('');
+          setStatusFilter('all');
+        }}
       />
 
       <VirtualEmailCreateDialog open={showCreate} onOpenChange={setShowCreate} />

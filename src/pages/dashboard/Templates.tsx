@@ -1,18 +1,22 @@
 import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { FileCode2, Plus, Store, Trash2 } from 'lucide-react';
+import type { DataColumn } from '@/components/avara/DataTable';
+import { IconAction } from '@/components/avara/IconAction';
 import { PillButton } from '@/components/avara/PillButton';
+import { SearchField } from '@/components/avara/SearchField';
+import { StatusPill } from '@/components/avara/StatusPill';
+import { TableCard } from '@/components/avara/TableCard';
+import { FormSelect } from '@/components/form/FormSelect';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
-import { QueryErrorState } from '@/components/QueryErrorState';
 import { EmptyState, EmptyStateButton } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
-import { StatusBadge } from '@/components/StatusBadge';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { useTemplateMutations, useTemplates } from '@/hooks/useTemplates';
 import { DEFAULT_TEMPLATE_VARIABLES } from '@/lib/templates/editor';
 import { toastError, toastSuccess } from '@/lib/toast';
 import type { EmailTemplate, TemplateCategory, TemplateVisibility } from '@/types';
-import { Plus, Search, FileCode2, Loader2, Store } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
 import {
   Select,
   SelectContent,
@@ -40,16 +44,21 @@ function formatUpdatedAt(value: string): string {
 export default function Templates() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | TemplateCategory>('all');
   const [showCreate, setShowCreate] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<EmailTemplate | null>(null);
   const [name, setName] = useState('');
   const [category, setCategory] = useState<TemplateCategory>('transactional');
   const [visibility, setVisibility] = useState<TemplateVisibility>('public');
 
-  const { data, isLoading, isError, error: loadError, refetch: reload, isFetching: reloading } = useTemplates(search.trim() || undefined);
+  const query = useTemplates(search.trim() || undefined);
+  const { data } = query;
   const { create, remove } = useTemplateMutations();
 
-  const templates = useMemo(() => data?.data ?? [], [data?.data]);
+  const templates = useMemo(
+    () => (data?.data ?? []).filter((template) => categoryFilter === 'all' || template.category === categoryFilter),
+    [data?.data, categoryFilter],
+  );
 
   async function handleCreate() {
     if (!name.trim()) {
@@ -85,55 +94,149 @@ export default function Templates() {
     }
   }
 
+  const columns: DataColumn<EmailTemplate>[] = [
+    {
+      key: 'template',
+      header: 'Template',
+      cell: (template) => (
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-muted/70 text-muted-foreground">
+            <FileCode2 className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <Link
+              to={`/dashboard/templates/${template.id}`}
+              data-testid={`template-card-${template.id}`}
+              onClick={(event) => event.stopPropagation()}
+              className="block max-w-[50vw] truncate font-medium text-foreground outline-none hover:text-primary sm:max-w-[280px]"
+            >
+              {template.name}
+            </Link>
+            <span className="mt-1 block truncate text-[11.5px] text-muted-foreground">
+              {template.description || (template.source_template_id ? 'Added from marketplace' : 'No description')}
+            </span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'category',
+      header: 'Type',
+      className: 'hidden sm:table-cell',
+      cell: (template) => (
+        <StatusPill
+          status={template.category}
+          label={categoryLabel(template.category)}
+          tone={template.category === 'marketing' ? 'info' : 'success'}
+        />
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      className: 'hidden md:table-cell',
+      cell: (template) => (
+        <div className="flex flex-col items-start gap-1.5">
+          <StatusPill status={template.is_active ? 'active' : 'inactive'} />
+          {template.visibility === 'private' && <span className="text-[11px] text-muted-foreground">Private</span>}
+        </div>
+      ),
+    },
+    {
+      key: 'subject',
+      header: 'Subject',
+      className: 'hidden lg:table-cell max-w-[260px]',
+      cell: (template) => <span className="block truncate text-muted-foreground">{template.subject || '—'}</span>,
+    },
+    {
+      key: 'sends',
+      header: 'Sends',
+      className: 'hidden sm:table-cell whitespace-nowrap text-right tabular-nums',
+      cell: (template) => <span className="font-mono text-[12px]">{(template.sends_count ?? 0).toLocaleString()}</span>,
+    },
+    {
+      key: 'updated',
+      header: 'Updated',
+      className: 'hidden md:table-cell whitespace-nowrap text-muted-foreground',
+      cell: (template) => (
+        <span className="font-mono text-[11.5px]">
+          {formatUpdatedAt(template.updated_at)} · {template.version_count ?? 1} v
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: <span className="sr-only">Actions</span>,
+      className: 'w-px whitespace-nowrap text-right max-sm:pl-0',
+      cell: (template) => (
+        <div className="flex justify-end">
+          <IconAction
+            icon={Trash2}
+            label={`Delete ${template.name}`}
+            data-testid={`template-delete-${template.id}`}
+            className="hover:text-destructive"
+            onClick={() => setTemplateToDelete(template)}
+          />
+        </div>
+      ),
+    },
+  ];
+
   return (
     <DashboardLayout>
       <PageHeader
-        eyebrow="Templates"
-        title="My templates"
+        eyebrow="Developer"
+        title="Templates"
         description="Your workspace library — templates you created or added from the marketplace."
         actions={
           <>
             <Link
               to="/dashboard/templates/marketplace"
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 h-[34px] text-[13.5px] hover:bg-accent bg-muted/70 hover:border-foreground/25"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-4 text-[13px] font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
-              <Store className="h-3 w-3" /> Marketplace
+              <Store className="h-3.5 w-3.5" /> Marketplace
             </Link>
-            <button
-              type="button"
+            <PillButton
+              primary
+              icon={Plus}
               data-testid="template-create"
               onClick={() => setShowCreate(true)}
-              className="inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13.5px] font-medium border border-primary/60 bg-[hsl(151_75%_22%)] text-white hover:border-primary/80 hover:bg-[hsl(151_75%_26%)]"
             >
-              <Plus className="h-3 w-3" /> New template
-            </button>
+              New template
+            </PillButton>
           </>
         }
       />
 
-      <div className="flex items-center gap-2 mb-4">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <input
-            data-testid="template-search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search templates…"
-            className="w-full bg-card border border-border rounded-md pl-8 pr-3 py-1.5 text-[13px]"
-          />
-        </div>
-      </div>
-
-      {isLoading ? (
-        <div className="flex items-center justify-center border border-border bg-card p-16 text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-        </div>
-      ) : isError ? (
-        <QueryErrorState framed error={loadError} subject="templates" onRetry={reload} retrying={reloading} />
-      ) : templates.length === 0 ? (
-        <EmptyState
+      <TableCard
+        subject="templates"
+        query={query}
+        toolbar={
+          <div className="grid gap-3 sm:grid-cols-[1fr_13rem]">
+            <SearchField
+              testId="template-search"
+              value={search}
+              onChange={setSearch}
+              placeholder="Search templates"
+            />
+            <FormSelect
+              data-testid="template-category-filter"
+              value={categoryFilter}
+              onValueChange={(value) => setCategoryFilter(value as 'all' | TemplateCategory)}
+              options={[
+                { value: 'all', label: 'All categories' },
+                { value: 'transactional', label: 'Transactional' },
+                { value: 'marketing', label: 'Marketing' },
+              ]}
+              ariaLabel="Template category"
+            />
+          </div>
+        }
+        rows={templates}
+        columns={columns}
+        rowTestId={(template) => `template-row-${template.id}`}
+        empty={<EmptyState
           art="pages"
-          framed
           testId="templates-empty"
           title="Create your first template"
           description="Create a reusable template for transactional or marketing sends."
@@ -142,62 +245,14 @@ export default function Templates() {
               Create template
             </EmptyStateButton>
           }
-        />
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border border border-border">
-          {templates.map((template) => (
-            <div key={template.id} className="bg-card p-5 flex flex-col">
-              <Link
-                to={`/dashboard/templates/${template.id}`}
-                data-testid={`template-card-${template.id}`}
-                className="group flex flex-col flex-1 hover:text-foreground"
-              >
-                <div className="flex items-start justify-between">
-                  <FileCode2 className="h-4 w-4 text-muted-foreground" />
-                  <StatusBadge
-                    status={template.is_active ? 'active' : 'inactive'}
-                    label={categoryLabel(template.category)}
-                    tone={template.category === 'marketing' ? 'info' : 'success'}
-                  />
-                </div>
-                <h3 className="mt-4 text-[14.5px] font-medium tracking-tight">{template.name}</h3>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {template.source_template_id ? (
-                    <span className="rounded border border-border px-2 py-0.5 text-[10px] font-mono uppercase tracking-wide text-muted-foreground">
-                      From marketplace
-                    </span>
-                  ) : null}
-                  {template.visibility === 'private' ? (
-                    <span className="rounded border border-border px-2 py-0.5 text-[10px] font-mono uppercase tracking-wide text-muted-foreground">
-                      Private
-                    </span>
-                  ) : null}
-                </div>
-                <div className="mt-1.5 text-[11.5px] text-muted-foreground font-mono">
-                  Updated {formatUpdatedAt(template.updated_at)} · {template.version_count ?? 1} versions
-                </div>
-                <div className="mt-5 pt-4 border-t border-border grid grid-cols-2 gap-3 text-[12px]">
-                  <div>
-                    <div className="label-mono">Sent</div>
-                    <div className="mt-1 font-mono">{(template.sends_count ?? 0).toLocaleString()}</div>
-                  </div>
-                  <div>
-                    <div className="label-mono">Subject</div>
-                    <div className="mt-1 truncate text-muted-foreground">{template.subject ?? '—'}</div>
-                  </div>
-                </div>
-              </Link>
-              <button
-                type="button"
-                className="mt-4 text-left text-[12px] text-muted-foreground hover:text-destructive"
-                onClick={() => setTemplateToDelete(template)}
-              >
-                Delete
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+        />}
+        filtered={Boolean(search.trim()) || categoryFilter !== 'all'}
+        onClearFilters={() => {
+          setSearch('');
+          setCategoryFilter('all');
+        }}
+        onRowClick={(template) => navigate(`/dashboard/templates/${template.id}`)}
+      />
 
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="max-w-lg">
