@@ -1,5 +1,6 @@
 import type {
   WebhookDelivery,
+  WebhookDeliveryFilters,
   WebhookDeliveryListResponse,
   WebhookEndpoint,
   WebhookEndpointListResponse,
@@ -78,11 +79,9 @@ export async function testWebhook(
 }
 
 export async function fetchWebhookDeliveries(
-  webhookId?: string,
+  filters: WebhookDeliveryFilters,
 ): Promise<WebhookDeliveryListResponse> {
-  const { data } = await api.get<WebhookDeliveryListResponse>(
-    webhookId ? `/webhooks/${webhookId}/deliveries` : '/webhooks/deliveries',
-  );
+  const { data } = await api.get<WebhookDeliveryListResponse>('/webhooks/deliveries', { params: filters });
   return data;
 }
 

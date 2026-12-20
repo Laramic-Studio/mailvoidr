@@ -1,4 +1,4 @@
-import type { DashboardDates } from '@/types';
+import type { DashboardDates, WebhookDeliveryFilters } from '@/types';
 
 export const queryKeys = {
   health: ["health"] as const,
@@ -97,7 +97,7 @@ export const queryKeys = {
   },
   webhooks: {
     all: ['webhooks'] as const,
-    deliveries: (webhookId?: string) => ['webhooks', 'deliveries', webhookId ?? 'all'] as const,
+    deliveries: (filters: WebhookDeliveryFilters) => ['webhooks', 'deliveries', filters] as const,
   },
   dashboard: {
     overviews: ['dashboard', 'overview'] as const,

@@ -653,11 +653,21 @@ export interface WebhookEndpointListResponse {
   };
 }
 
+/** sending: still on its way. rejected: an error reply. paused: never sent. */
+export type WebhookOutcome = 'sending' | 'delivered' | 'rejected' | 'no_reply' | 'paused';
+
+export interface WebhookDeliveryFilters {
+  webhook_id?: string;
+  result?: 'delivered' | 'failed';
+  page?: number;
+}
+
 export interface WebhookDelivery {
   id: string;
   webhook_endpoint_id: string;
   event: string;
   payload: Record<string, unknown>;
+  outcome: WebhookOutcome;
   status_code: number | null;
   response?: string | null;
   attempts: number;

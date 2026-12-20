@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createWebhook,
   deleteWebhook,
@@ -13,6 +13,7 @@ import {
 } from '@/lib/api/webhooks';
 import { queryKeys } from '@/lib/query-keys';
 import { useAuth } from '@/hooks/useAuth';
+import type { WebhookDelivery, WebhookDeliveryFilters } from '@/types';
 
 export function useWebhooks() {
   const { user } = useAuth();
@@ -24,12 +25,22 @@ export function useWebhooks() {
   });
 }
 
-export function useWebhookDeliveries(webhookId?: string) {
+const SENDING_FOR = 2 * 60_000;
+
+/** Something sent in the last two minutes has no answer yet. */
+const isWaiting = (rows: WebhookDelivery[] = []) =>
+  rows.some((row) => row.outcome === 'sending' && Date.now() - new Date(row.created_at).getTime() < SENDING_FOR);
+
+export function useWebhookDeliveries(filters: WebhookDeliveryFilters) {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: queryKeys.webhooks.deliveries(webhookId),
-    queryFn: () => fetchWebhookDeliveries(webhookId),
+    queryKey: queryKeys.webhooks.deliveries(filters),
+    queryFn: () => fetchWebhookDeliveries(filters),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+    // Quick while an answer is due, slow otherwise, so the list needs no refresh button.
+    refetchInterval: (query) => (query.state.status === 'error' ? false : isWaiting(query.state.data?.data) ? 2_000 : 30_000),
     enabled: Boolean(user?.onboarding_completed),
   });
 }
