@@ -43,10 +43,11 @@ export function DnsRecord({ record }: { record: DomainDnsRecord }) {
       </div>
       {record.note ? <p className="mt-2 text-[12.5px] text-muted-foreground">{record.note}</p> : null}
       <div className="mt-3 space-y-2">
-        <CopyField label="Name" value={record.name} />
+        {/* Host first: most DNS providers add the domain themselves, so pasting the full name doubles it. */}
+        <CopyField label="Host" value={record.host ?? record.name} />
         {record.host && record.host !== record.name ? (
           <p className="text-[12px] text-muted-foreground">
-            DNS host: <span className="font-code">{record.host}</span>
+            Full name: <span className="font-code">{record.name}</span>
           </p>
         ) : null}
         <CopyField label="Value" value={record.value} />
