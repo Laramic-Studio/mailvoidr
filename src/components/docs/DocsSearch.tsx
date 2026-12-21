@@ -3,6 +3,9 @@ import { Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { MENU_PANEL, WELL } from '@/components/avara/styles';
+import { cn } from '@/lib/utils';
+import { ROUND_ICON } from './styles';
 
 export function DocsSearch({ onNavigate }: { onNavigate?: () => void }) {
   const [query, setQuery] = useState('');
@@ -31,7 +34,7 @@ export function DocsSearch({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
       <input
         data-testid="docs-search"
         value={query}
@@ -49,8 +52,8 @@ export function DocsSearch({ onNavigate }: { onNavigate?: () => void }) {
             setOpen(false);
           }
         }}
-        placeholder="Search documentation…"
-        className="w-full bg-card border border-border rounded-md pl-8 pr-3 py-1.5 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary"
+        placeholder="Search the docs"
+        className={cn(WELL, 'h-9 w-full rounded-full pl-9 pr-4 text-[13.5px] outline-none ring-2 ring-transparent transition-shadow duration-300 placeholder:text-muted-foreground focus:ring-ring/30')}
         aria-expanded={open && query.trim().length >= 2}
         aria-controls="docs-search-results"
         role="combobox"
@@ -61,11 +64,11 @@ export function DocsSearch({ onNavigate }: { onNavigate?: () => void }) {
         <div
           id="docs-search-results"
           data-testid="docs-search-results"
-          className="absolute top-full left-0 right-0 z-50 mt-1 max-h-80 overflow-y-auto border border-border bg-card shadow-lg"
+          className={cn(MENU_PANEL, 'absolute left-0 right-0 top-full mt-2 max-h-80 overflow-y-auto p-1.5')}
           role="listbox"
         >
           {results.length === 0 ? (
-            <div className="px-3 py-2.5 text-[13px] text-muted-foreground">No results for “{query.trim()}”</div>
+            <div className="px-3 py-2.5 text-[13.5px] text-muted-foreground">Nothing matches for “{query.trim()}”</div>
           ) : (
             results.map((hit) => (
               <button
@@ -74,10 +77,10 @@ export function DocsSearch({ onNavigate }: { onNavigate?: () => void }) {
                 role="option"
                 data-testid={`docs-search-hit-${hit.href.replace(/[^\w-]+/g, '-')}`}
                 onClick={() => go(hit.href)}
-                className="block w-full border-b border-border px-3 py-2.5 text-left last:border-b-0 hover:bg-accent/40 transition-colors"
+                className="block w-full rounded-[1rem] px-3 py-2.5 text-left outline-none transition-colors hover:bg-foreground/[0.04] focus-visible:bg-foreground/[0.04]"
               >
-                <div className="text-[13px] font-medium">{hit.title}</div>
-                <div className="label-mono mt-0.5">{hit.breadcrumb}</div>
+                <div className="text-[13.5px] font-medium">{hit.title}</div>
+                <div className="mt-0.5 text-[12px] text-muted-foreground">{hit.breadcrumb}</div>
                 <div className="mt-1 text-[12px] text-muted-foreground line-clamp-2">{hit.excerpt}</div>
               </button>
             ))
@@ -95,7 +98,7 @@ export function DocsSearchMobile() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border transition-colors hover:bg-accent md:hidden"
+        className={cn(ROUND_ICON, 'md:hidden')}
         aria-label="Search documentation"
       >
         <Search className="h-3.5 w-3.5" />

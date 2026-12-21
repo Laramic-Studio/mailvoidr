@@ -1,45 +1,50 @@
-import { DocsLayout } from '@/components/layouts/DocsLayout';
-import { CodeBlock } from '@/components/ui/code-block';
-import {
-  DOCS_LANDING,
-  DOCS_LANDING_TILES,
-  DOCS_QUICKSTART_CURL,
-} from '@/content/docs/landing';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { TRAY, WELL } from '@/components/avara/styles';
+import { BODY, SECTION_TITLE } from '@/components/docs/styles';
+import { DocsLayout } from '@/components/layouts/DocsLayout';
+import { CodePanel } from '@/components/avara/CodePanel';
+import { DOCS_LANDING, DOCS_LANDING_TILES, DOCS_QUICKSTART_CURL } from '@/content/docs/landing';
+import { cn } from '@/lib/utils';
 
 export default function DocsLanding() {
   return (
     <DocsLayout>
-      <div>
-        <span className="label-mono">Documentation</span>
-        <h1 className="mt-3 text-5xl tracking-tight font-medium leading-[1]">{DOCS_LANDING.title}</h1>
-        <p className="mt-5 text-lg text-muted-foreground max-w-2xl">{DOCS_LANDING.subtitle}</p>
+      <header>
+        <h1 className="text-balance text-[clamp(2.4rem,4.6vw,3.6rem)] font-normal leading-[1.04] tracking-[-0.04em]">{DOCS_LANDING.title}</h1>
+        <p className="mt-5 max-w-2xl text-pretty text-[17px] leading-relaxed text-muted-foreground">{DOCS_LANDING.subtitle}</p>
+      </header>
 
-        <h2 className="mt-12 text-2xl tracking-tight font-medium">{DOCS_LANDING.quickstartLabel}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{DOCS_LANDING.quickstartNote}</p>
-        <CodeBlock language="bash" filename="request.sh" className="mt-4" code={DOCS_QUICKSTART_CURL} />
+      <section className="mt-14">
+        <h2 className={SECTION_TITLE}>{DOCS_LANDING.quickstartLabel}</h2>
+        <p className={cn('mt-2', BODY)}>{DOCS_LANDING.quickstartNote}</p>
+        <CodePanel language="bash" filename="request.sh" className="mt-5" code={DOCS_QUICKSTART_CURL} />
+      </section>
 
-        {/*
-        SDK install card — restore when packages publish.
-        <div className="mt-10 border border-border bg-card p-6">...</div>
-        <div className="mt-16 grid sm:grid-cols-3 ...">SDK language grid</div>
-        */}
+      {/* SDK install card and language grid: restore when packages publish. */}
 
-        <h2 className="mt-16 text-2xl tracking-tight font-medium">Pick your starting point</h2>
-        <div className="mt-5 grid sm:grid-cols-2 gap-px overflow-hidden rounded-lg bg-border border border-border">
+      <section className="mt-14">
+        <h2 className={SECTION_TITLE}>Pick your starting point</h2>
+        <ul className={cn(TRAY, 'mt-5 grid gap-1 p-2 sm:grid-cols-2')}>
           {DOCS_LANDING_TILES.map((t) => (
-            <Link key={t.title} to={t.to} className="group flex items-start gap-3 bg-card p-5 transition-colors hover:bg-accent">
-              <t.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <div className="min-w-0 flex-1">
-                <h3 className="text-[15px] font-medium leading-tight tracking-tight">{t.title}</h3>
-                <p className="mt-1.5 text-[13px] text-muted-foreground">{t.desc}</p>
-              </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
-            </Link>
+            <li key={t.title}>
+              <Link
+                to={t.to}
+                className="group flex h-full items-start gap-3.5 rounded-[1.25rem] px-4 py-3.5 outline-none transition-colors hover:bg-foreground/[0.04] focus-visible:bg-foreground/[0.04]"
+              >
+                <span className={cn(WELL, 'grid h-8 w-8 shrink-0 place-items-center rounded-full text-primary')}>
+                  <t.icon className="h-3.5 w-3.5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14.5px]">{t.title}</span>
+                  <span className="mt-0.5 block text-[13px] text-muted-foreground">{t.desc}</span>
+                </span>
+                <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+              </Link>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
     </DocsLayout>
   );
 }

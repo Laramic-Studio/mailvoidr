@@ -60,6 +60,7 @@ import Features from "@/pages/marketing/Features";
 import Pricing from "@/pages/marketing/Pricing";
 import Enterprise from "@/pages/marketing/Enterprise";
 import Blog from "@/pages/marketing/Blog";
+import BlogPost from "@/pages/marketing/BlogPost";
 import About from "@/pages/marketing/About";
 import Status from "@/pages/marketing/Status";
 import Contact from "@/pages/marketing/Contact";
@@ -86,7 +87,7 @@ function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/enterprise" element={<Enterprise />} />
           <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/about" element={<About />} />
           <Route path="/status" element={<Status />} />
           <Route path="/contact" element={<Contact />} />

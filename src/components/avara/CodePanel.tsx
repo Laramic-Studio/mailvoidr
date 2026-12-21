@@ -9,6 +9,7 @@ export function CodePanel({
   copyText = code,
   language,
   filename,
+  maxHeight,
   className,
 }: {
   code: string;
@@ -16,6 +17,8 @@ export function CodePanel({
   copyText?: string;
   language: string;
   filename: string;
+  /** Scroll the code past this many pixels. */
+  maxHeight?: number;
   className?: string;
 }) {
   return (
@@ -25,7 +28,7 @@ export function CodePanel({
         <CopyAction text={copyText} label="code" testId="code-copy-btn" />
       </div>
       <div className="[&_.text-sm]:text-[12.5px] [&_code]:font-code [&_pre]:font-code">
-        <CodeRenderer code={code} language={language} bodyClassName="bg-transparent [scrollbar-width:thin]" />
+        <CodeRenderer code={code} language={language} scrollable={maxHeight !== undefined} maxHeight={maxHeight} bodyClassName="bg-transparent [scrollbar-width:thin]" />
       </div>
     </div>
   );
