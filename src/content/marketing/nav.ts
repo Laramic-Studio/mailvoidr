@@ -2,6 +2,7 @@ export const MARKETING_NAV = [
   { to: '/features', label: 'Features' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/docs', label: 'Docs' },
+  { to: '/blog', label: 'Blog' },
   { to: '/about', label: 'About' },
   { to: '/status', label: 'Status' },
 ] as const;
@@ -14,6 +15,7 @@ export const MARKETING_SOCIAL = {
 /** Header links, right-aligned beside the buttons. "Product" opens PRODUCT_MENU. */
 export const MARKETING_HEADER_NAV = [
   { to: '/docs', label: 'Docs' },
+  { to: '/blog', label: 'Blog' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/about', label: 'About' },
 ] as const;

@@ -328,15 +328,6 @@ export const STATUS_INCIDENTS = [
   { id: "inc_02", title: "Webhook deliveries delayed up to 30s", status: "resolved", started: "Feb 17, 09:12 UTC", updated: "Feb 17, 10:01 UTC", severity: "minor" },
   { id: "inc_01", title: "API 5xx errors in us-east-1", status: "resolved", started: "Feb 14, 22:01 UTC", updated: "Feb 14, 22:38 UTC", severity: "major" },
 ];
-
-export const BLOG_POSTS = [
-  { slug: "we-raised-series-b", title: "We raised our Series B to build the email infrastructure layer of the internet", excerpt: "Today, we're announcing $42M led by Greylock to expand Mailvoidr across regions and double down on deliverability research.", author: "Riya Mehta", role: "Co-founder, CEO", date: "Feb 12, 2026", read: "6 min", category: "Company" },
-  { slug: "inbox-rotation", title: "Introducing inbox rotation for QA pipelines", excerpt: "Generate per-test temporary inboxes that auto-expire and auto-forward — without polluting your team's mail.", author: "Marcus Lee", role: "Engineering", date: "Feb 04, 2026", read: "4 min", category: "Product" },
-  { slug: "deliverability-2026", title: "The state of deliverability in 2026", excerpt: "BIMI adoption, AMP for Email, and what Apple Mail's MPP-3 means for your open rate.", author: "Sara Park", role: "Deliverability", date: "Jan 22, 2026", read: "11 min", category: "Engineering" },
-  { slug: "dmarc-policy-guide", title: "A pragmatic guide to ratcheting your DMARC policy", excerpt: "Moving from p=none to p=reject without breaking legitimate mail.", author: "Priya Singh", role: "Solutions", date: "Jan 09, 2026", read: "8 min", category: "Engineering" },
-  { slug: "soc2-typeii", title: "Mailvoidr is SOC 2 Type II certified", excerpt: "Our annual SOC 2 audit completed with zero exceptions. Here's what that means for your team.", author: "Chen Wu", role: "Security", date: "Dec 18, 2025", read: "3 min", category: "Company" },
-];
-
 export const FEATURES_LIST = [
   { icon: "send", title: "Send", desc: "Transactional and bulk email with the lowest p99 latency in the category. Send via API, SMTP, or SDKs." },
   { icon: "flask-conical", title: "Test", desc: "Catch broken templates before customers do. Spam scoring, render previews, and HTML linting on every commit." },

@@ -2,6 +2,10 @@ import type { DashboardDates, WebhookDeliveryFilters } from '@/types';
 
 export const queryKeys = {
   health: ["health"] as const,
+  blog: {
+    all: ["blog"] as const,
+    post: (slug: string) => ["blog", slug] as const,
+  },
   me: ["auth", "me"] as const,
   onboarding: {
     status: ["onboarding", "status"] as const,
