@@ -28,11 +28,11 @@ export const PRODUCT_MENU: ReadonlyArray<{
   desc: string;
   to: string;
 }> = [
-  { icon: 'newsletter', title: 'Newsletters', desc: 'Write to your subscribers. No code needed.', to: '/features#newsletters' },
   { icon: 'send', title: 'App emails', desc: 'Receipts and resets, by API or SMTP.', to: '/features#send' },
   { icon: 'test', title: 'Test inbox', desc: 'See an email before anyone else does.', to: '/features#test' },
   { icon: 'verify', title: 'Your domain', desc: 'Send from your own name, not ours.', to: '/features#domain' },
   { icon: 'observe', title: 'Email logs', desc: 'Follow every email to the inbox.', to: '/features#logs' },
+  { icon: 'newsletter', title: 'Newsletters', desc: 'Write to your subscribers. No code needed.', to: '/features#newsletters' },
   { icon: 'team', title: 'Teams', desc: 'Choose who can see and change what.', to: '/features#team' },
   { icon: 'agent', title: 'AI assistants', desc: 'Ask Claude or ChatGPT about your emails.', to: '/docs/ai-agents' },
 ];

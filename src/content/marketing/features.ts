@@ -48,28 +48,13 @@ export interface FeatureGroup {
 export const FEATURES_HERO = {
   title: 'Everything you can do with Mailvoidr',
   subtitle:
-    "Newsletters for people who don't write code, app emails for people who do. Both live in the same workspace, so you can start with one and add the other later.",
+    "Send from the dashboard without writing code, or from your app with an API. It all lives in one workspace, with a record of every email.",
   primaryCta: 'Start sending free',
   secondaryCta: 'See pricing',
   note: `${FREE_SENDS_PER_MONTH} emails free every month. No card required.`,
 } as const;
 
 export const FEATURE_GROUPS: FeatureGroup[] = [
-  {
-    id: 'newsletters',
-    title: 'Newsletters',
-    subtitle: 'Collect subscribers, write to them and see how each email did. All from the dashboard.',
-    note: "Free for up to 3,000 subscribers. Newsletters don't use up your monthly emails.",
-    features: [
-      { icon: 'list', title: 'Subscriber lists', body: 'Keep your subscribers in lists. Add people one by one, import a file, or let them sign up.' },
-      { icon: 'form', title: 'Sign-up forms', body: 'Put a form on your site or share its link. New people confirm their address before they join.' },
-      { icon: 'pen', title: 'Write and send', body: 'Write your email in the dashboard and choose which list gets it. No code needed.' },
-      { icon: 'clock', title: 'Send it later', body: 'Pick a day and time, and it goes out on its own.' },
-      { icon: 'split', title: 'Test two subject lines', body: 'Send two versions to a small part of your list first. The one more people open goes to everyone else.' },
-      { icon: 'chart', title: 'See how it did', body: 'How many people opened, clicked and unsubscribed, for every newsletter you send.' },
-      { icon: 'door', title: 'Unsubscribe built in', body: 'Every newsletter has an unsubscribe link, and people who use it come off your list straight away.' },
-    ],
-  },
   {
     id: 'app-emails',
     title: 'App emails',
@@ -83,6 +68,21 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { icon: 'bell', title: 'Updates for your app', body: 'We tell your app the moment an email is delivered, opened or bounced.', plan: 'Lite and up' },
       { icon: 'pointer', title: 'Open and click tracking', body: 'Find out who opened an email and which links they clicked.', plan: 'Lite and up' },
       { icon: 'key', title: 'API keys', body: 'Make a separate key for each app, and switch one off at once if it leaks.' },
+    ],
+  },
+  {
+    id: 'newsletters',
+    title: 'Newsletters',
+    subtitle: 'Collect subscribers, write to them and see how each email did. All from the dashboard.',
+    note: "Free for up to 3,000 subscribers. Newsletters don't use up your monthly emails.",
+    features: [
+      { icon: 'list', title: 'Subscriber lists', body: 'Keep your subscribers in lists. Add people one by one, import a file, or let them sign up.' },
+      { icon: 'form', title: 'Sign-up forms', body: 'Put a form on your site or share its link. New people confirm their address before they join.' },
+      { icon: 'pen', title: 'Write and send', body: 'Write your email in the dashboard and choose which list gets it. No code needed.' },
+      { icon: 'clock', title: 'Send it later', body: 'Pick a day and time, and it goes out on its own.' },
+      { icon: 'split', title: 'Test two subject lines', body: 'Send two versions to a small part of your list first. The one more people open goes to everyone else.' },
+      { icon: 'chart', title: 'See how it did', body: 'How many people opened, clicked and unsubscribed, for every newsletter you send.' },
+      { icon: 'door', title: 'Unsubscribe built in', body: 'Every newsletter has an unsubscribe link, and people who use it come off your list straight away.' },
     ],
   },
   {

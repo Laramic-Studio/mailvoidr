@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export function ProductMenu() {
   const [open, setOpen] = useState(false);
   const [top, setTop] = useState(72);
-  const [preview, setPreview] = useState<ProductMenuIcon>("newsletter");
+  const [preview, setPreview] = useState<ProductMenuIcon>("send");
   const root = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const { pathname, hash } = useLocation();

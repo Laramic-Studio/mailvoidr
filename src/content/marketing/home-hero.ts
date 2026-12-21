@@ -2,9 +2,9 @@ import { FREE_SENDS_PER_MONTH } from './home';
 
 /** Homepage hero: the message in the middle, one email's whole journey drawn below it. */
 export const HOME_HERO_COPY = {
-  title: 'Send newsletters and app emails from one place',
+  title: 'Write, test and send every email from one place',
   subtitle:
-    'Write to your subscribers without touching code, or connect your app to send receipts and password resets. Either way, you can see what happened to every email.',
+    'Receipts, password resets, welcome emails and updates to your list. Send them from the dashboard or from your own code, and see what happened to every one.',
   primaryCta: 'Start sending free',
   secondaryCta: 'See how it works',
   note: `${FREE_SENDS_PER_MONTH} emails free every month. No card required.`,

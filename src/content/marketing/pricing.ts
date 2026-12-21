@@ -2,7 +2,7 @@
 export const PRICING_HERO = {
   title: 'Start free. Pay as you grow.',
   subtitle:
-    "Newsletters come with every plan. For app emails, you pay for how many you send each month. Pay in dollars, or in Naira with your local card.",
+    "Every plan comes with a number of emails each month. Pay in dollars, or in Naira with your local card.",
   note: '3,000 emails free every month. No card required.',
 } as const;
 

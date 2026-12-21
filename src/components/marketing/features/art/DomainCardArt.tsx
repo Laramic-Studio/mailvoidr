@@ -18,7 +18,7 @@ export function DomainCardArt({ on }: { on: boolean }) {
           {on ? "Ready to send" : "Checking"}
         </span>
       </div>
-      <p className="mb-5 mt-1 text-[12.5px] text-muted-foreground">Used by your newsletters and your app.</p>
+      <p className="mb-5 mt-1 text-[12.5px] text-muted-foreground">Used by every email you send.</p>
       <DomainArt on={on} />
     </div>
   );

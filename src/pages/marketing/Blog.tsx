@@ -10,7 +10,7 @@ export default function Blog() {
         <div className="mx-auto max-w-[900px] text-center">
           <RevealText as="h1" onMount className="text-balance text-[clamp(2.6rem,5.4vw,4.6rem)] font-normal leading-[1.04] tracking-[-0.04em]" text="Guides and news" />
           <p className="mx-auto mt-6 max-w-[34rem] text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[18px]">
-            Step-by-step help with newsletters, your domain, your team and sending from your app.
+            Step-by-step help with sending, your domain, your team and your list.
           </p>
         </div>
       </section>

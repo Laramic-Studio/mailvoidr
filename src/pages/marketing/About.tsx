@@ -1,9 +1,9 @@
 import { MarketingLayout } from "@/components/layouts/MarketingLayout";
-import { AboutFocus } from "@/components/marketing/about/AboutFocus";
 import { AboutHero } from "@/components/marketing/about/AboutHero";
+import { AboutStatement } from "@/components/marketing/about/AboutStatement";
 import { AboutStory } from "@/components/marketing/about/AboutStory";
-import { AboutToday } from "@/components/marketing/about/AboutToday";
-import { SimpleCta } from "@/components/marketing/SimpleCta";
+import { AboutValues } from "@/components/marketing/about/AboutValues";
+import { ClosingCta } from "@/components/marketing/ClosingCta";
 import { useScrollTriggerRefresh } from "@/components/marketing/landing/useScrollTriggerRefresh";
 import { ABOUT_CTA } from "@/content/marketing/about";
 
@@ -13,10 +13,10 @@ export default function About() {
   return (
     <MarketingLayout immersive>
       <AboutHero />
+      <AboutStatement />
       <AboutStory />
-      <AboutToday />
-      <AboutFocus />
-      <SimpleCta testId="about-cta" title={ABOUT_CTA.title} note={ABOUT_CTA.note} secondary={{ to: "/contact", label: "Contact us" }} />
+      <AboutValues />
+      <ClosingCta testId="about-cta" title={ABOUT_CTA.title} />
     </MarketingLayout>
   );
 }

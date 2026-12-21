@@ -9,7 +9,7 @@ import { useScrollTriggerRefresh } from "@/components/marketing/landing/useScrol
 import { FEATURE_GROUPS, FEATURES_CTA } from "@/content/marketing/features";
 
 /** The picture beside each group, in FEATURE_GROUPS order. */
-const ART = [NewsletterArt, AppEmailArt, DomainCardArt];
+const ART = [AppEmailArt, NewsletterArt, DomainCardArt];
 
 export default function Features() {
   useScrollTriggerRefresh();

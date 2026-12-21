@@ -22,7 +22,7 @@ const Footer = ({
       <div className="mx-auto flex max-w-[1400px] flex-col items-center px-5 pt-20 text-center md:px-10 md:pt-24">
         <Logo className="text-lg" />
         <p className="mt-4 max-w-[44ch] text-[14.5px] leading-relaxed text-muted-foreground">
-          Newsletters and app emails from one place, with a record of what
+          Every email you send in one place, with a record of what
           happened to every one.
         </p>
 

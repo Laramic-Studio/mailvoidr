@@ -18,7 +18,7 @@ const CHANNELS = [
 ] as const;
 
 const SELF_SERVE = [
-  { to: "/docs", title: "Read the guides", body: "Step-by-step help, from your first newsletter to the API." },
+  { to: "/docs", title: "Read the guides", body: "Step-by-step help, from your first email to the API." },
   { to: "/pricing", title: "See pricing", body: "Every plan, in dollars or Naira." },
   { to: "/status", title: "Check if something is down", body: "Whether Mailvoidr is working right now." },
 ] as const;
@@ -147,7 +147,7 @@ export default function Contact() {
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field label="Email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
-                  <Field label="Company or newsletter" name="company" autoComplete="organization" />
+                  <Field label="Company or project" name="company" autoComplete="organization" />
                 </div>
                 <div>
                   <p className="mb-1.5 px-1 text-[13px]">How many emails do you send a month?</p>

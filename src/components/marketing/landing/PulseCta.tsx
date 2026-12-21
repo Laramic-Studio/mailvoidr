@@ -30,7 +30,7 @@ export function PulseCta() {
           <span className="sr-only">{FREE_SENDS_PER_MONTH} </span>emails free every month. Start today.
         </h2>
         <p className="mx-auto mt-4 max-w-[34rem] text-pretty text-[16px] leading-relaxed text-muted-foreground">
-          Newsletters are free too, for up to 3,000 subscribers, and they don't use up your emails. No card required.
+          The test inbox, your own domain and a record of every email come with it. No card required.
         </p>
 
         {/* the line the pulse runs along, broken by the buttons */}

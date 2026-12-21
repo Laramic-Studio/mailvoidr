@@ -93,7 +93,7 @@ export default function Login() {
     <AuthLayout>
       <div>
         <h1>Welcome back</h1>
-        <p className="mt-2">Sign in to send your emails and newsletters.</p>
+        <p className="mt-2">Sign in to your workspace.</p>
       </div>
       <div className="mt-8 space-y-2.5">
         <SocialBtn

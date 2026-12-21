@@ -5,7 +5,7 @@ import { AgentChat } from "./agent/AgentChat";
 import { Reveal } from "./RevealText";
 import { SectionHeading } from "./SectionHeading";
 
-const LIMITS = ["It can't delete anything", "Newsletters stay drafts until you send them", "Real emails wait for your OK"];
+const LIMITS = ["It can't delete anything", "Campaigns stay drafts until you send them", "Real emails wait for your OK"];
 
 /** Asking about your email in plain words, from an assistant people already use. */
 export function AgentShowcase() {
@@ -14,7 +14,7 @@ export function AgentShowcase() {
       <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
         <div>
           <SectionHeading title="Just ask how your email went.">
-            Connect Claude, ChatGPT or Cursor to your workspace. It can look up an email, test one, or draft your next newsletter.
+            Connect Claude, ChatGPT or Cursor to your workspace. It can look up an email, test one, or draft your next campaign.
           </SectionHeading>
           <Reveal delay={0.15} y={14}>
             <ul className="mt-8 space-y-3">

@@ -1,96 +1,114 @@
 import { useRef } from "react";
-import { RevealText, SectionLabel } from "@/components/marketing/landing/RevealText";
+import { Check } from "lucide-react";
+import { TRAY, WELL } from "@/components/avara/styles";
+import { SectionHeading } from "@/components/marketing/landing/SectionHeading";
 import { useInView } from "@/components/marketing/landing/useInView";
 import { ABOUT_STORY } from "@/content/marketing/about";
 import { cn } from "@/lib/utils";
 
-const H2 = "font-sora text-[clamp(2.1rem,3.8vw,3.4rem)] font-medium leading-[1.04] tracking-[-0.045em]";
-const rise = (on: boolean) => cn("transition-[opacity,transform] duration-700 ease-out", on ? "opacity-100" : "translate-y-3 opacity-0");
+const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const wait = (ms: number) => ({ transitionDelay: `${ms}ms` });
 
-/** Four dashed lines, one from the middle of each tool, meeting at the answer below. */
-function Converge({ on }: { on: boolean }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 100 60"
-      preserveAspectRatio="none"
-      className="hidden h-20 w-full text-primary/60 transition-[clip-path] duration-1000 ease-out lg:block"
-      style={{ clipPath: on ? "inset(0 0 0 0)" : "inset(0 0 100% 0)", ...wait(900) }}
-    >
-      {[12.5, 37.5, 62.5, 87.5].map((x) => (
-        <path
-          key={x}
-          d={`M${x},0 C${x},40 50,20 50,60`}
-          fill="none"
-          stroke="currentColor"
-          strokeDasharray="3 4"
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-    </svg>
-  );
-}
+/** When the answer arrives, after the four tools have had their say. */
+const ANSWER_AT = 4 * 160 + 700;
 
-function Tools({ on }: { on: boolean }) {
+/** The four places we used to look. They fade back once one place answers. */
+function Before({ on }: { on: boolean }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {ABOUT_STORY.tools.map((tool, i) => (
-        <li key={tool.name} className={cn("rounded-xl border border-dashed border-white/15 p-5", rise(on))} style={wait(150 + i * 140)}>
-          <p className="text-[13px] text-white/45">{tool.name}</p>
-          <p className="mt-3 text-[15.5px] leading-snug text-white/85">{tool.answer}</p>
+    <ul className="grid gap-2 sm:grid-cols-2">
+      {ABOUT_STORY.before.map((tool, i) => (
+        <li
+          key={tool.name}
+          className={cn(
+            WELL,
+            "rounded-[1.25rem] px-4 py-3.5 transition-[opacity,transform] duration-700",
+            EASE,
+            on ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
+          )}
+          style={wait(150 + i * 160)}
+        >
+          <p className="text-[12.5px] text-muted-foreground">{tool.name}</p>
+          <p className="mt-1 text-[14.5px] leading-snug">{tool.answer}</p>
         </li>
       ))}
     </ul>
   );
 }
 
-function Answer({ on }: { on: boolean }) {
+/** One email's trip, each step lighting up in turn. */
+function Steps({ on }: { on: boolean }) {
   return (
-    <div className={cn("mt-3 rounded-xl border border-primary/40 bg-[#161616] p-6 md:p-8 lg:mt-0", rise(on))} style={wait(1500)}>
-      <p className="text-[13px] text-primary">MailVoidr</p>
-      <p className="mt-2 font-sora text-[clamp(1.5rem,2.4vw,2.1rem)] font-medium leading-tight tracking-[-0.035em]">{ABOUT_STORY.answer}</p>
-      <ol className="mt-8 grid gap-y-5 sm:grid-cols-4">
-        {ABOUT_STORY.timeline.map((step, i) => (
-          <li key={step.event} className={cn("relative pl-6 sm:pl-0 sm:pt-6", rise(on))} style={wait(1800 + i * 180)}>
-            {i < ABOUT_STORY.timeline.length - 1 ? (
-              <span aria-hidden className="absolute -bottom-5 left-1 top-2 w-px bg-primary/30 sm:bottom-auto sm:left-0 sm:top-1 sm:h-px sm:w-full" />
-            ) : null}
-            <span aria-hidden className="absolute left-0 top-1.5 h-[9px] w-[9px] rounded-full bg-primary sm:top-0" />
-            <p className="text-[15px] font-medium">{step.event}</p>
-            <p className="mt-1 text-[13px] text-white/55">{step.note}</p>
-            <p className="mt-1 font-code text-[12px] text-white/45">{step.time}</p>
+    <ol className="mt-6 grid gap-x-3 gap-y-4 sm:grid-cols-4">
+      {ABOUT_STORY.steps.map((step, i) => {
+        const at = ANSWER_AT + 350 + i * 320;
+        const last = i === ABOUT_STORY.steps.length - 1;
+        return (
+          <li key={step.label} className="relative pl-9 sm:pl-0 sm:pt-10">
+            {!last && (
+              <span aria-hidden className="absolute bottom-[-1rem] left-[13px] top-7 w-px bg-foreground/[0.08] sm:bottom-auto sm:left-7 sm:right-[-0.75rem] sm:top-[13px] sm:h-px sm:w-auto">
+                <span
+                  className={cn("block h-full w-full origin-top bg-primary transition-transform duration-500 sm:origin-left", EASE, on ? "scale-100" : "scale-0")}
+                  style={wait(at + 200)}
+                />
+              </span>
+            )}
+            <span
+              aria-hidden
+              className={cn(
+                "absolute left-0 top-0 grid h-[27px] w-[27px] place-items-center rounded-full transition-colors duration-500",
+                on ? "bg-primary text-primary-foreground" : "bg-foreground/[0.07] text-transparent",
+              )}
+              style={wait(at)}
+            >
+              <Check className="h-3.5 w-3.5" strokeWidth={2.4} />
+            </span>
+            <p className="flex items-center gap-2 text-[14.5px] font-medium">
+              {step.label}
+              {"paid" in step && <span className="text-[11.5px] font-normal text-muted-foreground">Lite and up</span>}
+            </p>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">{step.note}</p>
           </li>
-        ))}
-      </ol>
-    </div>
+        );
+      })}
+    </ol>
   );
 }
 
+/** Why Mailvoidr exists: a question four tools couldn't answer, answered from one place. */
 export function AboutStory() {
   const ref = useRef<HTMLDivElement>(null);
-  const on = useInView(ref, { threshold: 0.2 });
+  const on = useInView(ref, { threshold: 0.3 });
 
   return (
-    <section data-testid="about-why" className="relative px-5 py-20 text-white md:px-10 md:py-28">
-      <div className="mx-auto max-w-[1400px]">
-        <SectionLabel>{ABOUT_STORY.eyebrow}</SectionLabel>
-        <div className="mt-4 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-          <h2 className={H2}>
-            {ABOUT_STORY.title.map((line, i) => (
-              <RevealText key={line} as="span" delay={i * 0.12} className="block" text={line} />
-            ))}
-          </h2>
-          <p className="max-w-md text-[15px] leading-relaxed text-white/55 lg:justify-self-end">{ABOUT_STORY.body}</p>
+    <section data-testid="about-why" className="px-5 py-16 md:px-10 md:py-24">
+      <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <SectionHeading title={ABOUT_STORY.title}>{ABOUT_STORY.body}</SectionHeading>
         </div>
-        <div ref={ref} className="mt-14">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <p className="text-[18px] font-medium tracking-[-0.01em]">“{ABOUT_STORY.question}”</p>
-            <p className="text-[13px] text-white/45">Example email</p>
+
+        <div ref={ref} className={cn(TRAY, "p-3 sm:p-4")}>
+          <div className="px-2 pb-4 pt-2 sm:px-3">
+            <p className="text-[12.5px] text-muted-foreground">The question</p>
+            <p className="mt-1 text-[19px] tracking-[-0.01em]">“{ABOUT_STORY.question}”</p>
           </div>
-          <Tools on={on} />
-          <Converge on={on} />
-          <Answer on={on} />
+
+          <div className={cn("transition-opacity duration-700", on ? "opacity-45" : "opacity-100")} style={wait(ANSWER_AT)}>
+            <Before on={on} />
+          </div>
+
+          <div
+            className={cn(
+              "mt-2 rounded-[1.25rem] px-4 py-5 ring-1 ring-primary/25 transition-[opacity,transform] duration-700 sm:px-5",
+              EASE,
+              on ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
+            )}
+            style={wait(ANSWER_AT)}
+          >
+            <p className="text-[12.5px] text-primary">{ABOUT_STORY.answerLabel}</p>
+            <p className="mt-1 text-[clamp(1.35rem,2.2vw,1.75rem)] leading-tight tracking-[-0.03em]">{ABOUT_STORY.answer}</p>
+            <Steps on={on} />
+          </div>
+          <p className="px-3 pb-1 pt-3 text-[12px] text-muted-foreground">{ABOUT_STORY.footnote}</p>
         </div>
       </div>
     </section>

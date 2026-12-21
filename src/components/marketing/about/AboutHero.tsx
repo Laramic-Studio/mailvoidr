@@ -1,18 +1,38 @@
-import { RevealText, SectionLabel } from "@/components/marketing/landing/RevealText";
+import { motion, useReducedMotion } from "framer-motion";
+import { MarketingButton } from "@/components/marketing/MarketingButton";
 import { ABOUT_HERO } from "@/content/marketing/about";
 
+const rise = (i: number) => ({
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0 },
+  transition: { delay: 0.1 + i * 0.08, duration: 0.8, ease: [0.22, 1, 0.36, 1] as const },
+});
+
+/** What Mailvoidr is, in one line, then the way in. */
 export function AboutHero() {
+  const still = useReducedMotion();
+  const fade = (i: number) => (still ? {} : rise(i));
+
   return (
-    <section data-testid="about-hero" className="relative px-5 pb-16 pt-36 text-white md:px-10 md:pt-44">
-      <div className="mx-auto grid max-w-[1400px] gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-        <div>
-          <SectionLabel>{ABOUT_HERO.eyebrow}</SectionLabel>
-          <h1 className="mt-6 font-sora text-[clamp(2.5rem,5.2vw,4.25rem)] font-medium leading-[1.04] tracking-[-0.045em]">
-            <RevealText as="span" onMount delay={0.05} className="block" text={ABOUT_HERO.title} />
-            <RevealText as="span" onMount delay={0.2} className="block text-white/40" text={ABOUT_HERO.titleMuted} />
-          </h1>
-        </div>
-        <p className="max-w-md text-[16px] leading-relaxed text-white/55 lg:justify-self-end">{ABOUT_HERO.body}</p>
+    <section data-testid="about-hero" className="px-5 pb-12 pt-[138px] md:px-10 md:pb-16 md:pt-[154px]">
+      <div className="mx-auto max-w-[900px] text-center">
+        <motion.h1 {...fade(0)} className="mx-auto max-w-[16ch] text-balance text-[clamp(2.5rem,5vw,4.2rem)] font-normal leading-[1.04] tracking-[-0.04em]">
+          {ABOUT_HERO.title}
+        </motion.h1>
+        <motion.p {...fade(1)} className="mx-auto mt-6 max-w-[38rem] text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[18px]">
+          {ABOUT_HERO.subtitle}
+        </motion.p>
+        <motion.div {...fade(2)} className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+          <MarketingButton to="/register" size="lg" data-testid="about-cta-primary">
+            {ABOUT_HERO.primaryCta}
+          </MarketingButton>
+          <MarketingButton to="/features" variant="secondary" size="lg">
+            {ABOUT_HERO.secondaryCta}
+          </MarketingButton>
+        </motion.div>
+        <motion.p {...fade(3)} className="mt-4 text-[13px] text-muted-foreground">
+          {ABOUT_HERO.note}
+        </motion.p>
       </div>
     </section>
   );
