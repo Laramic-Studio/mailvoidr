@@ -7,6 +7,10 @@
     <meta name="theme-color" content="#000000" />
     <meta name="application-name" content="Mailvoidr" />
 
+    <!-- Each page's text is built into #seo-page for crawlers without JavaScript. With JavaScript, hide it: the app draws the page. -->
+    <script>document.documentElement.classList.add("js")</script>
+    <style>.js #seo-page{display:none}</style>
+
     <!-- Title, description and share tags. scripts/seo-build.mjs rewrites this block for each page at build time. -->
     <!-- seo:start -->
     <title>Mailvoidr | Write, test and send every email in one place</title>
