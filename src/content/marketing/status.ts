@@ -1,31 +1,34 @@
-export type StatusComponentId = 'api' | 'dashboard' | 'newsletters' | 'sandbox-smtp' | 'live-smtp' | 'webhooks';
+import type { IncidentStatus, ServiceHealth } from '@/types/status';
 
-export interface StatusComponent {
-  id: StatusComponentId;
-  name: string;
-  desc: string;
-  /** When true, the SPA probes this component on load. */
-  monitored: boolean;
-}
-
-export const STATUS_HERO = {
-  up: 'Mailvoidr is working',
-  down: "We can't reach Mailvoidr",
-  checking: 'Checking…',
-  subtitle:
-    'Your browser checks our API when this page opens. The other parts below have no automatic check yet. If one of them has a problem, we post it here.',
+export const STATUS_HEADLINE: Record<ServiceHealth | 'unreachable', string> = {
+  operational: 'Everything is working',
+  degraded: 'Some things are slow or partly down',
+  down: 'Some things are not working',
+  unknown: 'Checking…',
+  unreachable: "We can't reach Mailvoidr",
 };
 
-export const STATUS_COMPONENTS: StatusComponent[] = [
-  { id: 'api', name: 'API', desc: 'Sign-in, sending from your app, domains and app updates', monitored: true },
-  { id: 'dashboard', name: 'Dashboard', desc: 'Writing emails, history, reports and settings', monitored: false },
-  { id: 'newsletters', name: 'Newsletters', desc: 'Sending newsletters and collecting sign-ups', monitored: false },
-  { id: 'sandbox-smtp', name: 'Test inbox', desc: 'Catching test emails before they reach anyone', monitored: false },
-  { id: 'live-smtp', name: 'Sending over SMTP', desc: 'Emails your app sends with SMTP settings', monitored: false },
-  { id: 'webhooks', name: 'Updates for your app', desc: 'Telling your app when an email is delivered or opened', monitored: false },
-];
+export const STATUS_SUBTITLE = {
+  normal: 'We check every part of Mailvoidr every minute. This page updates on its own.',
+  unreachable: 'This page could not get an answer from us. If it keeps happening, email us and we will look into it.',
+};
+
+export const HEALTH_LABEL: Record<ServiceHealth, string> = {
+  operational: 'Working',
+  degraded: 'Slow or partly down',
+  down: 'Not working',
+  unknown: 'No data yet',
+};
+
+export const INCIDENT_STATUS_LABEL: Record<IncidentStatus, string> = {
+  investigating: 'Investigating',
+  identified: 'Cause found',
+  monitoring: 'Fixed, watching',
+  resolved: 'Resolved',
+};
 
 export const STATUS_INCIDENTS = {
-  title: 'Past problems',
-  empty: "Nothing posted. When something goes wrong, we'll post updates here.",
+  activeTitle: 'Happening now',
+  pastTitle: 'Past problems',
+  empty: 'No problems in the last 90 days.',
 };
