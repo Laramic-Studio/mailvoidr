@@ -29,6 +29,10 @@ const Footer = ({
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[13px] text-muted-foreground">
           <span>© {new Date().getFullYear()} Mailvoidr</span>
           <span aria-hidden>·</span>
+          <Link to="/changelog" className="transition-colors hover:text-foreground">
+            What&apos;s new
+          </Link>
+          <span aria-hidden>·</span>
           <Link 
             to="/privacy"
             className="transition-colors hover:text-foreground"
