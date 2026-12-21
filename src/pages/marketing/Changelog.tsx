@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { MarketingLayout } from "@/components/layouts/MarketingLayout";
 import { ClosingCta } from "@/components/marketing/ClosingCta";
 import { Reveal, RevealText } from "@/components/marketing/landing/RevealText";
@@ -68,9 +67,6 @@ function Entry({ entry }: { entry: ChangelogEntry }) {
 }
 
 export default function Changelog() {
-  useEffect(() => {
-    document.title = "What's new · Mailvoidr";
-  }, []);
 
   return (
     <MarketingLayout immersive>

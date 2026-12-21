@@ -56,6 +56,7 @@ npm ci --no-audit --no-fund --loglevel=error --legacy-peer-deps
 step "Building"
 rm -rf dist.new
 npx vite build --outDir dist.new --emptyOutDir
+node scripts/seo-build.mjs dist.new
 [ -f dist.new/index.html ] || { echo "Build finished but dist.new/index.html is missing." >&2; false; }
 
 step "Publishing"

@@ -5,6 +5,8 @@ import { EmptyState } from "@/components/EmptyState";
 import { QueryErrorState } from "@/components/QueryErrorState";
 import { getApiErrorStatus } from "@/lib/api";
 import { blogMeta } from "@/lib/blog-format";
+import { applyPageMeta, setStructuredData } from "@/lib/seo";
+import { absoluteUrl, SITE_NAME } from "@/content/seo";
 import type { BlogPost } from "@/types/blog";
 import { BlogBody } from "./BlogBody";
 import { BlogThumb } from "./BlogThumb";
@@ -14,7 +16,28 @@ export function BlogArticle({ query }: { query: UseQueryResult<BlogPost> }) {
   const { data: post, isLoading, error, refetch, isRefetching } = query;
 
   useEffect(() => {
-    if (post) document.title = `${post.title} · Mailvoidr`;
+    if (!post) return;
+    const path = `/blog/${post.slug}`;
+    applyPageMeta({
+      path,
+      title: `${post.title} | ${SITE_NAME}`,
+      description: post.excerpt,
+      image: post.cover_url ?? undefined,
+      type: "article",
+      publishedAt: post.published_at,
+    });
+    setStructuredData({
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.excerpt,
+      ...(post.cover_url ? { image: post.cover_url } : {}),
+      ...(post.published_at ? { datePublished: post.published_at } : {}),
+      author: post.author ? { "@type": "Person", name: post.author } : { "@type": "Organization", name: SITE_NAME },
+      publisher: { "@type": "Organization", name: SITE_NAME },
+      mainEntityOfPage: absoluteUrl(path),
+    });
+    return () => setStructuredData(null);
   }, [post]);
 
   if (isLoading) {

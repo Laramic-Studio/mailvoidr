@@ -1,6 +1,7 @@
 import "@/App.css";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { RouteMeta } from "@/components/RouteMeta";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
 import { GuestLayout, OnboardingLayout, ProtectedLayout } from "@/routes/guards";
@@ -84,6 +85,7 @@ function App() {
     <div className="App">
       <BrowserRouter>
         <ScrollToTop />
+        <RouteMeta />
         <Routes>
           {/* Public — no auth required */}
           <Route path="/" element={<MarketingHome />} />

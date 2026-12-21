@@ -80,7 +80,7 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/seo-build.mjs",
     "typecheck": "tsc --noEmit",
     "typecheck:all": "tsc --noEmit",
     "preview": "vite preview",

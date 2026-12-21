@@ -1,5 +1,4 @@
 import { RefreshCw } from "lucide-react";
-import { useEffect } from "react";
 import { MarketingLayout } from "@/components/layouts/MarketingLayout";
 import { TRAY, WELL } from "@/components/avara/styles";
 import { ClosingCta } from "@/components/marketing/ClosingCta";
@@ -55,9 +54,6 @@ export default function Status() {
   const { data, isLoading, isError, refetch, isFetching } = useStatus();
   const state: PageState = isLoading ? "unknown" : isError || !data ? "unreachable" : data.status;
 
-  useEffect(() => {
-    document.title = "Status · Mailvoidr";
-  }, []);
 
   return (
     <MarketingLayout immersive>
