@@ -58,7 +58,9 @@ async function withViteModules(fn) {
     server: { middlewareMode: true, hmr: false, watch: null },
     appType: 'custom',
     // Load packages' ESM builds (react-router-dom's CommonJS build hides its named exports).
-    ssr: { resolve: { externalConditions: ['module-sync'] } },
+    // gsap ships ES modules without "type": "module", which older Node (20) can't load
+    // on its own, so Vite transforms it instead.
+    ssr: { resolve: { externalConditions: ['module-sync'] }, noExternal: ['gsap'] },
   });
   try {
     return await fn((file) => server.ssrLoadModule(file));
