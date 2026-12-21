@@ -1,6 +1,7 @@
 import "@/App.css";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { ScrollToTop } from "@/components/ScrollToTop";
 
 import { GuestLayout, OnboardingLayout, ProtectedLayout } from "@/routes/guards";
 
@@ -62,6 +63,7 @@ import Enterprise from "@/pages/marketing/Enterprise";
 import Blog from "@/pages/marketing/Blog";
 import BlogPost from "@/pages/marketing/BlogPost";
 import About from "@/pages/marketing/About";
+import Careers from "@/pages/marketing/Careers";
 import Changelog from "@/pages/marketing/Changelog";
 import Status from "@/pages/marketing/Status";
 import Contact from "@/pages/marketing/Contact";
@@ -81,6 +83,7 @@ function App() {
   return (
     <div className="App">
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           {/* Public — no auth required */}
           <Route path="/" element={<MarketingHome />} />
@@ -90,6 +93,7 @@ function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/about" element={<About />} />
+          <Route path="/careers" element={<Careers />} />
           <Route path="/changelog" element={<Changelog />} />
           <Route path="/status" element={<Status />} />
           <Route path="/contact" element={<Contact />} />
