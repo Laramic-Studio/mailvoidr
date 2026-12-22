@@ -13,8 +13,8 @@ import { cn } from '@/lib/utils';
 const WORKED = { label: 'Worked', dot: 'bg-primary' };
 const FAILED = { label: 'Failed', dot: 'bg-rose-700 dark:bg-rose-600' };
 const PARTS = [
-  { key: 'worked' as const, className: 'text-primary' },
-  { key: 'errors' as const, className: 'text-rose-700 dark:text-rose-600' },
+  { key: 'worked' as const, color: { light: 'hsl(var(--primary))' } },
+  { key: 'errors' as const, color: { light: '#be123c', dark: '#e11d48' } },
 ];
 const RIGHT = 'text-right tabular-nums';
 

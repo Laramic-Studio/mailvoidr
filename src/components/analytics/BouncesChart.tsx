@@ -8,8 +8,8 @@ import { chartPoints, periodWords } from '@/lib/overview';
 import type { AnalyticsOverviewResponse, AnalyticsVolumePoint } from '@/types';
 
 const PARTS = [
-  { key: 'bounced' as const, className: 'text-amber-600 dark:text-amber-500' },
-  { key: 'failed' as const, className: 'text-rose-700 dark:text-rose-600' },
+  { key: 'bounced' as const, color: { light: '#d97706', dark: '#f59e0b' } },
+  { key: 'failed' as const, color: { light: '#be123c', dark: '#e11d48' } },
 ];
 
 const rows = (point: AnalyticsVolumePoint) => [

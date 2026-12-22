@@ -1,9 +1,16 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useMemo } from "react";
+import { EChartsBarChart, type ChartConfig } from "@/components/evilcharts/charts/echarts-bar-chart";
 import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
-import { AXIS } from "./chart-axis";
-import { TrendTooltip, type TooltipRow } from "./TrendTooltip";
+import { trendTooltipOption } from "./chart-tooltip";
+import type { TooltipRow } from "./TrendTooltip";
 
-/** Parts of a total over time, stacked from the bottom up. `className` sets each part's fill. */
+/** A part's colour in light and dark mode: any CSS colour, including `hsl(var(--primary))`. */
+export interface PartColor {
+  light: string;
+  dark?: string;
+}
+
+/** Parts of a total over time, stacked from the bottom up. */
 export function StackedBars<T extends { label: string }>({
   points,
   parts,
@@ -11,30 +18,40 @@ export function StackedBars<T extends { label: string }>({
   summary,
 }: {
   points: T[];
-  parts: { key: keyof T & string; className: string }[];
+  parts: { key: keyof T & string; color: PartColor }[];
   tooltipRows: (point: NoInfer<T>) => TooltipRow[];
   /** What the chart shows, in words, for screen readers. */
   summary: string;
 }) {
+  const config = useMemo<ChartConfig>(
+    () =>
+      Object.fromEntries(
+        parts.map(({ key, color }) => [key, { label: key, colors: { light: [color.light], dark: [color.dark ?? color.light] } }]),
+      ),
+    [parts],
+  );
+
+  const chartOptions = useMemo(() => ({ tooltip: trendTooltipOption(points, tooltipRows, "shadow") }), [points, tooltipRows]);
+
   return (
     <div role="img" aria-label={summary} className="h-full w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={points} margin={{ left: 0, right: 12, top: 12, bottom: 0 }} barCategoryGap="28%">
-          <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.7} vertical={false} />
-          <XAxis dataKey="label" {...AXIS} tickMargin={10} minTickGap={36} />
-          <YAxis {...AXIS} width={44} allowDecimals={false} tickFormatter={(value: number) => value.toLocaleString(undefined, { notation: "compact" })} />
-          <Tooltip
-            cursor={{ fill: "hsl(var(--foreground))", fillOpacity: 0.04 }}
-            content={({ active, payload }) => {
-              const point = payload?.[0]?.payload as T | undefined;
-              return active && point ? <TrendTooltip title={point.label} rows={tooltipRows(point)} /> : null;
-            }}
-          />
-          {parts.map(({ key, className }) => (
-            <Bar key={key} dataKey={key} stackId="parts" maxBarSize={28} radius={3} fill="currentColor" stroke="hsl(var(--card))" strokeWidth={1} className={className} isAnimationActive={!prefersReducedMotion()} animationDuration={600} />
-          ))}
-        </BarChart>
-      </ResponsiveContainer>
+      <EChartsBarChart
+        data={points as unknown as Record<string, unknown>[]}
+        config={config}
+        xDataKey="label"
+        stackType="stacked"
+        barRadius={4}
+        animation={!prefersReducedMotion()}
+        chartOptions={chartOptions}
+        className="h-full w-full"
+      >
+        <EChartsBarChart.Grid />
+        <EChartsBarChart.XAxis dataKey="label" />
+        <EChartsBarChart.YAxis tickFormatter={(value) => Number(value).toLocaleString(undefined, { notation: "compact" })} />
+        {parts.map(({ key }) => (
+          <EChartsBarChart.Bar key={key} dataKey={key} variant="gradient" />
+        ))}
+      </EChartsBarChart>
     </div>
   );
 }
