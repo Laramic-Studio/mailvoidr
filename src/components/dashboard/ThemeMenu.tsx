@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useThemeSwitch } from "@/hooks/useThemeSwitch";
 import { PillButton } from "@/components/avara/PillButton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -12,7 +13,8 @@ const THEMES = [
 
 /** Light, dark, or whatever the device uses. */
 export function ThemeMenu() {
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
+  const setTheme = useThemeSwitch();
   const [mounted, setMounted] = useState(false);
   // The saved theme is only known in the browser.
   useEffect(() => setMounted(true), []);

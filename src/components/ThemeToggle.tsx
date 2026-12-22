@@ -2,6 +2,7 @@ import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "framer-motion";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useThemeSwitch } from "@/hooks/useThemeSwitch";
 
 interface ThemeToggleProps {
   className?: string;
@@ -10,7 +11,8 @@ interface ThemeToggleProps {
 }
 
 export function ThemeToggle({ className = "", size = "md" }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
+  const setTheme = useThemeSwitch();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
