@@ -22,7 +22,7 @@ function AddDomainForm({ actions }: { actions: DomainActions }) {
       </DialogHeader>
       <label className="block text-[13px]">
         Domain
-        <input data-testid="domain-add-input" value={domain} onChange={(event) => setDomain(event.target.value)} placeholder="mail.yourcompany.com" className={`${fieldClass} mt-1.5 font-code`} />
+        <input data-testid="domain-add-input" value={domain} onChange={(event) => setDomain(event.target.value)} placeholder="yourdomain.com" className={`${fieldClass} mt-1.5 font-code`} />
       </label>
       <DialogFooter>
         <PillButton onClick={() => actions.setAdding(false)}>Cancel</PillButton>
