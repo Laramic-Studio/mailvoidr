@@ -1,5 +1,5 @@
 import { useAnalyticsApiUsage, useAnalyticsDomains, useAnalyticsEngagement, useAnalyticsOverview, useAnalyticsTemplates } from '@/hooks/useAnalytics';
-import { apiMetrics, deliveryMetrics, domainMetrics, engagementMetrics, overviewMetrics, templateMetrics } from '@/lib/analytics';
+import { apiMetrics, deliveryMetrics, engagementMetrics, overviewMetrics, templateMetrics } from '@/lib/analytics';
 import type { DashboardDates } from '@/types';
 import { ApiUsagePanel } from './ApiUsagePanel';
 import { AudienceBreakdown } from './AudienceBreakdown';
@@ -34,14 +34,20 @@ export function OverviewReport({ dates }: ReportProps) {
   );
 }
 
+/** Whether email arrives: bounces next to each sending domain, then the delivery rate across the page. */
 export function DeliverabilityReport({ dates }: ReportProps) {
+  const domains = useAnalyticsDomains(dates).data?.data;
+
   return (
-    <Report query={useAnalyticsOverview(dates)} metrics={(data) => deliveryMetrics(data.summary)}>
+    <Report query={useAnalyticsOverview(dates)} metrics={(data) => deliveryMetrics(data.summary, domains)}>
       {(data) => (
-        <div className={PAIR}>
+        <>
+          <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
+            <BouncesChart data={data} className="lg:col-span-2" />
+            {domains && <DomainTable rows={domains} />}
+          </div>
           <SentChart rate data={data} />
-          <BouncesChart data={data} />
-        </div>
+        </>
       )}
     </Report>
   );
@@ -56,14 +62,6 @@ export function EngagementReport({ dates }: ReportProps) {
           <AudienceBreakdown data={data} />
         </>
       )}
-    </Report>
-  );
-}
-
-export function DomainsReport({ dates }: ReportProps) {
-  return (
-    <Report query={useAnalyticsDomains(dates)} metrics={({ data }) => domainMetrics(data)}>
-      {({ data }) => <DomainTable rows={data} />}
     </Report>
   );
 }

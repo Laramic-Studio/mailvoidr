@@ -22,10 +22,11 @@ export const overviewMetrics = (s: AnalyticsSummary): Metric[] => [
   bounces(s),
 ];
 
-export const deliveryMetrics = (s: AnalyticsSummary): Metric[] => [
+/** With more than one sending domain, the bounce card also names the one that bounces most. */
+export const deliveryMetrics = (s: AnalyticsSummary, domains: AnalyticsDomainRow[] = []): Metric[] => [
   { key: 'sent', label: 'Emails sent', value: count(s.total_sent), note: `${count(s.total_sent - s.delivered - s.bounced)} failed` },
   delivery(s),
-  bounces(s),
+  worstDomainNote(bounces(s), domains),
   { key: 'complaint', label: 'Spam complaints', value: rate(s.complaint_rate), note: s.complaint_rate === null ? 'Nothing sent' : 'Keep this under 0.1%' },
 ];
 
@@ -43,15 +44,10 @@ function best<T>(rows: T[], value: (row: T) => number | null): T | undefined {
 
 const sum = <T>(rows: T[], value: (row: T) => number) => rows.reduce((total, row) => total + value(row), 0);
 
-export function domainMetrics(rows: AnalyticsDomainRow[]): Metric[] {
-  const sent = sum(rows, (row) => row.sent);
-  const worst = best(rows, (row) => row.bounce_rate);
-  return [
-    { key: 'domains', label: 'Sending domains', value: count(rows.length), note: 'Used in this period' },
-    { key: 'sent', label: 'Emails sent', value: count(sent), note: 'From all domains' },
-    rateMetric('delivery', 'Delivery rate', sum(rows, (row) => row.delivered), sent, 'delivered'),
-    { key: 'bounce', label: 'Highest bounce rate', value: rate(worst?.bounce_rate ?? null), note: worst?.bounce_rate ? worst.domain : 'No bounces' },
-  ];
+function worstDomainNote(metric: Metric, domains: AnalyticsDomainRow[]): Metric {
+  const worst = best(domains, (row) => row.bounce_rate);
+  if (domains.length < 2 || !worst?.bounce_rate) return metric;
+  return { ...metric, note: `Highest: ${worst.domain}, ${rate(worst.bounce_rate)}` };
 }
 
 export function templateMetrics(rows: AnalyticsTemplateRow[]): Metric[] {

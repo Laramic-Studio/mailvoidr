@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { domainMetrics, overviewMetrics, templateMetrics } from './analytics';
+import { deliveryMetrics, overviewMetrics, templateMetrics } from './analytics';
 import type { AnalyticsSummary } from '@/types';
 
 const summary = (over: Partial<AnalyticsSummary> = {}): AnalyticsSummary => ({
@@ -18,10 +18,10 @@ describe('analytics metrics', () => {
     expect(overviewMetrics(summary({ total_sent: 0, delivered: 0 })).map((m) => m.value)).toEqual(['—', '—', '—', '—']);
   });
 
-  it('weighs the delivery rate by how much each domain sent', () => {
-    const metrics = domainMetrics([domain('big.example', 900, 900, 0), domain('small.example', 100, 0, 100)]);
-    expect(metrics[2].value).toBe('90%');
-    expect(metrics[3]).toMatchObject({ value: '100%', note: 'small.example' });
+  it('names the domain that bounces most when there are several', () => {
+    const domains = [domain('big.example', 900, 900, 0), domain('small.example', 100, 0, 100)];
+    expect(deliveryMetrics(summary(), domains)[2]).toMatchObject({ value: '5%', note: 'Highest: small.example, 100%' });
+    expect(deliveryMetrics(summary(), domains.slice(1))[2].note).toBe('10 of 200 bounced');
   });
 
   it('names the template with the best open rate', () => {

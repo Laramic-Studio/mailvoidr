@@ -18,10 +18,10 @@ function columnsFor<T extends { sent: number }>(rows: T[], header: string, name:
 }
 
 /** Each domain that sent, busiest first. `limit` shows only the top ones. */
-export function DomainTable({ rows, limit }: { rows: AnalyticsDomainRow[]; limit?: number }) {
+export function DomainTable({ rows, limit, className }: { rows: AnalyticsDomainRow[]; limit?: number; className?: string }) {
   const shown = rows.slice(0, limit).map((row) => ({ ...row, id: row.domain }));
   return (
-    <Panel title={limit ? 'Top domains' : 'Domains'}>
+    <Panel title={limit ? 'Top domains' : 'Domains'} description={!limit && rows.length > 0 ? `${rows.length.toLocaleString()} ${rows.length === 1 ? 'domain' : 'domains'} used` : undefined} className={className}>
       {shown.length === 0 ? (
         <EmptyState art="domain" size="compact" className="my-auto" title="No domain sent in this period" />
       ) : (

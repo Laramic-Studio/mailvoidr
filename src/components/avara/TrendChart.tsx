@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { EChartsAreaChart, type ChartConfig } from "@/components/evilcharts/charts/echarts-area-chart";
 import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
 import { trendTooltipOption } from "./chart-tooltip";
+import type { PartColor } from "./StackedBars";
 import type { TooltipRow } from "./TrendTooltip";
 
 const compact = (value: number) => value.toLocaleString(undefined, { notation: "compact" });
@@ -10,15 +11,15 @@ const compact = (value: number) => value.toLocaleString(undefined, { notation: "
 export function TrendChart<T extends { label: string }>({
   points,
   dataKey,
-  second,
+  lines = [],
   percent,
   tooltipRows,
   summary,
 }: {
   points: T[];
   dataKey: keyof T & string;
-  /** Another measure on the same scale, drawn as a dashed line. */
-  second?: keyof T & string;
+  /** More measures on the same scale, each drawn as a plain line in its own colour. */
+  lines?: { key: keyof T & string; color: PartColor; dashed?: boolean }[];
   /** The values are shares of 100. A missing value leaves that point out. */
   percent?: boolean;
   tooltipRows: (point: NoInfer<T>) => TooltipRow[];
@@ -29,9 +30,9 @@ export function TrendChart<T extends { label: string }>({
 
   const config = useMemo<ChartConfig>(() => {
     const result: ChartConfig = { [dataKey]: { label: dataKey, colors: { light: ["hsl(var(--foreground))"] } } };
-    if (second) result[second] = { label: second, colors: { light: ["hsl(var(--muted-foreground))"] } };
+    for (const { key, color } of lines) result[key] = { label: key, colors: { light: [color.light], dark: [color.dark ?? color.light] } };
     return result;
-  }, [dataKey, second]);
+  }, [dataKey, lines]);
 
   const chartOptions = useMemo(() => ({ tooltip: trendTooltipOption(points, tooltipRows, "line") }), [points, tooltipRows]);
 
@@ -49,7 +50,9 @@ export function TrendChart<T extends { label: string }>({
         <EChartsAreaChart.Grid />
         <EChartsAreaChart.XAxis dataKey="label" />
         <EChartsAreaChart.YAxis max={percent ? 100 : undefined} tickFormatter={(value) => (percent ? `${value}%` : compact(value))} />
-        {second && <EChartsAreaChart.Area dataKey={second} variant="none" strokeVariant="dashed" connectNulls />}
+        {lines.map(({ key, dashed }) => (
+          <EChartsAreaChart.Area key={key} dataKey={key} variant="none" strokeVariant={dashed ? "dashed" : "solid"} strokeWidth={1.2} connectNulls />
+        ))}
         <EChartsAreaChart.Area dataKey={dataKey} variant="lines" strokeVariant="solid" connectNulls>
           {/* A single value makes no line, so it is drawn as a dot. */}
           {lonely && <EChartsAreaChart.Dot variant="default" />}

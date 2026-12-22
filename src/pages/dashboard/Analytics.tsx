@@ -3,7 +3,6 @@ import { ExportMenu } from '@/components/analytics/ExportMenu';
 import {
   ApiReport,
   DeliverabilityReport,
-  DomainsReport,
   EngagementReport,
   OverviewReport,
   TemplatesReport,
@@ -18,7 +17,6 @@ const REPORTS = {
   overview: { label: 'Overview', View: OverviewReport },
   deliverability: { label: 'Delivery', View: DeliverabilityReport },
   engagement: { label: 'Opens and clicks', View: EngagementReport },
-  domains: { label: 'Domains', View: DomainsReport },
   templates: { label: 'Templates', View: TemplatesReport },
   api: { label: 'API', View: ApiReport },
 };

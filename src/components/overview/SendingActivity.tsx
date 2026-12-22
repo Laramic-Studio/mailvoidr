@@ -4,13 +4,19 @@ import { TrendChart } from '@/components/avara/TrendChart';
 import { EmptyState } from '@/components/EmptyState';
 import { chartPoints, periodWords } from '@/lib/overview';
 import type { DashboardChartPoint, DashboardOverviewResponse } from '@/types';
-import { OUTCOME_COLORS } from './outcomes';
+import { OUTCOME_COLORS, OUTCOME_LINES } from './outcomes';
 
 const tooltipRows = (point: DashboardChartPoint) => [
-  { label: 'Sent', value: point.sent.toLocaleString(), dot: 'bg-foreground/30' },
+  { label: 'Sent', value: point.sent.toLocaleString(), dot: 'bg-foreground' },
   { label: 'Delivered', value: point.delivered.toLocaleString(), dot: OUTCOME_COLORS.delivered },
   { label: 'Bounced', value: point.bounced.toLocaleString(), dot: OUTCOME_COLORS.bounced },
   { label: 'Failed', value: point.failed.toLocaleString(), dot: OUTCOME_COLORS.failed },
+];
+
+const LINES = [
+  { key: 'delivered' as const, color: OUTCOME_LINES.delivered },
+  { key: 'bounced' as const, color: OUTCOME_LINES.bounced },
+  { key: 'failed' as const, color: OUTCOME_LINES.failed },
 ];
 
 export function SendingActivity({ data, className }: { data: DashboardOverviewResponse; className?: string }) {
@@ -31,7 +37,7 @@ export function SendingActivity({ data, className }: { data: DashboardOverviewRe
         />
       ) : (
         <div className="h-72 px-3 pb-5">
-          <TrendChart points={points} dataKey="sent" tooltipRows={tooltipRows} summary={summary} />
+          <TrendChart points={points} dataKey="sent" lines={LINES} tooltipRows={tooltipRows} summary={summary} />
         </div>
       )}
     </Panel>
