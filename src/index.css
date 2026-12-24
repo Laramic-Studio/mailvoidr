@@ -1251,3 +1251,19 @@ html.lenis, html.lenis body { height: auto; }
 .blog-prose th { background: hsl(var(--foreground) / 0.04); font-weight: 500; color: hsl(var(--foreground)); }
 .blog-prose tr + tr td, .blog-prose tbody tr:first-child td { border-top: 1px solid hsl(var(--foreground) / 0.07); }
 .blog-prose blockquote { border-left: 2px solid hsl(var(--primary)); padding-left: 1em; }
+
+/* Light/dark switch (lib/themeTransition.ts): the old page stays put underneath while the
+   new one shows through an animated shape, so the browser's own cross-fade is off. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(theme-band) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    animation: none;
+    background: hsl(var(--background) / 0.5);
+    clip-path: circle(0);
+}
+::view-transition-image-pair(theme-band) { display: none; }

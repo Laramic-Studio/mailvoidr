@@ -5,7 +5,7 @@ import { playThemeTransition } from "@/lib/themeTransition";
 const query = (q: string) => typeof window.matchMedia === "function" && window.matchMedia(q).matches;
 
 /**
- * setTheme with the full-screen switch animation. Plays only when the page actually
+ * setTheme with the switch animation. Plays only when the page actually
  * changes between light and dark, and never for people who ask for reduced motion.
  */
 export function useThemeSwitch() {
@@ -20,7 +20,7 @@ export function useThemeSwitch() {
         setTheme(value);
         return;
       }
-      playThemeTransition(toDark, () => setTheme(value));
+      void playThemeTransition(() => setTheme(value));
     },
     [setTheme],
   );
