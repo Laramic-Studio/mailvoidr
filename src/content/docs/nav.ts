@@ -1,8 +1,11 @@
+import { SDK_GUIDES } from '@/content/docs/sdks';
 import { MCP_ENABLED } from '@/lib/mcp';
 
 export interface DocsNavItem {
   slug: string;
   title: string;
+  /** Slug of the page this one sits under. The sidebar shows it only while that group is open. */
+  parent?: string;
 }
 
 export interface DocsNavSection {
@@ -49,9 +52,10 @@ export const DOCS_NAV: DocsNavSection[] = [
     section: 'Developer',
     items: [
       { slug: 'api-reference', title: 'API reference' },
+      { slug: 'sdks', title: 'SDKs' },
+      ...SDK_GUIDES.map(({ slug, name }) => ({ slug, title: name, parent: 'sdks' })),
       { slug: 'smtp', title: 'SMTP' },
       { slug: 'webhooks', title: 'Webhooks' },
-      { slug: 'sdks', title: 'SDKs' },
       ...(MCP_ENABLED ? [{ slug: 'ai-agents', title: 'AI agents (MCP)' }] : []),
       { slug: 'errors', title: 'Errors & rate limits' },
     ],

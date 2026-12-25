@@ -64,6 +64,8 @@ export type DocsSection =
       body?: string;
       columns: string[];
       rows: string[][];
+      /** One page per row, linked from its first cell. */
+      rowLinks?: string[];
     };
 
 export interface DocsPage {

@@ -3,14 +3,14 @@ import { useParams } from 'react-router-dom';
 import { DocsLayout } from '@/components/layouts/DocsLayout';
 import { DocsSectionView } from '@/components/docs/sections/DocsSectionView';
 import { InlineText } from '@/components/docs/sections/InlineText';
-import { getDocsPage, getDocsToc } from '@/content/docs/pages';
 import { buildDocsLanguageTabs } from '@/content/docs/samples';
 import { mailSendUrl } from '@/content/marketing/home';
+import { useDocsPage } from '@/hooks/useDocsPage';
 
 export default function DocsArticle() {
   const { slug = 'quickstart' } = useParams();
-  const page = getDocsPage(slug);
-  const toc = getDocsToc(slug);
+  const page = useDocsPage(slug);
+  const toc = page.sections.map(({ id, title }) => ({ id, title }));
   const sendUrl = mailSendUrl();
   const languageTabs = useMemo(() => buildDocsLanguageTabs(sendUrl), [sendUrl]);
 

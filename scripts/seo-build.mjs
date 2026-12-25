@@ -69,13 +69,25 @@ async function withViteModules(fn) {
   }
 }
 
+const api = (process.env.VITE_API_URL ?? 'https://api.mailvoidr.com/api/v1').replace(/\/$/, '');
+
+async function get(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  return (await res.json()).data;
+}
+
+/** Which SDKs can be installed, as set in the admin portal. */
+async function loadSdks() {
+  try {
+    return Object.fromEntries((await get(`${api}/public/sdks`)).map((sdk) => [sdk.slug, sdk.is_available]));
+  } catch (err) {
+    console.warn(`[seo] Could not load SDK availability from ${api} (${err.message}). Using the defaults.`);
+    return {};
+  }
+}
+
 async function loadBlogPosts() {
-  const api = (process.env.VITE_API_URL ?? 'https://api.mailvoidr.com/api/v1').replace(/\/$/, '');
-  const get = async (url) => {
-    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-    return (await res.json()).data;
-  };
   try {
     const list = await get(`${api}/public/blog`);
     if (!Array.isArray(list)) return { list: [], posts: [] };
@@ -212,7 +224,7 @@ if (!SEO_BLOCK.test(template) || !template.includes(EMPTY_ROOT)) {
   process.exit(1);
 }
 
-const blog = await loadBlogPosts();
+const [blog, sdks] = await Promise.all([loadBlogPosts(), loadSdks()]);
 
 const { seo, bodies } = await withViteModules(async (load) => {
   const mod = await load('/src/content/seo.ts');
@@ -224,7 +236,7 @@ const { seo, bodies } = await withViteModules(async (load) => {
     const { renderPage } = await load('/src/prerender/render.tsx');
     for (const p of paths) {
       try {
-        bodies.set(p, cleanHtml(renderPage(p, blog)));
+        bodies.set(p, cleanHtml(renderPage(p, blog, sdks)));
       } catch (err) {
         console.warn(`[seo] Could not render ${p} (${err.message}). It keeps an empty page for crawlers.`);
       }

@@ -21,8 +21,6 @@ export default function DocsLanding() {
         <CodePanel language="bash" filename="request.sh" className="mt-5" code={DOCS_QUICKSTART_CURL} />
       </section>
 
-      {/* SDK install card and language grid: restore when packages publish. */}
-
       <section className="mt-14">
         <h2 className={SECTION_TITLE}>Pick your starting point</h2>
         <ul className={cn(TRAY, 'mt-5 grid gap-1 p-2 sm:grid-cols-2')}>

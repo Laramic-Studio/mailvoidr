@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { TRAY, WELL } from "@/components/avara/styles";
 import type { DocsSection } from "@/content/docs/types";
 import { cn } from "@/lib/utils";
@@ -5,20 +6,29 @@ import { InlineText } from "./InlineText";
 import { SectionShell } from "./SectionShell";
 
 /** First columns that hold plain labels rather than code. */
-const LABEL_COLUMNS = new Set(["Runtime", "Key type", "Route group"]);
+const LABEL_COLUMNS = new Set(["Language", "Key type", "Route group"]);
+
+function FirstCell({ text, href }: { text: string; href?: string }) {
+  if (!href) return <InlineText text={text} />;
+  return (
+    <Link to={href} className="font-medium text-primary hover:underline">
+      <InlineText text={text} />
+    </Link>
+  );
+}
 
 export function TableSection({ section }: { section: Extract<DocsSection, { kind: "table" }> }) {
-  const { columns, rows } = section;
+  const { columns, rows, rowLinks } = section;
   const firstCell = LABEL_COLUMNS.has(columns[0]) ? "text-foreground" : "font-code text-[12.5px] text-foreground";
 
   return (
     <SectionShell id={section.id} title={section.title} body={section.body}>
       {/* Phones: one stacked block per row instead of squeezed columns */}
       <ul className={cn(TRAY, "mt-5 divide-y divide-foreground/[0.06] rounded-[1.5rem] text-[13.5px] sm:hidden")}>
-        {rows.map((row) => (
+        {rows.map((row, rowIndex) => (
           <li key={row.join("|")} className="space-y-1.5 px-5 py-3.5">
             <div className={cn(firstCell, "[overflow-wrap:anywhere]")}>
-              <InlineText text={row[0]} />
+              <FirstCell text={row[0]} href={rowLinks?.[rowIndex]} />
             </div>
             {row.slice(1).map((cell, index) => (
               <div key={columns[index + 1]} className="flex gap-3 text-muted-foreground">
@@ -43,11 +53,11 @@ export function TableSection({ section }: { section: Extract<DocsSection, { kind
             </tr>
           </thead>
           <tbody className="divide-y divide-foreground/[0.06]">
-            {rows.map((row) => (
+            {rows.map((row, rowIndex) => (
               <tr key={row.join("|")}>
                 {row.map((cell, index) => (
                   <td key={`${row[0]}-${index}`} className={cn("px-4 py-3 align-top", index === 0 ? firstCell : "text-muted-foreground")}>
-                    <InlineText text={cell} />
+                    {index === 0 ? <FirstCell text={cell} href={rowLinks?.[rowIndex]} /> : <InlineText text={cell} />}
                   </td>
                 ))}
               </tr>

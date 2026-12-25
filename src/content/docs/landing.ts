@@ -5,6 +5,7 @@ import {
   Globe,
   Inbox,
   KeyRound,
+  Package,
   Server,
   Terminal,
   Webhook,
@@ -32,6 +33,7 @@ export interface DocsLandingTile {
 export const DOCS_LANDING_TILES: DocsLandingTile[] = [
   { icon: Terminal, title: 'Quickstart', desc: 'Send your first email in 5 minutes.', to: '/docs/quickstart' },
   { icon: Code2, title: 'API reference', desc: 'Endpoints and how to authenticate.', to: '/docs/api-reference' },
+  { icon: Package, title: 'SDKs', desc: 'Node.js, Python, PHP, Laravel, Go, Ruby, Rust and Spring Boot.', to: '/docs/sdks' },
   { icon: Server, title: 'SMTP guide', desc: 'Send from any app that already speaks SMTP.', to: '/docs/smtp' },
   { icon: Webhook, title: 'Webhooks', desc: 'Signed updates when an email is sent, opened or bounces.', to: '/docs/webhooks' },
   { icon: KeyRound, title: 'Authentication', desc: 'API keys, scopes, rotation.', to: '/docs/authentication' },
@@ -39,25 +41,3 @@ export const DOCS_LANDING_TILES: DocsLandingTile[] = [
   { icon: FlaskConical, title: 'Testing', desc: 'Sandbox, render previews, spam checks.', to: '/docs/testing-overview' },
   { icon: Inbox, title: 'Temporary inboxes', desc: 'Throwaway inboxes for tests.', to: '/docs/temporary-inboxes' },
 ];
-
-/*
- * SDK install card — uncomment when packages publish.
- *
- * export const DOCS_SDK_INSTALL_CODE = `# Node
- * npm install @mailvoidr/node
- *
- * # Python
- * pip install mailvoidr
- *
- * # Go
- * go get github.com/mailvoidr/go`;
- *
- * export const DOCS_SDK_PACKAGES: readonly [label: string, pkg: string][] = [
- *   ['Node.js', '@mailvoidr/node'],
- *   ['Python', 'mailvoidr'],
- *   ['Go', 'github.com/mailvoidr/go'],
- *   ['Ruby', 'mailvoidr'],
- *   ['PHP', 'mailvoidr/sdk'],
- *   ['Rust', 'mailvoidr-rs'],
- * ];
- */

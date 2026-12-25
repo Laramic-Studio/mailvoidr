@@ -3,47 +3,14 @@ import {
   DOCS_SEND_ERROR_SAMPLE,
   DOCS_SEND_RESPONSE_SAMPLE,
 } from '@/content/docs/samples';
-import type { DocsEndpoint, DocsPage, DocsSection, DocsTocItem } from '@/content/docs/types';
+import { code, endpoints, links, prose, table } from '@/content/docs/builders';
+import { SDK_PAGES } from '@/content/docs/sdks';
+import { WEBHOOKS_PAGE } from '@/content/docs/webhooks';
+import type { DocsPage } from '@/content/docs/types';
 import { MCP_ENABLED, MCP_OAUTH_ENABLED, MCP_URL } from '@/lib/mcp';
 
 const SEND_URL = mailSendUrl();
 const MAIL_API_URL = SEND_URL.replace(/\/send$/, '');
-
-function links(
-  id: string,
-  title: string,
-  linksList: { href: string; label: string }[],
-  body?: string,
-): DocsSection {
-  return { id, title, kind: 'links', body, links: linksList };
-}
-
-function prose(
-  id: string,
-  title: string,
-  paragraphs: string[],
-  callout?: { title: string; body: string; link?: { to: string; label: string } },
-): DocsSection {
-  return { id, title, kind: 'prose', paragraphs, callout };
-}
-
-function code(id: string, title: string, language: string, codeText: string, body?: string): DocsSection {
-  return { id, title, kind: 'code', language, code: codeText, body };
-}
-
-function table(
-  id: string,
-  title: string,
-  columns: string[],
-  rows: string[][],
-  body?: string,
-): DocsSection {
-  return { id, title, kind: 'table', columns, rows, body };
-}
-
-function endpoints(id: string, title: string, list: DocsEndpoint[], body?: string): DocsSection {
-  return { id, title, kind: 'endpoints', endpoints: list, body };
-}
 
 const DOMAIN_CALLOUT = {
   title: 'Heads up',
@@ -173,6 +140,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
       ]),
       links('next', 'Next steps', [
         { href: '/docs/quickstart', label: 'Send your first email' },
+        { href: '/docs/sdks', label: 'Pick an SDK for your language' },
         { href: '/docs/authentication', label: 'Create an API key' },
         { href: '/docs/testing-overview', label: 'Set up sandbox testing' },
         { href: '/docs/verify-domain', label: 'Verify a sending domain' },
@@ -667,84 +635,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
     ],
   },
 
-  webhooks: {
-    title: 'Webhooks',
-    description: 'Signed POST callbacks for send and engagement events.',
-    sections: [
-      prose('intro', 'Register an endpoint', [
-        'Dashboard → Webhooks → Add endpoint. Choose events or subscribe to all with the * wildcard.',
-        'The URL must start with https:// and be reachable from the public internet. Redirects are not followed, so use the final address.',
-        'Mailvoidr signs each delivery with HMAC-SHA256. Failed deliveries can be replayed from the UI.',
-      ]),
-      table('headers', 'Delivery headers', ['Header', 'Description'], [
-        ['Mailvoidr-Signature', 't={unix_ts},v1={hex_hmac} — verify before processing'],
-        ['Mailvoidr-Event', 'Event type, e.g. email.delivered'],
-        ['Mailvoidr-Delivery-Id', 'Unique delivery ID for idempotency'],
-        ['Content-Type', '`application/json`'],
-      ]),
-      code('events', 'Event types', 'text', `email.queued
-email.sent
-email.delivered
-email.opened
-email.clicked
-email.bounced
-email.deferred
-email.failed
-email.complained
-subscriber.pending
-subscriber.created
-subscriber.confirmed
-subscriber.unsubscribed
-subscriber.complained
-campaign.scheduled
-campaign.in_review
-campaign.sending
-campaign.sent
-campaign.paused
-campaign.auto_paused
-campaign.cancelled
-campaign.unsubscribed`),
-      code('verify', 'Verify signatures', 'javascript', `import crypto from 'node:crypto';
-
-function verifyWebhook(rawBody, signatureHeader, secret, toleranceSec = 300) {
-  const parts = Object.fromEntries(
-    signatureHeader.split(',').map((p) => p.trim().split('=')),
-  );
-  const timestamp = Number(parts.t);
-  const signature = parts.v1;
-
-  if (!timestamp || !signature) return false;
-  if (Math.abs(Date.now() / 1000 - timestamp) > toleranceSec) return false;
-
-  const expected = crypto
-    .createHmac('sha256', secret)
-    .update(\`\${timestamp}.\${rawBody}\`)
-    .digest('hex');
-
-  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
-}`,
-        'Use the raw request body (not re-serialized JSON). The signed payload is {timestamp}.{body}.',
-      ),
-      code('payload', 'Example payload', 'json', JSON.stringify({
-        id: 'evt_k3x9pa7mq2wd',
-        type: 'email.delivered',
-        created: '2026-06-25T12:00:00+00:00',
-        data: {
-          email_send_id: '01jyk3v8q2m4n6p8r0s2t4v6x8',
-          message_id: '<...@mail.yourdomain.com>',
-          recipient: 'riya@example.com',
-          from: 'hello@mail.yourdomain.com',
-          subject: 'Your receipt',
-          status: 'delivered',
-          workspace_id: '01jyk3tz5c7d9f1g3h5j7k9m1n',
-        },
-      }, null, 2)),
-      links('next', 'Next steps', [
-        { href: '/docs/send-first-email', label: 'Send mail that triggers events' },
-        { href: '/docs/errors', label: 'Handle failed deliveries' },
-      ]),
-    ],
-  },
+  webhooks: WEBHOOKS_PAGE,
 
   errors: {
     title: 'Errors & rate limits',
@@ -772,45 +663,7 @@ function verifyWebhook(rawBody, signatureHeader, secret, toleranceSec = 300) {
     ],
   },
 
-  sdks: {
-    title: 'SDKs',
-    description: 'Official client libraries for common runtimes.',
-    sections: [
-      prose('intro', 'Official SDKs', [
-        'SDKs wrap `POST /api/v1/mail/send` with typed request/response objects, automatic retries on transient failures, and environment-aware defaults.',
-        'All SDKs read `MAILVOIDR_API_KEY` from the environment. Live and test keys use the same client — routing is determined by the key prefix.',
-      ]),
-      table('packages', 'Available packages', ['Runtime', 'Package', 'Install'], [
-        ['Node.js', '@mailvoidr/node', 'npm install @mailvoidr/node'],
-        ['NestJS', '@mailvoidr/nestjs', 'npm install @mailvoidr/nestjs'],
-        ['Laravel', 'mailvoidr/laravel', 'composer require mailvoidr/laravel'],
-        ['Spring Boot', 'com.mailvoidr:springboot', 'See GitHub for Maven coordinates'],
-      ]),
-      code('node', 'Node.js', 'typescript', `import { MailvoidrClient } from '@mailvoidr/node';
-
-const mailvoidr = new MailvoidrClient(process.env.MAILVOIDR_API_KEY!);
-
-const { id, status } = await mailvoidr.send({
-  to: ['riya@example.com'],
-  subject: 'Welcome to Acme',
-  html: '<h1>Hey Riya</h1>',
-  track_opens: true,
-});`),
-      code('laravel', 'Laravel', 'php', `// .env
-MAIL_MAILER=mailvoidr
-MAILVOIDR_API_KEY=mailvoidr_live_your_key_here
-
-// Anywhere in your app
-Mail::to('riya@example.com')->send(new WelcomeMail());`,
-        'The Laravel mail transport sends via the HTTP API. Swap to a test key in phpunit.xml to capture mail in sandbox.',
-      ),
-      links('next', 'Next steps', [
-        { href: '/docs/quickstart', label: 'Quickstart without an SDK' },
-        { href: '/docs/send-first-email', label: 'Raw API parameters' },
-        { href: '/docs/testing-overview', label: 'Test keys in CI' },
-      ]),
-    ],
-  },
+  ...SDK_PAGES,
 };
 
 function titleFromSlug(slug: string): string {
@@ -833,11 +686,4 @@ export function getDocsPage(slug: string): DocsPage {
       links('next', 'Start here', DEFAULT_NEXT),
     ],
   };
-}
-
-export function getDocsToc(slug: string): DocsTocItem[] {
-  return getDocsPage(slug).sections.map((section) => ({
-    id: section.id,
-    title: section.title,
-  }));
 }

@@ -102,15 +102,6 @@ func main() {
   };
 }
 
-/*
- * SDK install snippet — uncomment when packages publish.
- *
- * export const DOCS_SDK_INSTALL_CODE = `# Node
- * npm install @mailvoidr/node
- * ...
- * `;
- */
-
 export const DOCS_SEND_RESPONSE_SAMPLE = {
   success: true,
   id: 1842,
