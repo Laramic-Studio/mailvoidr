@@ -1,4 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { Bot, Check } from "lucide-react";
+import { useCopy } from "@/hooks/useCopy";
 import { MarketingButton, marketingButtonClass } from "@/components/marketing/MarketingButton";
 import { HOME_HERO_COPY } from "@/content/marketing/home-hero";
 import { FlowDiagram } from "./hero/FlowDiagram";
@@ -12,6 +14,7 @@ const rise = (i: number) => ({
 /** The homepage's opening: the message in the middle, the product drawn below it. */
 export function FlowHero() {
   const still = useReducedMotion();
+  const { copied, copy } = useCopy();
   const fade = (i: number) => (still ? {} : rise(i));
 
   return (
@@ -27,9 +30,16 @@ export function FlowHero() {
           <MarketingButton to="/register" size="lg" data-testid="hero-cta-primary">
             {HOME_HERO_COPY.primaryCta}
           </MarketingButton>
-          <a href="#paths" data-testid="hero-cta-paths" className={marketingButtonClass("secondary", "lg")}>
-            {HOME_HERO_COPY.secondaryCta}
-          </a>
+          <button
+            type="button"
+            data-testid="hero-cta-agent"
+            title={HOME_HERO_COPY.agentPrompt}
+            onClick={() => copy(HOME_HERO_COPY.agentPrompt)}
+            className={marketingButtonClass("secondary", "lg", "gap-2")}
+          >
+            {copied ? <Check className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+            <span aria-live="polite">{copied ? HOME_HERO_COPY.agentCopied : HOME_HERO_COPY.agentCta}</span>
+          </button>
         </motion.div>
         <motion.p {...fade(3)} className="mt-4 text-[13px] text-muted-foreground">
           {HOME_HERO_COPY.note}

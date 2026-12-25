@@ -6,8 +6,11 @@ export const HOME_HERO_COPY = {
   subtitle:
     'Receipts, password resets, welcome emails and updates to your list. Send them from the dashboard or from your own code, and see what happened to every one.',
   primaryCta: 'Start sending free',
-  secondaryCta: 'See how it works',
   note: `${FREE_SENDS_PER_MONTH} emails free every month. No card required.`,
+  agentCta: 'Copy agent setup',
+  agentCopied: 'Copied. Paste it to your AI',
+  /** What the agent button copies: a prompt for any AI coding assistant. */
+  agentPrompt: `Read https://mailvoidr.com/setup.md and follow it to set up Mailvoidr for sending email in this project.`,
 } as const;
 
 export const HERO_FLOW = {

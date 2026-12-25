@@ -167,6 +167,8 @@ function llmsTxt(seo, pages) {
     '',
     'Mailvoidr is one place to write, test, send and keep track of every email, for people who write code and people who don\'t. App emails (receipts, password resets, invites) go out through a REST API or SMTP; newsletters are written and sent from the dashboard with subscriber lists and sign-up forms. A sandbox inbox catches test emails and checks them for spam before anyone real gets them. Plans are paid in dollars or in Naira.',
     '',
+    `AI coding agents: to add Mailvoidr to a project, read ${seo.absoluteUrl('/setup.md')} and follow it.`,
+    '',
     '## Main pages',
     list(main),
     '',
