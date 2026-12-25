@@ -14,7 +14,8 @@ const sq = (value: string) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\
 const shq = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
 
 /**
- * Builds one snippet per language. `display` masks the password so it is safe to
+ * Builds one snippet per language. Each turns on STARTTLS (Laravel and Go do it by
+ * themselves): the server refuses to sign anyone in without it. `display` masks the password so it is safe to
  * leave on screen; `copy` carries the real credentials for the clipboard.
  */
 function buildTabs(conn: SmtpConnection): Array<Omit<LanguageTab, 'code'> & { build: (pass: string) => string }> {
@@ -31,6 +32,7 @@ const transporter = nodemailer.createTransport({
   host: ${dq(host)},
   port: ${port},
   secure: false,
+  requireTLS: true,
   auth: {
     user: ${dq(username)},
     pass: ${dq(pass)},
@@ -54,7 +56,6 @@ MAIL_HOST=${host}
 MAIL_PORT=${port}
 MAIL_USERNAME=${username}
 MAIL_PASSWORD=${pass}
-MAIL_ENCRYPTION=null
 MAIL_FROM_ADDRESS="hello@example.com"
 MAIL_FROM_NAME="\${APP_NAME}"`,
     },
@@ -72,7 +73,7 @@ $mail->isSMTP();
 $mail->Host = ${sq(host)};
 $mail->Port = ${port};
 $mail->SMTPAuth = true;
-$mail->SMTPAutoTLS = false;
+$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
 $mail->Username = ${sq(username)};
 $mail->Password = ${sq(pass)};
 
@@ -100,6 +101,7 @@ msg.set_content("This email was captured by your Mailvoidr sandbox.")
 msg.add_alternative("<h1>Hello from Mailvoidr</h1>", subtype="html")
 
 with smtplib.SMTP(${dq(host)}, ${port}) as server:
+    server.starttls()
     server.login(${dq(username)}, ${dq(pass)})
     server.send_message(msg)`,
     },
@@ -112,7 +114,7 @@ EMAIL_HOST = ${dq(host)}
 EMAIL_PORT = ${port}
 EMAIL_HOST_USER = ${dq(username)}
 EMAIL_HOST_PASSWORD = ${dq(pass)}
-EMAIL_USE_TLS = False
+EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = "hello@example.com"`,
     },
     {
@@ -126,7 +128,7 @@ config.action_mailer.smtp_settings = {
   user_name: ${sq(username)},
   password: ${sq(pass)},
   authentication: :plain,
-  enable_starttls_auto: false
+  enable_starttls_auto: true
 }`,
     },
     {
@@ -159,7 +161,7 @@ func main() {
       label: 'cURL',
       filename: 'terminal',
       language: 'bash',
-      build: (pass) => `curl --url ${shq(`smtp://${host}:${port}`)} \\
+      build: (pass) => `curl --url ${shq(`smtp://${host}:${port}`)} --ssl-reqd \\
   --user ${shq(`${username}:${pass}`)} \\
   --mail-from 'from@example.com' \\
   --mail-rcpt 'to@example.com' \\

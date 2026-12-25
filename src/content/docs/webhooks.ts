@@ -6,7 +6,7 @@ const EMAIL_EVENTS = [
   ['email.queued', 'We accepted your email and it is waiting to go out.'],
   ['email.sent', 'The email left Mailvoidr.'],
   ['email.delivered', "The recipient's mail server accepted it. It can still land in their spam folder."],
-  ['email.deferred', "The recipient's server could not take it right now. We try again for about 16 hours, and you get this event after each failed try."],
+  ['email.deferred', "The recipient's server could not take it right now. We try again for about 16 hours, and you get this event after each failed try. Email sent over SMTP is not tried again, so you get `email.failed` instead."],
   ['email.failed', 'It could not be delivered: the server refused it, we ran out of tries, or the address is on your suppression list.'],
   ['email.bounced', "The recipient's server accepted it at first, then sent it back as undeliverable."],
   ['email.opened', 'Someone opened it. Sent on every open, and only if open tracking is on for that email.'],

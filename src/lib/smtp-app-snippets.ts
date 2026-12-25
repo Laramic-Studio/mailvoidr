@@ -32,8 +32,8 @@ export const liveSettings = (credential: SmtpCredential): SmtpSettings => ({
 /** The settings as environment variables, real password included. */
 export function envFile({ live, host, port, username, password }: SmtpSettings): string {
   return live
-    ? `MAIL_MAILER=smtp\nMAIL_HOST=${host}\nMAIL_PORT=${port}\nMAIL_USERNAME=${username}\nMAIL_PASSWORD=${password}\nMAIL_ENCRYPTION=null`
-    : `SMTP_HOST=${host}\nSMTP_PORT=${port}\nSMTP_USER=${username}\nSMTP_PASS=${password}\nSMTP_ENCRYPTION=null`;
+    ? `MAIL_MAILER=smtp\nMAIL_HOST=${host}\nMAIL_PORT=${port}\nMAIL_USERNAME=${username}\nMAIL_PASSWORD=${password}`
+    : `SMTP_HOST=${host}\nSMTP_PORT=${port}\nSMTP_USER=${username}\nSMTP_PASS=${password}\nSMTP_ENCRYPTION=starttls`;
 }
 
 export type SnippetLanguage = "node" | "laravel" | "python";
@@ -44,7 +44,7 @@ export const SNIPPETS: Record<SnippetLanguage, { label: string; language: string
   python: { label: "Python", language: "python", filename: "send_mail.py" },
 };
 
-/** Code that sends one email. The password is left for the reader to fill in, so it is safe on screen. */
+/** Code that sends one email. Every example turns on STARTTLS: the server refuses to sign anyone in without it. The password is left for the reader to fill in, so it is safe on screen. */
 export function appSnippet(lang: SnippetLanguage, { live, host, port, username: user }: SmtpSettings): string {
   const from = live ? "noreply@your-domain.com" : "test@your-app.dev";
   const subject = live ? "Welcome" : "Sandbox test";
@@ -55,7 +55,6 @@ MAIL_HOST=${host}
 MAIL_PORT=${port}
 MAIL_USERNAME=${user}
 MAIL_PASSWORD=your-smtp-password
-MAIL_ENCRYPTION=null
 MAIL_FROM_ADDRESS=${from}`;
   }
 
@@ -71,6 +70,7 @@ msg["Subject"] = "${subject}"
 msg.set_content("Hello from Mailvoidr")
 
 with smtplib.SMTP("${host}", ${port}) as smtp:
+    smtp.starttls()
     smtp.login("${user}", os.environ["MV_SMTP_PASS"])
     smtp.send_message(msg)`;
   }
@@ -81,7 +81,7 @@ const transporter = nodemailer.createTransport({
   host: "${host}",
   port: ${port},
   secure: false,
-  ignoreTLS: true,
+  requireTLS: true,
   auth: {
     user: "${user}",
     pass: process.env.MV_SMTP_PASS,

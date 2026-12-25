@@ -5,6 +5,7 @@ import {
 } from '@/content/docs/samples';
 import { code, endpoints, links, prose, table } from '@/content/docs/builders';
 import { SDK_PAGES } from '@/content/docs/sdks';
+import { SMTP_PAGE } from '@/content/docs/smtp';
 import { WEBHOOKS_PAGE } from '@/content/docs/webhooks';
 import type { DocsPage } from '@/content/docs/types';
 import { MCP_ENABLED, MCP_OAUTH_ENABLED, MCP_URL } from '@/lib/mcp';
@@ -613,27 +614,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
     ],
   },
 
-  smtp: {
-    title: 'SMTP',
-    description: 'Send through the same relay as the HTTP API using workspace credentials.',
-    sections: [
-      prose('intro', 'Credentials', [
-        'Create a live SMTP username and password in Dashboard → SMTP. Each workspace has its own, shared by its team, and everything sent with them counts toward that workspace. Use port 2525 with STARTTLS. Do not use SSL/TLS on connect.',
-        'Sandbox capture uses port 587 — do not point production traffic there.',
-      ]),
-      code('swaks', 'Quick test with swaks', 'bash', `swaks --to you@example.com \\
-  --from hello@mail.yourdomain.com \\
-  --server app.mailvoidr.com:2525 \\
-  --tls \\
-  --auth-user YOUR_LIVE_SMTP_USER \\
-  --auth-password YOUR_LIVE_SMTP_PASSWORD`),
-      links('next', 'Next steps', [
-        { href: '/docs/verify-domain', label: 'Verify a domain first' },
-        { href: '/docs/send-first-email', label: 'REST API alternative' },
-        { href: '/docs/webhooks', label: 'Delivery webhooks' },
-      ]),
-    ],
-  },
+  smtp: SMTP_PAGE,
 
   webhooks: WEBHOOKS_PAGE,
 

@@ -14,6 +14,11 @@ describe('SMTP snippets', () => {
     }
   });
 
+  it('turns on encryption, which the server requires to sign in', () => {
+    expect(appSnippet('node', settings)).toContain('requireTLS: true');
+    expect(appSnippet('python', settings)).toContain('smtp.starttls()');
+  });
+
   it('copies the real password as environment variables', () => {
     expect(envFile(settings)).toContain('SMTP_PASS=s3cret');
     expect(envFile({ ...settings, live: true })).toContain('MAIL_PASSWORD=s3cret');

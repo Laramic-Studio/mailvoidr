@@ -27,6 +27,17 @@ describe('buildSmtpTabs', () => {
     }
   });
 
+  it('turns on encryption, which the server requires to sign in', () => {
+    const byLabel = Object.fromEntries(buildSmtpTabs(conn, true).map((tab) => [tab.label, tab.copyCode]));
+
+    expect(byLabel['Node.js']).toContain('requireTLS: true');
+    expect(byLabel['PHP']).toContain('PHPMailer::ENCRYPTION_STARTTLS');
+    expect(byLabel['Python']).toContain('server.starttls()');
+    expect(byLabel['Django']).toContain('EMAIL_USE_TLS = True');
+    expect(byLabel['Ruby on Rails']).toContain('enable_starttls_auto: true');
+    expect(byLabel['cURL']).toContain('--ssl-reqd');
+  });
+
   it('covers the common stacks', () => {
     const labels = buildSmtpTabs(conn, false).map((tab) => tab.label);
 

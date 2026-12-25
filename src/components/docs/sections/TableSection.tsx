@@ -6,7 +6,7 @@ import { InlineText } from "./InlineText";
 import { SectionShell } from "./SectionShell";
 
 /** First columns that hold plain labels rather than code. */
-const LABEL_COLUMNS = new Set(["Language", "Key type", "Route group"]);
+const LABEL_COLUMNS = new Set(["Language", "Setting", "Error", "Key type", "Route group"]);
 
 function FirstCell({ text, href }: { text: string; href?: string }) {
   if (!href) return <InlineText text={text} />;
