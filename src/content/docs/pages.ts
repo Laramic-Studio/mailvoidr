@@ -258,8 +258,8 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
         ['template_id', 'string', 'One of body/template', 'Workspace template ID — renders HTML instead of html/text.'],
         ['template_version_id', 'string', 'No', 'Pin a template version. Defaults to current.'],
         ['variables', 'object', 'No', 'Values for `{{placeholders}}` when using `template_id`.'],
-        ['track_opens', 'boolean', 'No', 'Embed a tracking pixel in HTML sends. Default false.'],
-        ['track_clicks', 'boolean', 'No', 'Rewrite links for click tracking in HTML sends. Default false.'],
+        ['track_opens', 'boolean', 'No', 'Track opens in HTML emails. On by default on paid plans; the Free plan has no tracking.'],
+        ['track_clicks', 'boolean', 'No', 'Track link clicks in HTML emails. On by default on paid plans; the Free plan has no tracking.'],
       ]),
       { id: 'example', title: 'Example request', kind: 'send-tabs' },
       table('response-fields', 'Response fields', ['Field', 'Type', 'Description'], [

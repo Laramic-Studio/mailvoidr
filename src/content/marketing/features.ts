@@ -80,7 +80,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { icon: 'form', title: 'Sign-up forms', body: 'Put a form on your site or share its link. New people confirm their address before they join.' },
       { icon: 'pen', title: 'Write and send', body: 'Write your email in the dashboard and choose which list gets it. No code needed.' },
       { icon: 'clock', title: 'Send it later', body: 'Pick a day and time, and it goes out on its own.' },
-      { icon: 'split', title: 'Test two subject lines', body: 'Send two versions to a small part of your list first. The one more people open goes to everyone else.' },
+      { icon: 'split', title: 'Test two subject lines', body: 'Send two versions to a small part of your list first. The one more people click goes to everyone else, or you pick the winner yourself.' },
       { icon: 'chart', title: 'See how it did', body: 'How many people opened, clicked and unsubscribed, for every newsletter you send.' },
       { icon: 'door', title: 'Unsubscribe built in', body: 'Every newsletter has an unsubscribe link, and people who use it come off your list straight away.' },
     ],
