@@ -4,6 +4,7 @@ import {
   DOCS_SEND_RESPONSE_SAMPLE,
 } from '@/content/docs/samples';
 import { code, endpoints, links, prose, table } from '@/content/docs/builders';
+import { BATCHING_PAGE } from '@/content/docs/batching';
 import { SDK_PAGES } from '@/content/docs/sdks';
 import { SMTP_PAGE } from '@/content/docs/smtp';
 import { WEBHOOKS_PAGE } from '@/content/docs/webhooks';
@@ -248,8 +249,8 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
         ['from', 'string', 'Yes', 'Sender email on a verified domain (live) or any address (test). Max 255 chars.'],
         ['from_name', 'string', 'No', 'Display name shown to recipients. Max 255 chars.'],
         ['to', 'string[]', 'Yes', 'Recipient addresses. Min 1, max 50.'],
-        ['cc', 'string[]', 'No', 'Carbon-copy recipients. Max 50 combined with to and bcc.'],
-        ['bcc', 'string[]', 'No', 'Blind carbon-copy recipients. Max 50 combined.'],
+        ['cc', 'string[]', 'No', 'Carbon-copy recipients. Max 50.'],
+        ['bcc', 'string[]', 'No', 'Blind carbon-copy recipients. Max 50.'],
         ['subject', 'string', 'Yes*', 'Email subject. Optional when `template_id` is set — uses rendered template subject.'],
         ['html', 'string', 'One of html/text', 'HTML body. Required if text is omitted.'],
         ['text', 'string', 'One of html/text', 'Plain-text body. Required if html is omitted.'],
@@ -424,23 +425,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
     ],
   },
 
-  batching: {
-    title: 'Batching',
-    description: 'Sending to many recipients.',
-    sections: [
-      prose('today', 'Per-request limits', [
-        'Each API request accepts up to 50 addresses in to, cc, and bcc combined. For larger lists, loop in your application or use a queue that calls the API once per recipient.',
-        'Credits deduct per recipient. Suppression lists automatically skip hard-bounced addresses.',
-      ]),
-      prose('pattern', 'Bulk pattern', [
-        'Push recipients into your job queue. Each worker sends one message (or a small batch under the limit). Record message IDs so you can reconcile delivery in Email logs.',
-      ]),
-      links('next', 'Next steps', [
-        { href: '/docs/send-first-email', label: 'Send API' },
-        { href: '/docs/errors', label: 'Rate limits' },
-      ]),
-    ],
-  },
+  batching: BATCHING_PAGE,
 
   'testing-overview': {
     title: 'Testing overview',
@@ -578,6 +563,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
       ]),
       table('auth-summary', 'Authentication by route group', ['Route group', 'Auth', 'Notes'], [
         ['POST /api/v1/mail/send', 'API key', 'Live (`send.write`) or test (`sandbox.send`) key'],
+        ['POST /api/v1/mail/send/batch', 'API key', 'Same keys as a single send'],
         ['GET /api/v1/mail/sends/{id}', 'API key', 'Live key with `send.write` scope'],
         ['POST /api/v1/mail/audiences', 'API key', 'Live key with `audiences.write` scope, also for subscribers'],
         ['POST /api/v1/mail/campaigns', 'API key', 'Live key with `campaigns.write` scope'],
@@ -585,6 +571,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
       ]),
       endpoints('send', 'Mail (API key)', [
         { method: 'POST', path: '/api/v1/mail/send', description: 'Queue or capture a message' },
+        { method: 'POST', path: '/api/v1/mail/send/batch', description: 'Send up to 100 emails at once' },
         { method: 'GET', path: '/api/v1/mail/sends/{id}', description: 'Get send status and timestamps' },
         { method: 'POST', path: '/api/v1/mail/audiences', description: 'Create an audience' },
         { method: 'POST', path: '/api/v1/mail/audiences/{audience}/subscribers', description: 'Add a subscriber' },
@@ -633,10 +620,11 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
       ]),
       code('example', 'Validation error', 'json', JSON.stringify(DOCS_SEND_ERROR_SAMPLE, null, 2)),
       table('limits', 'Rate limits', ['Key type', 'Limit', 'Window'], [
-        ['Live API key', 'Set by your plan', 'Per minute per account'],
-        ['Test API key', '300 requests', 'Per minute per account'],
+        ['Live API key', 'Set by your plan', 'Per minute per workspace'],
+        ['Test API key', '300 emails', 'Per minute per account'],
+        ['Looking up a send', '300 requests', 'Per minute per workspace'],
         ['Newsletter API', '60 requests', 'Per minute'],
-      ], 'Contact support if you need higher throughput on a dedicated deployment.'),
+      ], 'Every email in a batch counts as one. Contact support if you need higher throughput on a dedicated deployment.'),
       links('next', 'Next steps', [
         { href: '/docs/verify-domain', label: 'Fix domain errors' },
         { href: '/docs/authentication', label: 'Rotate compromised keys' },
