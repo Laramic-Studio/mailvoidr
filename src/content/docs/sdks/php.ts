@@ -3,19 +3,19 @@ import { groupedMethods, NOTES, type SdkGuide } from './build';
 export const PHP: SdkGuide = {
   slug: 'sdk-php',
   name: 'PHP',
-  packageName: 'mailvoidr/sdk',
+  packageName: 'mailvoidr/php',
   language: 'php',
   description: 'Send email from any PHP app, test it in the sandbox, and manage audiences and campaigns.',
   intro: [
     'Works with PHP 8.1 and newer. It only needs the curl extension.',
     'Using Laravel? Install `mailvoidr/laravel` instead, which plugs into Laravel Mail.',
   ],
-  install: { code: 'composer require mailvoidr/sdk' },
+  install: { code: 'composer require mailvoidr/php' },
   whileUnavailable: {
     title: 'Not on Packagist yet',
     body: 'The Packagist package is on its way. Until then, install it from GitHub with the steps below.',
     code: `composer config repositories.mailvoidr vcs https://github.com/mailvoidr/php
-composer require mailvoidr/sdk:dev-main`,
+composer require mailvoidr/php:dev-main`,
   },
   send: {
     note: NOTES.send,
