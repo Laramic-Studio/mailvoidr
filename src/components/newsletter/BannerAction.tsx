@@ -1,6 +1,7 @@
 import { PillButton } from '@/components/avara/PillButton';
 import { PillLink } from '@/components/avara/PillLink';
 import type { CampaignAction } from '@/lib/newsletter/format';
+import { newTicketPath } from '@/lib/support';
 
 export interface BannerHandlers {
   pending?: boolean;
@@ -11,7 +12,7 @@ export interface BannerHandlers {
 }
 
 export function BannerAction({ action, pending, onEdit, onCancel, onPause, onResume }: BannerHandlers & { action: CampaignAction }) {
-  if (action === 'contact_support') return <PillLink to="/contact" testId="campaign-contact-support">Contact support</PillLink>;
+  if (action === 'contact_support') return <PillLink to={newTicketPath()} testId="campaign-contact-support">Contact support</PillLink>;
 
   const { label, onClick } = {
     edit: { label: 'Edit', onClick: onEdit },

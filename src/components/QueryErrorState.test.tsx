@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { apiError, networkError } from '@/test/axios-errors';
 
-function renderState(props: Partial<React.ComponentProps<typeof QueryErrorState>> = {}) {
+function renderState(props: Partial<React.ComponentProps<typeof QueryErrorState>> = {}, path = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <QueryErrorState error={new Error('boom')} subject="webhook endpoints" {...props} />
     </MemoryRouter>,
   );
@@ -28,6 +28,15 @@ describe('QueryErrorState', () => {
 
     expect(screen.getByText("You can't view webhook endpoints")).toBeTruthy();
     expect(screen.queryByRole('button', { name: /try again/i })).toBeNull();
+  });
+
+  it('offers support inside the dashboard only, with the problem filled in', () => {
+    const { unmount } = renderState({ error: apiError(500) }, '/dashboard/webhooks');
+    expect(screen.getByRole('link', { name: /contact support/i }).getAttribute('href')).toBe('/dashboard/support?new=1&subject=Could+not+load+webhook+endpoints');
+    unmount();
+
+    renderState({ error: apiError(500) }, '/blog');
+    expect(screen.queryByRole('link', { name: /contact support/i })).toBeNull();
   });
 
   it('tells the user when the connection is the problem', () => {

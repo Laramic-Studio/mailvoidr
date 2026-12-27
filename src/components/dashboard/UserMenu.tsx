@@ -1,4 +1,4 @@
-import { CreditCard, LayoutGrid, LogOut, Settings, Users } from "lucide-react";
+import { CreditCard, LayoutGrid, LifeBuoy, LogOut, Settings, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { FOCUS } from "@/components/avara/styles";
 import { UserAvatar } from "@/components/BoringAvatar";
@@ -12,6 +12,7 @@ const LINKS = [
   { to: "/dashboard/billing", label: "Billing", icon: CreditCard },
   { to: "/dashboard/teams", label: "Team", icon: Users },
   { to: "/workspaces", label: "Switch workspace", icon: LayoutGrid },
+  { to: "/dashboard/support", label: "Get support", icon: LifeBuoy },
 ];
 
 export function UserMenu() {

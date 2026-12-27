@@ -1,5 +1,5 @@
 import { LayoutDashboardIcon } from "@/components/icons/layout-dashboard";
-import { Bot, ClipboardList, Mails, Megaphone, ScrollText } from "lucide-react";
+import { Bot, ClipboardList, LifeBuoy, Mails, Megaphone, ScrollText } from "lucide-react";
 import { MCP_ENABLED } from "@/lib/mcp";
 import { createNavIcon } from "@/components/icons/lucide-nav-icon";
 import { InboxIcon } from "@/components/icons/inbox";
@@ -36,6 +36,7 @@ const FormsIcon = createNavIcon(ClipboardList);
 const CampaignsIcon = createNavIcon(Megaphone);
 const AuditLogIcon = createNavIcon(ScrollText);
 const McpIcon = createNavIcon(Bot);
+const SupportIcon = createNavIcon(LifeBuoy);
 
 /**
  * The dashboard's pages in one list, grouped by what you're doing.
@@ -86,6 +87,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/dashboard/audit-log", icon: AuditLogIcon, label: "Audit log", feature: "audit_logs" },
       { to: "/dashboard/billing", icon: CreditCardIcon, label: "Billing" },
       { to: "/dashboard/settings", icon: SettingsIcon, label: "Settings" },
+      { to: "/dashboard/support", icon: SupportIcon, label: "Support" },
     ],
   },
 ];

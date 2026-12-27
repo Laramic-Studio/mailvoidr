@@ -43,6 +43,8 @@ import Teams from "@/pages/dashboard/Teams";
 import AuditLog from "@/pages/dashboard/AuditLog";
 import Billing from "@/pages/dashboard/Billing";
 import Settings from "@/pages/dashboard/Settings";
+import Support from "@/pages/dashboard/Support";
+import SupportTicket from "@/pages/dashboard/SupportTicket";
 import Audiences from "@/pages/dashboard/Audiences";
 import AudienceDetail from "@/pages/dashboard/AudienceDetail";
 import Forms from "@/pages/dashboard/Forms";
@@ -172,6 +174,8 @@ function App() {
               <Route path="/dashboard/audit-log" element={<AuditLog />} />
               <Route path="/dashboard/billing" element={<Billing />} />
               <Route path="/dashboard/settings" element={<Settings />} />
+              <Route path="/dashboard/support" element={<Support />} />
+              <Route path="/dashboard/support/:id" element={<SupportTicket />} />
               <Route path="/dashboard/audiences" element={<Audiences />} />
               <Route path="/dashboard/audiences/:id" element={<AudienceDetail />} />
               <Route path="/dashboard/forms" element={<Forms />} />

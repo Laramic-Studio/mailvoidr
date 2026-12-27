@@ -1,6 +1,8 @@
 import { RefreshCw } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { EmptyState, EmptyStateButton } from '@/components/EmptyState';
 import { getApiErrorMessage, getApiErrorStatus, isNetworkError } from '@/lib/api';
+import { newTicketPath } from '@/lib/support';
 
 interface QueryErrorStateProps {
   error: unknown;
@@ -28,6 +30,7 @@ export function QueryErrorState({
   framed = false,
   testId = 'query-error',
 }: QueryErrorStateProps) {
+  const { pathname } = useLocation();
   const status = getApiErrorStatus(error);
   const common = { size, framed };
 
@@ -57,6 +60,7 @@ export function QueryErrorState({
   }
 
   const network = isNetworkError(error);
+  const canAskSupport = !network && pathname.startsWith('/dashboard');
 
   return (
     <EmptyState
@@ -81,6 +85,13 @@ export function QueryErrorState({
             {retrying ? 'Retrying…' : 'Try again'}
           </EmptyStateButton>
         ) : undefined
+      }
+      hint={
+        canAskSupport && (
+          <Link to={newTicketPath(`Could not load ${subject}`)} className="underline underline-offset-4 hover:text-foreground">
+            Still stuck? Contact support
+          </Link>
+        )
       }
     />
   );

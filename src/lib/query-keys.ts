@@ -117,6 +117,11 @@ export const queryKeys = {
     list: ['notifications', 'list'] as const,
     unreadCount: ['notifications', 'unread-count'] as const,
   },
+  support: {
+    lists: ['support', 'list'] as const,
+    list: (page: number) => ['support', 'list', page] as const,
+    ticket: (id: string) => ['support', 'ticket', id] as const,
+  },
   search: {
     global: (query: string) => ['search', query] as const,
   },
