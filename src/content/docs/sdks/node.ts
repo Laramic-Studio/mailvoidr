@@ -58,6 +58,21 @@ for (const person of status.recipients) {
     note: NOTES.idempotency,
     code: `await mailvoidr.emails.send(message, { idempotencyKey: \`welcome-\${user.id}\` });`,
   },
+  batch: {
+    note: NOTES.batch,
+    code: `const batch = await mailvoidr.emails.sendBatch(
+  [
+    { from: 'hello@yourdomain.com', to: 'riya@example.com', subject: 'Your receipt, Riya', text: 'Thanks!' },
+    { from: 'hello@yourdomain.com', to: 'sam@example.com', subject: 'Your receipt, Sam', text: 'Thanks!' },
+  ],
+  { idempotencyKey: 'receipts-march-1' },
+);
+
+for (const result of batch.results) {
+  if (result.success) console.log(result.index, result.id);
+  else console.log(result.index, result.error);
+}`,
+  },
   sandbox: {
     note: NOTES.sandbox,
     code: `const mailvoidr = new Mailvoidr('mailvoidr_test_...');

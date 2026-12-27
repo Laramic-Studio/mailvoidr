@@ -32,6 +32,18 @@ export const CHANGE_KIND_LABEL: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ReadonlyArray<ChangelogEntry> = [
   {
+    date: '2026-12-27',
+    kind: 'new',
+    title: 'Send up to 100 different emails at once',
+    summary: 'Your app can now send a whole group of receipts, reminders or alerts in one go, and each person gets their own email.',
+    highlights: [
+      'If one email has a problem, the others still go out.',
+      'See which emails were accepted and why any were refused.',
+      'New ready-made packages for Node.js, Python, PHP, Go, Ruby and Rust, and an updated one for Laravel.',
+      'How many you can send at once depends on your plan.',
+    ],
+  },
+  {
     date: '2026-12-21',
     kind: 'new',
     title: 'Guides on our blog',

@@ -52,6 +52,20 @@ status[:recipients].each { |person| puts person[:address], person[:status] }`,
     note: NOTES.idempotency,
     code: `mailvoidr.emails.send(**message, idempotency_key: "welcome-#{user.id}")`,
   },
+  batch: {
+    note: NOTES.batch,
+    code: `batch = mailvoidr.emails.send_batch(
+  [
+    { from: "hello@yourdomain.com", to: "riya@example.com", subject: "Your receipt, Riya", text: "Thanks!" },
+    { from: "hello@yourdomain.com", to: "sam@example.com", subject: "Your receipt, Sam", text: "Thanks!" }
+  ],
+  idempotency_key: "receipts-march-1"
+)
+
+batch[:results].each do |result|
+  puts result[:index], result[:success] ? result[:id] : result[:error]
+end`,
+  },
   sandbox: {
     note: NOTES.sandbox,
     code: `mailvoidr = Mailvoidr::Client.new("mailvoidr_test_...")

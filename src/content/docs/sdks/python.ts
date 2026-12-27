@@ -51,6 +51,22 @@ for person in status["recipients"]:
     note: NOTES.idempotency,
     code: `mailvoidr.emails.send(message, idempotency_key=f"welcome-{user.id}")`,
   },
+  batch: {
+    note: NOTES.batch,
+    code: `batch = mailvoidr.emails.send_batch(
+    [
+        {"from": "hello@yourdomain.com", "to": "riya@example.com", "subject": "Your receipt, Riya", "text": "Thanks!"},
+        {"from": "hello@yourdomain.com", "to": "sam@example.com", "subject": "Your receipt, Sam", "text": "Thanks!"},
+    ],
+    idempotency_key="receipts-march-1",
+)
+
+for result in batch["results"]:
+    if result["success"]:
+        print(result["index"], result["id"])
+    else:
+        print(result["index"], result["error"])`,
+  },
   extras: [
     code(
       'async',

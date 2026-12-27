@@ -52,6 +52,22 @@ for person in &status.recipients {
     note: NOTES.idempotency,
     code: `mailvoidr.emails().send_with_key(&email, "welcome-42").await?;`,
   },
+  batch: {
+    note: NOTES.batch,
+    code: `let emails = [
+    SendEmail::new("hello@yourdomain.com", ["riya@example.com"]).subject("Your receipt, Riya").text("Thanks!"),
+    SendEmail::new("hello@yourdomain.com", ["sam@example.com"]).subject("Your receipt, Sam").text("Thanks!"),
+];
+let batch = mailvoidr.emails().send_batch_with_key(&emails, "receipts-march-1").await?;
+
+for result in &batch.results {
+    if result.success {
+        println!("{} {:?}", result.index, result.id);
+    } else {
+        println!("{} {:?}", result.index, result.error);
+    }
+}`,
+  },
   sandbox: {
     note: NOTES.sandbox,
     code: `use mailvoidr::ListSandboxMessages;

@@ -27,6 +27,13 @@ describe('SDK pages', () => {
     expect(callout(getSdkPage('sdk-laravel', undefined))).toEqual([]);
   });
 
+  it('shows batch sending for every SDK', () => {
+    for (const sdk of SDK_GUIDES) {
+      expect(ids(getSdkPage(sdk.slug, {}))).toContain('batch');
+      expect(sdk.methods.some(([method]) => /send_?batch/i.test(method))).toBe(true);
+    }
+  });
+
   it('shows every SDK as ready when all are on', () => {
     const all = Object.fromEntries(SDK_GUIDES.map((sdk) => [sdk.slug, true]));
     expect(new Set(statuses(getSdkPage('sdks', all)))).toEqual(new Set(['Ready to install']));

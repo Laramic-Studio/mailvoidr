@@ -69,6 +69,14 @@ Body fields:
 
 A successful send returns **202** with the send `id` and `status` (usually `queued`). Check a send later with `GET /api/v1/mail/sends/{id}`.
 
+### Many emails at once
+
+To send different emails to many people (receipts, reminders, alerts), use `POST /api/v1/mail/send/batch` with `{ "emails": [ ... ] }`: up to 100 emails, each with the same fields as a single send. On plans that allow fewer than 100 emails a minute, that lower number is the most one batch can hold.
+
+- It returns **202** when at least one email was accepted, so always check every item in `results`. Each has `index` and `success`, plus `id` when accepted or `error` when refused.
+- Always send an `Idempotency-Key`. After a timeout or a lost connection some emails may already be out: send the same batch again with the same key, and those are not sent twice.
+- In the SDKs it is `emails.sendBatch(emails, { idempotencyKey })` for Node.js and `emails.send_batch(emails, idempotency_key=...)` for Python.
+
 ### In code
 
 For Node.js and TypeScript (also Bun, Deno and edge runtimes) there is an official SDK:
@@ -130,6 +138,8 @@ email = mailvoidr.emails.send({
 ```
 
 `AsyncMailvoidr` works the same way for asyncio apps.
+
+There are SDKs for more languages and frameworks, with install steps: https://mailvoidr.com/docs/sdks
 
 ## 4. Or send over SMTP
 

@@ -64,6 +64,24 @@ for _, person := range status.Recipients {
     note: NOTES.idempotency,
     code: `email, err := client.Emails.Send(ctx, params, mailvoidr.WithIdempotencyKey("welcome-"+userID))`,
   },
+  batch: {
+    note: NOTES.batch,
+    code: `batch, err := client.Emails.SendBatch(ctx, []*mailvoidr.SendEmailParams{
+	{From: "hello@yourdomain.com", To: []string{"riya@example.com"}, Subject: "Your receipt, Riya", Text: "Thanks!"},
+	{From: "hello@yourdomain.com", To: []string{"sam@example.com"}, Subject: "Your receipt, Sam", Text: "Thanks!"},
+}, mailvoidr.WithIdempotencyKey("receipts-march-1"))
+if err != nil {
+	return err
+}
+
+for _, result := range batch.Results {
+	if result.Success {
+		fmt.Println(result.Index, result.ID)
+	} else {
+		fmt.Println(result.Index, result.Error)
+	}
+}`,
+  },
   sandbox: {
     note: NOTES.sandbox,
     code: `page, err := client.Sandbox.Messages.List(ctx, &mailvoidr.ListSandboxMessagesParams{

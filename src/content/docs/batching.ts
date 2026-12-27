@@ -68,6 +68,7 @@ export const BATCHING_PAGE: DocsPage = {
       'Test keys do not fill in templates yet, so use `html` or `text` when you test.',
     ]),
     links('next', 'Next steps', [
+      { href: '/docs/sdks', label: 'Send a batch with an SDK' },
       { href: '/docs/send-first-email', label: 'All the fields an email can have' },
       { href: '/docs/webhooks', label: 'Get told when each email is delivered' },
       { href: '/docs/errors', label: 'Errors and rate limits' },

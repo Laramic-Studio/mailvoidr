@@ -52,6 +52,17 @@ foreach ($send->recipients as $person) {
     note: NOTES.idempotency,
     code: `Mailvoidr::send($message, idempotencyKey: "welcome-{$user->id}");`,
   },
+  batch: {
+    note: NOTES.batch + ' In a queued job, set `$timeout` to at least 150 seconds, and keep the queue\'s `retry_after` higher than that.',
+    code: `$batch = Mailvoidr::sendBatch([
+    ['to' => 'riya@example.com', 'subject' => 'Your receipt, Riya', 'text' => 'Thanks!'],
+    ['to' => 'sam@example.com', 'subject' => 'Your receipt, Sam', 'text' => 'Thanks!'],
+], idempotencyKey: 'receipts-march-1');
+
+foreach ($batch->results as $result) {
+    echo $result->index, ' ', $result->success ? $result->id : $result->error, PHP_EOL;
+}`,
+  },
   extras: [
     prose('attachments', 'Attachments', [
       'Attachments are not supported yet. A mailable with attachments is sent without them, and a warning is written to your Laravel log.',
@@ -124,6 +135,7 @@ return [
   methods: [
     ['Mail::send()', 'Send mailables and notifications', 'Any'],
     ['Mailvoidr::send()', 'Send an email or a template', 'Any'],
+    ['Mailvoidr::sendBatch()', 'Send up to 100 separate emails at once', 'Any'],
     ['Mailvoidr::getSend()', 'Delivery status of one email', 'Live'],
     ['Mailvoidr::createAudience()', 'Create an audience', 'Live'],
     ['Mailvoidr::addSubscriber()', 'Add a person to an audience', 'Live'],

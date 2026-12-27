@@ -55,6 +55,17 @@ foreach ($status['recipients'] as $person) {
     note: NOTES.idempotency,
     code: `$mailvoidr->emails->send($message, idempotencyKey: "welcome-{$user->id}");`,
   },
+  batch: {
+    note: NOTES.batch,
+    code: `$batch = $mailvoidr->emails->sendBatch([
+    ['from' => 'hello@yourdomain.com', 'to' => 'riya@example.com', 'subject' => 'Your receipt, Riya', 'text' => 'Thanks!'],
+    ['from' => 'hello@yourdomain.com', 'to' => 'sam@example.com', 'subject' => 'Your receipt, Sam', 'text' => 'Thanks!'],
+], idempotencyKey: 'receipts-march-1');
+
+foreach ($batch['results'] as $result) {
+    echo $result['index'], ' ', $result['success'] ? $result['id'] : $result['error'], PHP_EOL;
+}`,
+  },
   sandbox: {
     note: NOTES.sandbox,
     code: `$mailvoidr = new Client('mailvoidr_test_...');

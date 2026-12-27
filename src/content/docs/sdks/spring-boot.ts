@@ -80,6 +80,17 @@ for (var person : status.recipients()) {
     note: NOTES.idempotency,
     code: `mailvoidr.send(request, "welcome-" + userId);`,
   },
+  batch: {
+    note: NOTES.batch,
+    code: `var batch = mailvoidr.sendBatch(List.of(
+        SendEmailRequest.builder().to(List.of("riya@example.com")).subject("Your receipt, Riya").text("Thanks!").build(),
+        SendEmailRequest.builder().to(List.of("sam@example.com")).subject("Your receipt, Sam").text("Thanks!").build()
+), "receipts-march-1");
+
+for (var result : batch.results()) {
+    System.out.println(result.index() + " " + (result.success() ? result.id() : result.error()));
+}`,
+  },
   extras: [
     code(
       'sendgrid',
@@ -148,6 +159,7 @@ MailvoidrClient mailvoidrClient(MailvoidrProperties properties) {
   methods: [
     ['send(request)', 'Send an email or a template', 'Any'],
     ['send(request, key)', 'Send with an idempotency key', 'Any'],
+    ['sendBatch(requests, key)', 'Send up to 100 separate emails at once', 'Any'],
     ['getSend(id)', 'Delivery status of one email', 'Live'],
     ['createAudience(fields)', 'Create an audience', 'Live'],
     ['addSubscriber(id, fields)', 'Add a person to an audience', 'Live'],
