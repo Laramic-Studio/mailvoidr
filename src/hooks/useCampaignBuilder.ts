@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useCampaignFacts } from '@/hooks/useCampaignFacts';
 import { useCampaignMutations } from '@/hooks/useNewsletter';
-import { draftFrom, type CampaignDraft } from '@/lib/newsletter/draft';
+import { designPatch, draftFrom, type CampaignDraft, type DesignedEmail } from '@/lib/newsletter/draft';
 import { toastError } from '@/lib/toast';
 import type { Campaign } from '@/types/newsletter';
 
@@ -13,6 +13,7 @@ export function useCampaignBuilder(campaign: Campaign) {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(() => draftFrom(campaign));
   const [saved, setSaved] = useState(campaign);
+  const [designing, setDesigning] = useState(false);
   useEffect(() => setSaved(campaign), [campaign]);
 
   const goTo = (next: number) => {
@@ -20,7 +21,19 @@ export function useCampaignBuilder(campaign: Campaign) {
     window.scrollTo?.({ top: 0 });
   };
 
+  /** Saves the email from the editor and closes it. The rest of the step is still being filled in. */
+  const saveDesign = async (designed: DesignedEmail, previewText: string) => {
+    const result = await update.mutateAsync({ id: campaign.id, payload: designPatch(designed, previewText) });
+    setSaved(result.campaign);
+    setDraft((current) => ({ ...current, mode: 'editor', previewText, designed: { ...designed, html: result.campaign.html ?? designed.html } }));
+    setDesigning(false);
+  };
+
   return {
+    designing,
+    openDesigner: () => setDesigning(true),
+    closeDesigner: () => setDesigning(false),
+    saveDesign,
     campaign: saved,
     step,
     goTo,

@@ -1,6 +1,6 @@
 # Email builder
 
-The editor on **Templates**. It replaced Unlayer, which still opens designs made before it and is still used by campaigns.
+The only email editor, on **Templates** and in **Campaigns**. The page around it passes an `EditorPage` (`editor-page.ts`): its name, what Save does and where Back goes.
 
 ## How an email travels
 

@@ -1,6 +1,6 @@
 import { useDomains } from '@/hooks/useDomains';
 import { useAudiences, useNewsletterSettings } from '@/hooks/useNewsletter';
-import type { CampaignDraft } from '@/lib/newsletter/draft';
+import { writtenHtml, type CampaignDraft } from '@/lib/newsletter/draft';
 import {
   abTestBlockers, campaignNeedsPhysicalAddress, composeCampaignFromAddress, contentHasPhysicalAddress, contentHasUnsubscribe,
   hasPhysicalAddress, inReviewMessage, largeSendReviewCopy, MAILVOIDR_FROM_DOMAIN, perVariantCount, reviewSendFloor, sendRequiresReview, suppressedCount,
@@ -51,8 +51,8 @@ export function useCampaignFacts(draft: CampaignDraft, saved: Campaign) {
     canTest: blockers.length === 0,
     perSide: perVariantCount(eligible ?? 0, draft.share),
     footer: {
-      hasUnsubscribe: saved.has_unsubscribe_link === true || contentHasUnsubscribe(draft.html, draft.text),
-      addressInEmail: saved.has_physical_address === true || contentHasPhysicalAddress(draft.html, draft.text, settings?.physical_address),
+      hasUnsubscribe: saved.has_unsubscribe_link === true || contentHasUnsubscribe(writtenHtml(draft), draft.text),
+      addressInEmail: saved.has_physical_address === true || contentHasPhysicalAddress(writtenHtml(draft), draft.text, settings?.physical_address),
       hasAddress,
       needsAddress,
     },

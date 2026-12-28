@@ -17,21 +17,24 @@ const PICTURE = 'h-56 rounded-[1.25rem]';
 const blank = (): EmailDocument => ({ ...emptyDocument(), blocks: [createBlock('text')] });
 
 interface StarterPickerProps {
-  /** The template holds HTML made elsewhere, which saving a design would replace. */
+  /** There is an email made elsewhere, which saving a design would replace. */
   replacesHtml: boolean;
+  /** The only variables this email can fill in. Without it, a starter may bring its own. */
+  onlyVariables?: TemplateVariable[];
   onStart: (doc: EmailDocument, variables: TemplateVariable[]) => void;
 }
 
 /** The first thing on an empty template: start from an email, or from nothing. */
-export function StarterPicker({ replacesHtml, onStart }: StarterPickerProps) {
-  const starters = useMemo(() => STARTERS.map((starter) => ({ ...starter, doc: starter.create() })), []);
+export function StarterPicker({ replacesHtml, onlyVariables, onStart }: StarterPickerProps) {
+  const all = useMemo(() => STARTERS.map((starter) => ({ ...starter, doc: starter.create() })), []);
+  const starters = onlyVariables ? all.filter(({ variables }) => variables.every(({ key }) => onlyVariables.some((known) => known.key === key))) : all;
 
   return (
     <div className="absolute inset-0 overflow-y-auto px-4 py-12">
       <div className="mx-auto max-w-[820px]">
         <h2 className="text-[26px] font-medium tracking-tight">Start your email</h2>
         <p className="mt-2 text-[14px] text-muted-foreground">Pick one and change anything, or begin with a blank page.</p>
-        {replacesHtml && <Notice className="mt-5">This template was written in HTML and can't be opened here. It keeps working as it is, until you save a new design over it.</Notice>}
+        {replacesHtml && <Notice className="mt-5">The email you have now was made as HTML and can't be opened here. It stays as it is until you save a new design over it.</Notice>}
         <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3">
           <button type="button" data-testid="starter-blank" className={CARD} onClick={() => onStart(blank(), [])}>
             <span className={cn(PICTURE, 'grid place-items-center border border-dashed border-border text-muted-foreground transition-colors duration-300 group-hover:border-foreground/40 group-hover:text-foreground')}><Plus className="h-6 w-6" /></span>

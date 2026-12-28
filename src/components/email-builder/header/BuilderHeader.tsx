@@ -5,28 +5,12 @@ import { WELL } from '@/components/avara/styles';
 import { cn } from '@/lib/utils';
 import { ToolButton } from '../ToolButton';
 import { useBuilder, type Device } from '../builder-context';
+import type { EditorPage } from '../editor-page';
 import { BackButton } from './BackButton';
 import { HeaderMenu } from './HeaderMenu';
 import { SaveStatus } from './SaveStatus';
 
 export type BuilderMode = 'edit' | 'preview';
-
-/** What the page around the editor knows and can do. */
-export interface TemplateActions {
-  name: string;
-  subject: string;
-  /** An older version is on screen, so saving makes it the newest one. */
-  isOlderVersion: boolean;
-  /** It was never saved. */
-  isNew: boolean;
-  /** It was written as HTML, which this editor cannot open. */
-  isHtmlOnly: boolean;
-  saving: boolean;
-  onSave: () => void;
-  onEditSubject: () => void;
-  onOpenDetails: () => void;
-  onOpenVersions: () => void;
-}
 
 const MODES = [
   { value: 'edit', label: 'Edit', icon: <Pencil className="h-3.5 w-3.5" /> },
@@ -34,7 +18,7 @@ const MODES = [
 ];
 
 interface BuilderHeaderProps {
-  template: TemplateActions;
+  page: EditorPage;
   unsaved: boolean;
   /** Nothing to edit or preview yet. */
   empty: boolean;
@@ -44,18 +28,20 @@ interface BuilderHeaderProps {
 }
 
 /** The bar at the top: where you are, how you look at the email, and saving it. */
-export function BuilderHeader({ template, unsaved, empty, mode, onModeChange, onDeviceChange }: BuilderHeaderProps) {
+export function BuilderHeader({ page, unsaved, empty, mode, onModeChange, onDeviceChange }: BuilderHeaderProps) {
   const { undo, redo, canUndo, canRedo, device } = useBuilder();
 
   return (
     <header className="relative z-40 grid shrink-0 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-border bg-background px-3 py-2 md:grid-cols-[1fr_auto_1fr]">
       <div className="flex min-w-0 items-center gap-2">
-        <BackButton unsaved={unsaved} />
+        <BackButton page={page} unsaved={unsaved} />
         <div className="min-w-0">
-          <h1 className="truncate text-[14px] font-medium leading-tight tracking-tight">{template.name}</h1>
-          <button type="button" onClick={template.onEditSubject} title="Edit the subject" className="block max-w-full truncate text-left text-[12px] text-muted-foreground decoration-foreground/30 underline-offset-4 hover:text-foreground hover:underline">
-            {template.subject || 'Add a subject'}
-          </button>
+          <h1 className="truncate text-[14px] font-medium leading-tight tracking-tight">{page.name}</h1>
+          {page.onEditSubject ? (
+            <button type="button" onClick={page.onEditSubject} title="Edit the subject" className="block max-w-full truncate text-left text-[12px] text-muted-foreground decoration-foreground/30 underline-offset-4 hover:text-foreground hover:underline">
+              {page.subject || 'Add a subject'}
+            </button>
+          ) : <p className="truncate text-[12px] text-muted-foreground">{page.subject || 'No subject yet'}</p>}
         </div>
       </div>
 
@@ -64,7 +50,7 @@ export function BuilderHeader({ template, unsaved, empty, mode, onModeChange, on
       </div>
 
       <div className="flex items-center justify-end gap-1.5">
-        <SaveStatus template={template} unsaved={unsaved} />
+        <SaveStatus page={page} unsaved={unsaved} />
         {(!empty || canRedo) && (
           <div role="toolbar" aria-label="Editor tools" className={cn('hidden items-center rounded-full p-0.5 sm:flex', WELL)}>
             <ToolButton icon={Undo2} label="Undo" disabled={!canUndo || mode === 'preview'} onClick={undo} />
@@ -74,9 +60,9 @@ export function BuilderHeader({ template, unsaved, empty, mode, onModeChange, on
             <ToolButton icon={Smartphone} label="Phone view" active={device === 'phone'} onClick={() => onDeviceChange('phone')} />
           </div>
         )}
-        <HeaderMenu template={template} />
-        <PillButton primary busy={template.saving} disabled={template.saving || empty} onClick={template.onSave}>
-          {template.isOlderVersion ? 'Restore' : 'Save'}
+        <HeaderMenu items={page.menu} />
+        <PillButton primary busy={page.saving} disabled={page.saving || empty} onClick={page.onSave}>
+          {page.saveLabel}
         </PillButton>
       </div>
     </header>

@@ -1,5 +1,4 @@
 import { forwardRef, useImperativeHandle, useMemo, useState } from 'react';
-import type { TemplateEmailEditorHandle } from '@/components/templates/TemplateEmailEditor';
 import { useBlockDrag } from '@/hooks/email-builder/useBlockDrag';
 import { useBuilderKeys } from '@/hooks/email-builder/useBuilderKeys';
 import { useEmailBuilder } from '@/hooks/email-builder/useEmailBuilder';
@@ -13,7 +12,8 @@ import { BuilderContext, type Device } from './builder-context';
 import { BlockToolbar } from './canvas/BlockToolbar';
 import { BuilderCanvas } from './canvas/BuilderCanvas';
 import { StarterPicker } from './canvas/StarterPicker';
-import { BuilderHeader, type BuilderMode, type TemplateActions } from './header/BuilderHeader';
+import type { EditorPage, EmailEditorHandle } from './editor-page';
+import { BuilderHeader, type BuilderMode } from './header/BuilderHeader';
 import { sidePanel } from './layout';
 import { LibraryPanel } from './library/LibraryPanel';
 import { PreviewPane } from './preview/PreviewPane';
@@ -22,18 +22,18 @@ import { SettingsPanel } from './settings/SettingsPanel';
 interface EmailBuilderProps {
   design?: TemplateDesign | null;
   variables: TemplateVariable[];
-  template: TemplateActions;
+  page: EditorPage;
   /** The subject on screen differs from the saved one. */
-  subjectChanged: boolean;
-  /** Asks for variables that a starter uses. */
-  onNeedVariables: (variables: TemplateVariable[]) => void;
+  subjectChanged?: boolean;
+  /** Asks for variables that a starter uses. Without it, only starters that fit `variables` are offered. */
+  onNeedVariables?: (variables: TemplateVariable[]) => void;
 }
 
 /**
  * MailVoidr's email editor. See README.md in this folder for a map of its parts.
- * The page saves by calling `exportDesign`, the same call the older Unlayer editor answers.
+ * The page around it saves by calling `exportDesign`.
  */
-const EmailBuilder = forwardRef<TemplateEmailEditorHandle, EmailBuilderProps>(function EmailBuilder({ design, variables, template, subjectChanged, onNeedVariables }, ref) {
+const EmailBuilder = forwardRef<EmailEditorHandle, EmailBuilderProps>(function EmailBuilder({ design, variables, page, subjectChanged = false, onNeedVariables }, ref) {
   const builder = useEmailBuilder(design);
   const drag = useBlockDrag((item, place) => {
     if (item.id) builder.move(item.id, place);
@@ -46,18 +46,18 @@ const EmailBuilder = forwardRef<TemplateEmailEditorHandle, EmailBuilderProps>(fu
   const { doc, selected, handOver } = builder;
   const empty = doc.blocks.length === 0;
   /** Typing a new {{variable}} is enough to use it. Saving adds it to the template. */
-  const known = useMemo(() => withUsedVariables(variables, `${template.subject} ${JSON.stringify(doc)}`), [variables, template.subject, doc]);
+  const known = useMemo(() => withUsedVariables(variables, `${page.subject} ${JSON.stringify(doc)}`), [variables, page.subject, doc]);
   const unsaved = builder.unsaved || subjectChanged;
 
-  useBuilderKeys(builder, () => { if (!empty && !template.saving) template.onSave(); });
+  useBuilderKeys(builder, () => { if (!empty && !page.saving) page.onSave(); });
   useLeaveWarning(unsaved);
   useImperativeHandle(ref, () => ({
-    isReady: () => true,
+    isEmpty: () => empty,
     exportDesign: async () => {
       const current = handOver();
       return { html: await compileEmail(current), design: current as unknown as TemplateDesign };
     },
-  }), [handOver]);
+  }), [handOver, empty]);
 
   const changeMode = (next: BuilderMode) => {
     builder.select(null);
@@ -67,9 +67,9 @@ const EmailBuilder = forwardRef<TemplateEmailEditorHandle, EmailBuilderProps>(fu
 
   return (
     <BuilderContext.Provider value={{ ...builder, drag, device, variables: known }}>
-      <BuilderHeader template={template} unsaved={unsaved} empty={empty} mode={mode} onModeChange={changeMode} onDeviceChange={setDevice} />
-      {empty && <main className="relative min-h-0 flex-1"><StarterPicker replacesHtml={template.isHtmlOnly} onStart={(next, needed) => { onNeedVariables(needed); builder.load(next); }} /></main>}
-      {!empty && mode === 'preview' && <main className="relative min-h-0 flex-1"><PreviewPane subject={template.subject} /></main>}
+      <BuilderHeader page={page} unsaved={unsaved} empty={empty} mode={mode} onModeChange={changeMode} onDeviceChange={setDevice} />
+      {empty && <main className="relative min-h-0 flex-1"><StarterPicker replacesHtml={page.isHtmlOnly} onlyVariables={onNeedVariables ? undefined : variables} onStart={(next, needed) => { onNeedVariables?.(needed); builder.load(next); }} /></main>}
+      {!empty && mode === 'preview' && <main className="relative min-h-0 flex-1"><PreviewPane subject={page.subject} /></main>}
       {!empty && mode === 'edit' && (
         // The colour sits here, not on the scrolling canvas, where Chrome repaints a fading background only in part.
         <main className="relative min-h-0 flex-1 overflow-hidden transition-colors duration-500" style={{ background: doc.theme.background }}>

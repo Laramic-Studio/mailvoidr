@@ -6,11 +6,9 @@ import { TemplateDetailsDialog } from '@/components/templates/TemplateDetailsDia
 import { TemplateSubjectDialog } from '@/components/templates/TemplateSubjectDialog';
 import { TemplateVersionsDialog } from '@/components/templates/TemplateVersionsDialog';
 import { useTemplateEditor } from '@/hooks/useTemplateEditor';
-import { isBuilderDesign } from '@/lib/email-builder/design';
+import { useTemplateEditorPage } from '@/hooks/useTemplateEditorPage';
 
 const EmailBuilder = lazy(() => import('@/components/email-builder/EmailBuilder'));
-/** Only for designs made before our own editor. */
-const LegacyTemplateEditor = lazy(() => import('@/components/templates/LegacyTemplateEditor'));
 
 const EditorLoading = () => (
   <div className="flex flex-1 items-center justify-center text-muted-foreground">
@@ -21,6 +19,7 @@ const EditorLoading = () => (
 export default function TemplateDetail() {
   const { id } = useParams();
   const editor = useTemplateEditor(id);
+  const page = useTemplateEditorPage(editor);
 
   if (editor.isLoading) {
     return (
@@ -47,35 +46,19 @@ export default function TemplateDetail() {
     );
   }
 
-  const { template, editorDesign } = editor;
-  const isOlderDesign = Boolean(editorDesign) && !isBuilderDesign(editorDesign);
+  const { template } = editor;
 
   return (
     <DashboardLayout chrome="editor">
       <Suspense fallback={<EditorLoading />}>
-        {isOlderDesign ? (
-          <LegacyTemplateEditor editor={editor} />
-        ) : (
-          <EmailBuilder
-            ref={editor.editorRef}
-            design={editorDesign}
-            variables={editor.editorVariables}
-            subjectChanged={editor.subjectChanged}
-            onNeedVariables={editor.addMissingVariables}
-            template={{
-              name: template.name,
-              subject: editor.subject,
-              isOlderVersion: editor.viewingHistoricalVersion,
-              isNew: !editor.current,
-              isHtmlOnly: editor.showLegacyBanner,
-              saving: editor.savePending,
-              onSave: editor.viewingHistoricalVersion ? editor.handlePublishNewVersion : editor.handleSave,
-              onEditSubject: editor.openSubjectEditor,
-              onOpenDetails: () => editor.setSettingsOpen(true),
-              onOpenVersions: () => editor.setVersionsOpen(true),
-            }}
-          />
-        )}
+        <EmailBuilder
+          ref={editor.editorRef}
+          design={editor.editorDesign}
+          variables={editor.editorVariables}
+          subjectChanged={editor.subjectChanged}
+          onNeedVariables={editor.addMissingVariables}
+          page={page}
+        />
       </Suspense>
 
       <TemplateSubjectDialog

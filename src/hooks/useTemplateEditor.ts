@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { TemplateEmailEditorHandle } from '@/components/templates/TemplateEmailEditor';
+import type { EmailEditorHandle } from '@/components/email-builder/editor-page';
 import { useTemplate, useTemplateMutations } from '@/hooks/useTemplates';
 import {
   toDraftVariables,
@@ -7,22 +7,19 @@ import {
 } from '@/lib/templates/draft-variables';
 import {
   cleanTemplateVariables,
-  isLegacyTemplateVersion,
-  renderTemplatePreview,
-  variablesToRecord,
+  isHtmlOnlyVersion,
 } from '@/lib/templates/editor';
 import { tidyPlaceholders } from '@/lib/templates/placeholders';
 import { toastError, toastSuccess } from '@/lib/toast';
 import type {
   TemplateCategory,
   TemplateDesign,
-  TemplatePreview,
   TemplateVariable,
   TemplateVersion,
 } from '@/types';
 
 export function useTemplateEditor(templateId: string | undefined) {
-  const editorRef = useRef<TemplateEmailEditorHandle>(null);
+  const editorRef = useRef<EmailEditorHandle>(null);
   const loadedVersionIdRef = useRef<string | null>(null);
 
   const { data, isLoading, isError } = useTemplate(templateId);
@@ -42,12 +39,9 @@ export function useTemplateEditor(templateId: string | undefined) {
   const [changeNotes, setChangeNotes] = useState('');
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
   const [editorDesign, setEditorDesign] = useState<TemplateDesign | null | undefined>(undefined);
-  const [previewData, setPreviewData] = useState<TemplatePreview | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [subjectOpen, setSubjectOpen] = useState(false);
-  const [previewPending, setPreviewPending] = useState(false);
 
   useEffect(() => {
     if (!template) return;
@@ -76,7 +70,7 @@ export function useTemplateEditor(templateId: string | undefined) {
     selectedVersionId && current?.id && selectedVersionId !== current.id,
   );
 
-  const showLegacyBanner = isLegacyTemplateVersion(selectedVersion);
+  const isHtmlOnly = isHtmlOnlyVersion(selectedVersion);
 
   useEffect(() => {
     if (!selectedVersion) return;
@@ -99,8 +93,11 @@ export function useTemplateEditor(templateId: string | undefined) {
   }
 
   async function exportEditorContent() {
-    if (!editorRef.current?.isReady()) {
+    if (!editorRef.current) {
       throw new Error('Editor is still loading.');
+    }
+    if (editorRef.current.isEmpty()) {
+      throw new Error('The email is empty. Start one first.');
     }
 
     return editorRef.current.exportDesign();
@@ -189,50 +186,6 @@ export function useTemplateEditor(templateId: string | undefined) {
     }
   }
 
-  async function handlePreview() {
-    if (!subject.trim()) {
-      toastError('Subject is required.');
-      return;
-    }
-
-    setPreviewPending(true);
-
-    try {
-      const previewVariables = variablesToRecord(editorVariables);
-
-      if (viewingHistoricalVersion && selectedVersion) {
-        const rendered = renderTemplatePreview(
-          selectedVersion.subject,
-          selectedVersion.html_body ?? null,
-          previewVariables,
-        );
-        setPreviewData({
-          subject: rendered.subject,
-          html: rendered.html,
-          text: selectedVersion.text_body ?? null,
-          variables: previewVariables,
-          template_version_id: selectedVersion.id,
-        });
-      } else {
-        const exported = await exportEditorContent();
-        const rendered = renderTemplatePreview(subject.trim(), exported.html, previewVariables);
-        setPreviewData({
-          subject: rendered.subject,
-          html: rendered.html,
-          text: null,
-          variables: previewVariables,
-          template_version_id: current?.id ?? '',
-        });
-      }
-
-      setPreviewOpen(true);
-    } catch (error) {
-      toastError(error, 'Could not render preview.');
-    } finally {
-      setPreviewPending(false);
-    }
-  }
-
   async function handleSaveSettings() {
     if (!templateId || !name.trim()) {
       toastError('Template name is required.');
@@ -253,7 +206,8 @@ export function useTemplateEditor(templateId: string | undefined) {
         },
       });
 
-      if (editorRef.current?.isReady()) {
+      // An empty editor must not write over an email it could not open.
+      if (editorRef.current && !editorRef.current.isEmpty()) {
         await persistCanvas(cleaned);
       } else {
         setVariables(toDraftVariables(cleaned));
@@ -333,25 +287,20 @@ export function useTemplateEditor(templateId: string | undefined) {
     setChangeNotes,
     selectedVersionId,
     editorDesign,
-    previewData,
-    previewOpen,
-    setPreviewOpen,
     settingsOpen,
     setSettingsOpen,
     versionsOpen,
     setVersionsOpen,
     subjectOpen,
     setSubjectOpen,
-    previewPending,
     versions,
     viewingHistoricalVersion,
-    showLegacyBanner,
+    isHtmlOnly,
     savePending: saveCurrentVersion.isPending || publishVersion.isPending,
     detailsPending: update.isPending || saveCurrentVersion.isPending,
     loadVersion,
     handleSave,
     handlePublishNewVersion,
-    handlePreview,
     handleSaveSettings,
     handleVisibilityChange,
     openSubjectEditor,

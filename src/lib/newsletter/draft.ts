@@ -1,10 +1,16 @@
 import type { updateCampaign } from '@/lib/api/newsletter';
+import { isBuilderDesign } from '@/lib/email-builder/design';
 import { MAILVOIDR_FROM_DOMAIN } from '@/lib/newsletter/format';
 import type { EmailTemplate, TemplateDesign } from '@/types';
 import type { AbWinnerRule, Campaign } from '@/types/newsletter';
 
 type CampaignPatch = Parameters<typeof updateCampaign>[1];
 export type ContentMode = 'template' | 'editor' | 'html';
+
+export interface DesignedEmail {
+  html: string;
+  design: TemplateDesign;
+}
 
 /** What the campaign builder is holding. Tags stay as typed until they are saved. */
 export interface CampaignDraft {
@@ -19,6 +25,8 @@ export interface CampaignDraft {
   previewText: string;
   mode: ContentMode;
   templateId: string;
+  /** The email from the editor. `html` and `text` are what someone wrote themselves. */
+  designed: DesignedEmail | null;
   html: string;
   text: string;
   testing: boolean;
@@ -28,8 +36,15 @@ export interface CampaignDraft {
   waitHours: number;
 }
 
+/** What was used last. A new campaign opens on the editor. */
+function startingMode(campaign: Campaign, designed: DesignedEmail | null): ContentMode {
+  if (campaign.template_id) return 'template';
+  return designed || !campaign.html ? 'editor' : 'html';
+}
+
 export function draftFrom(campaign: Campaign): CampaignDraft {
   const [mailbox = '', domain = ''] = campaign.from_address?.split('@') ?? [];
+  const designed = isBuilderDesign(campaign.design_json) ? { html: campaign.html ?? '', design: campaign.design_json as TemplateDesign } : null;
   return {
     audienceId: campaign.audience_id ?? '',
     includeTags: campaign.include_tags.join(', '),
@@ -40,9 +55,10 @@ export function draftFrom(campaign: Campaign): CampaignDraft {
     replyTo: campaign.reply_to ?? '',
     subject: campaign.subject ?? '',
     previewText: campaign.preview_text ?? '',
-    mode: campaign.template_id ? 'template' : 'html',
+    mode: startingMode(campaign, designed),
     templateId: campaign.template_id ?? '',
-    html: campaign.html ?? '',
+    designed,
+    html: designed ? '' : campaign.html ?? '',
     text: campaign.text ?? '',
     testing: campaign.ab_test_enabled,
     subjectB: campaign.subject_b ?? '',
@@ -64,21 +80,40 @@ export function contentPatch(
   draft: CampaignDraft,
   fromAddress: string,
   template: EmailTemplate | undefined,
-  designed: { html: string; design: TemplateDesign } | null,
 ): CampaignPatch {
   const version = draft.mode === 'template' ? template?.current_version : null;
+  const designed = draft.mode === 'editor' ? draft.designed : null;
   return {
     from_name: draft.fromName.trim(),
     from_address: fromAddress,
     reply_to: draft.replyTo.trim() || null,
     subject: draft.subject.trim(),
     preview_text: draft.previewText.trim() || null,
-    html: draft.mode === 'template' ? version?.html_body ?? '' : designed?.html ?? draft.html,
-    text: version?.text_body || draft.text,
+    html: draft.mode === 'template' ? version?.html_body ?? '' : writtenHtml(draft),
+    text: draft.mode === 'html' ? draft.text : version?.text_body ?? null,
     design_json: designed?.design ?? null,
     template_id: draft.mode === 'template' ? draft.templateId : null,
     template_version_id: version?.id ?? null,
   };
+}
+
+/** The email itself, saved as soon as the editor closes. */
+export const designPatch = ({ html, design }: DesignedEmail, previewText: string): CampaignPatch => ({
+  html,
+  text: null,
+  design_json: design,
+  preview_text: previewText.trim() || null,
+  template_id: null,
+  template_version_id: null,
+});
+
+/** The email as it stands, unless it comes from a template. */
+export const writtenHtml = (draft: CampaignDraft): string => (draft.mode === 'editor' ? draft.designed?.html ?? '' : draft.html);
+
+export function emailMissing(draft: CampaignDraft): string | null {
+  if (draft.mode === 'template') return draft.templateId ? null : 'Choose a template.';
+  if (draft.mode === 'editor') return draft.designed ? null : 'Design the email first, or choose a template.';
+  return draft.html.trim() ? null : 'Write the HTML first.';
 }
 
 export const subjectTestPatch = (draft: CampaignDraft): CampaignPatch => ({

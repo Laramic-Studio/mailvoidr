@@ -1,15 +1,11 @@
-import { History, MoreHorizontal, Settings2, Type } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import type { EditorPage } from '../editor-page';
 import { ToolButton } from '../ToolButton';
-import type { TemplateActions } from './BuilderHeader';
 
-/** The less used parts of a template. */
-export function HeaderMenu({ template }: { template: TemplateActions }) {
-  const items = [
-    { label: 'Subject', icon: Type, onSelect: template.onEditSubject },
-    { label: 'Details and variables', icon: Settings2, onSelect: template.onOpenDetails },
-    { label: 'Versions', icon: History, onSelect: template.onOpenVersions },
-  ];
+/** The less used things the page can do. */
+export function HeaderMenu({ items }: { items: EditorPage['menu'] }) {
+  if (!items.length) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild><ToolButton icon={MoreHorizontal} label="More" onMouseDown={undefined} /></DropdownMenuTrigger>

@@ -1,24 +1,22 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import type { EditorPage } from '../editor-page';
 import { ToolButton } from '../ToolButton';
 
-/** Back to the list of templates. It asks first when there is unsaved work. */
-export function BackButton({ unsaved }: { unsaved: boolean }) {
-  const navigate = useNavigate();
+/** Leaves the editor. It asks first when there is unsaved work. */
+export function BackButton({ page, unsaved }: { page: EditorPage; unsaved: boolean }) {
   const [asking, setAsking] = useState(false);
-  const leave = () => navigate('/dashboard/templates');
   return (
     <>
-      <ToolButton icon={ArrowLeft} label="Back to templates" onClick={() => (unsaved ? setAsking(true) : leave())} />
+      <ToolButton icon={ArrowLeft} label={page.backLabel} onClick={() => (unsaved ? setAsking(true) : page.onLeave())} />
       <ConfirmDialog
         open={asking}
         onClose={() => setAsking(false)}
         title="Leave without saving?"
-        description="Your latest changes to this template will be lost."
+        description="Your latest changes to this email will be lost."
         confirmLabel="Leave"
-        onConfirm={leave}
+        onConfirm={page.onLeave}
       />
     </>
   );
