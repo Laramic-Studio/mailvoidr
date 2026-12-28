@@ -12,6 +12,9 @@ design_json ──parseDocument──▶ EmailDocument ──▶ canvas (React) 
 
 The canvas and the MJML draw the same email twice. If you change how a block looks in one, change the other. Sizes they share are in `LAYOUT` (`lib/email-builder/theme.ts`).
 
+An email can also be written as HTML. Then there is no design: `design_json` is empty and the HTML is saved as
+typed. `EmailEditor.tsx` picks the right editor and carries work from one to the other. Blocks can become HTML, but not the other way.
+
 ## Where things are
 
 | Folder | What it does |
@@ -23,9 +26,10 @@ The canvas and the MJML draw the same email twice. If you change how a block loo
 | `components/email-builder/canvas/` | The page you write on |
 | `components/email-builder/library/` | Left panel: blocks and ready-made sections |
 | `components/email-builder/settings/` | Right panel, and the fields it is made of |
+| `components/email-builder/html/` | Writing HTML: the code (CodeMirror), its colours and tools |
 | `components/email-builder/header/`, `preview/` | Top bar and the finished email |
 
-Start reading at `EmailBuilder.tsx`, then `hooks/email-builder/useEmailBuilder.ts`.
+Start reading at `EmailEditor.tsx` and `EmailBuilder.tsx`, then `hooks/email-builder/useEmailBuilder.ts`.
 
 ## Adding a block
 

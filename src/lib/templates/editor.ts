@@ -51,8 +51,9 @@ function normalizeHtml(html: string): string {
   return html.replace(/\s+/g, ' ').trim();
 }
 
-/** True when a version has an email that the editor cannot open. */
-export function isHtmlOnlyVersion(version: { html_body?: string | null; design_json?: TemplateDesign | null } | null | undefined): boolean {
+/** The HTML of a version that is not made of blocks, or nothing. */
+export function writtenHtmlOf(version: { html_body?: string | null; design_json?: TemplateDesign | null } | null | undefined): string {
   const html = version?.html_body?.trim();
-  return Boolean(html) && !isBuilderDesign(version.design_json) && normalizeHtml(html) !== normalizeHtml(BLANK_TEMPLATE_HTML);
+  if (!html || isBuilderDesign(version.design_json) || normalizeHtml(html) === normalizeHtml(BLANK_TEMPLATE_HTML)) return '';
+  return version.html_body;
 }

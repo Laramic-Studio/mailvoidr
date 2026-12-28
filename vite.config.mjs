@@ -119,6 +119,10 @@ export default defineConfig({
             '@': path.resolve(__dirname, 'src'),
         },
     },
+    // The HTML editor's packages only work as one set. Found one by one while the server runs, they can load twice.
+    optimizeDeps: {
+        include: ['codemirror', '@codemirror/commands', '@codemirror/lang-html', '@codemirror/language', '@codemirror/state', '@codemirror/view', '@lezer/highlight'],
+    },
     server: {
         port: 5175,
     },

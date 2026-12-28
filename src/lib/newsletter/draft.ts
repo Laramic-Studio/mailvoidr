@@ -12,6 +12,12 @@ export interface DesignedEmail {
   design: TemplateDesign;
 }
 
+/** What the editor hands over. Without a design, it was written as HTML. */
+export interface MadeEmail {
+  html: string;
+  design: TemplateDesign | null;
+}
+
 /** What the campaign builder is holding. Tags stay as typed until they are saved. */
 export interface CampaignDraft {
   audienceId: string;
@@ -98,14 +104,18 @@ export function contentPatch(
 }
 
 /** The email itself, saved as soon as the editor closes. */
-export const designPatch = ({ html, design }: DesignedEmail, previewText: string): CampaignPatch => ({
+export const emailPatch = ({ html, design }: MadeEmail, previewText: string, text: string): CampaignPatch => ({
   html,
-  text: null,
+  text: design ? null : text,
   design_json: design,
   preview_text: previewText.trim() || null,
   template_id: null,
   template_version_id: null,
 });
+
+/** Puts the email from the editor in the draft, as blocks or as HTML. */
+export const withEmail = (draft: CampaignDraft, { html, design }: MadeEmail): CampaignDraft =>
+  design ? { ...draft, mode: 'editor', designed: { html, design } } : { ...draft, mode: 'html', html };
 
 /** The email as it stands, unless it comes from a template. */
 export const writtenHtml = (draft: CampaignDraft): string => (draft.mode === 'editor' ? draft.designed?.html ?? '' : draft.html);

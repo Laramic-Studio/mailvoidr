@@ -4,7 +4,7 @@ import { PillTabs } from '@/components/avara/PillTabs';
 import { WELL } from '@/components/avara/styles';
 import { cn } from '@/lib/utils';
 import { ToolButton } from '../ToolButton';
-import { useBuilder, type Device } from '../builder-context';
+import type { Device } from '../builder-context';
 import type { EditorPage } from '../editor-page';
 import { BackButton } from './BackButton';
 import { HeaderMenu } from './HeaderMenu';
@@ -20,16 +20,23 @@ const MODES = [
 interface BuilderHeaderProps {
   page: EditorPage;
   unsaved: boolean;
-  /** Nothing to edit or preview yet. */
-  empty: boolean;
+  /** False while there is no email yet. */
+  canSave: boolean;
   mode: BuilderMode;
   onModeChange: (mode: BuilderMode) => void;
-  onDeviceChange: (device: Device) => void;
+  tools: {
+    undo: () => void;
+    redo: () => void;
+    canUndo: boolean;
+    canRedo: boolean;
+    device: Device;
+    onDeviceChange: (device: Device) => void;
+  };
 }
 
 /** The bar at the top: where you are, how you look at the email, and saving it. */
-export function BuilderHeader({ page, unsaved, empty, mode, onModeChange, onDeviceChange }: BuilderHeaderProps) {
-  const { undo, redo, canUndo, canRedo, device } = useBuilder();
+export function BuilderHeader({ page, unsaved, canSave, mode, onModeChange, tools }: BuilderHeaderProps) {
+  const { undo, redo, canUndo, canRedo, device, onDeviceChange } = tools;
 
   return (
     <header className="relative z-40 grid shrink-0 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-border bg-background px-3 py-2 md:grid-cols-[1fr_auto_1fr]">
@@ -46,12 +53,12 @@ export function BuilderHeader({ page, unsaved, empty, mode, onModeChange, onDevi
       </div>
 
       <div className="order-last col-span-2 flex justify-center md:order-none md:col-span-1">
-        {!empty && <PillTabs label="View" items={MODES} value={mode} onChange={(next) => onModeChange(next as BuilderMode)} testId="builder-mode" />}
+        {canSave && <PillTabs label="View" items={MODES} value={mode} onChange={(next) => onModeChange(next as BuilderMode)} testId="builder-mode" />}
       </div>
 
       <div className="flex items-center justify-end gap-1.5">
         <SaveStatus page={page} unsaved={unsaved} />
-        {(!empty || canRedo) && (
+        {(canSave || canRedo) && (
           <div role="toolbar" aria-label="Editor tools" className={cn('hidden items-center rounded-full p-0.5 sm:flex', WELL)}>
             <ToolButton icon={Undo2} label="Undo" disabled={!canUndo || mode === 'preview'} onClick={undo} />
             <ToolButton icon={Redo2} label="Redo" disabled={!canRedo || mode === 'preview'} onClick={redo} />
@@ -61,7 +68,7 @@ export function BuilderHeader({ page, unsaved, empty, mode, onModeChange, onDevi
           </div>
         )}
         <HeaderMenu items={page.menu} />
-        <PillButton primary busy={page.saving} disabled={page.saving || empty} onClick={page.onSave}>
+        <PillButton primary busy={page.saving} disabled={page.saving || !canSave} onClick={page.onSave}>
           {page.saveLabel}
         </PillButton>
       </div>

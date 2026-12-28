@@ -14,7 +14,6 @@ export function useTemplateEditorPage(editor: ReturnType<typeof useTemplateEdito
     onEditSubject: editor.openSubjectEditor,
     isOlderVersion: older,
     isNew: !editor.current,
-    isHtmlOnly: editor.isHtmlOnly,
     saving: editor.savePending,
     saveLabel: older ? 'Restore' : 'Save',
     onSave: older ? editor.handlePublishNewVersion : editor.handleSave,

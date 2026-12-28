@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Campaign } from '@/types/newsletter';
-import { contentPatch, draftFrom, emailMissing, splitList, splitMailbox } from './draft';
+import { contentPatch, draftFrom, emailMissing, emailPatch, withEmail, splitList, splitMailbox } from './draft';
 
 const campaign = { include_tags: ['a', 'b'], exclude_tags: [], from_address: 'news@acme.com', html: '<p>Old</p>', text: 'Old', template_id: null, ab_test_enabled: false } as unknown as Campaign;
 
@@ -30,5 +30,17 @@ describe('campaign draft', () => {
     expect(splitList(' a, ,b ')).toEqual(['a', 'b']);
     expect(splitMailbox('hi@Acme.com', ['acme.com'])).toEqual({ mailbox: 'hi', domain: 'acme.com' });
     expect(splitMailbox('hi@other.com', ['acme.com'])).toEqual({ mailbox: 'hi@other.com' });
+  });
+});
+
+describe('an email from the editor', () => {
+  const design = { editor: 'mailvoidr' } as never;
+
+  it('is kept as blocks or as HTML, and saved that way', () => {
+    const draft = draftFrom({ ...campaign, html: null });
+    expect(withEmail(draft, { html: '<p>B</p>', design })).toMatchObject({ mode: 'editor', designed: { html: '<p>B</p>' } });
+    expect(withEmail(draft, { html: '<p>H</p>', design: null })).toMatchObject({ mode: 'html', html: '<p>H</p>' });
+    expect(emailPatch({ html: '<p>B</p>', design }, ' Peek ', 'Plain')).toMatchObject({ text: null, design_json: design, preview_text: 'Peek' });
+    expect(emailPatch({ html: '<p>H</p>', design: null }, '', 'Plain')).toMatchObject({ text: 'Plain', design_json: null, preview_text: null });
   });
 });

@@ -11,8 +11,8 @@ export interface EditorPage {
   isOlderVersion?: boolean;
   /** It was never saved. */
   isNew: boolean;
-  /** There is an email already, but not one this editor can open. */
-  isHtmlOnly: boolean;
+  /** The page has a preview text field of its own and adds it when sending, so it is kept out of the HTML. */
+  keepsPreviewText?: boolean;
   saving: boolean;
   saveLabel: string;
   onSave: () => void;
@@ -25,5 +25,6 @@ export interface EditorPage {
 export interface EmailEditorHandle {
   /** Nothing has been made yet, so there is nothing to save. */
   isEmpty: () => boolean;
-  exportDesign: () => Promise<{ html: string; design: TemplateDesign }>;
+  /** `design` is null for an email written as HTML. */
+  exportDesign: () => Promise<{ html: string; design: TemplateDesign | null }>;
 }

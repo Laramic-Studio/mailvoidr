@@ -8,7 +8,7 @@ import { TemplateVersionsDialog } from '@/components/templates/TemplateVersionsD
 import { useTemplateEditor } from '@/hooks/useTemplateEditor';
 import { useTemplateEditorPage } from '@/hooks/useTemplateEditorPage';
 
-const EmailBuilder = lazy(() => import('@/components/email-builder/EmailBuilder'));
+const EmailEditor = lazy(() => import('@/components/email-builder/EmailEditor'));
 
 const EditorLoading = () => (
   <div className="flex flex-1 items-center justify-center text-muted-foreground">
@@ -51,9 +51,10 @@ export default function TemplateDetail() {
   return (
     <DashboardLayout chrome="editor">
       <Suspense fallback={<EditorLoading />}>
-        <EmailBuilder
+        <EmailEditor
           ref={editor.editorRef}
           design={editor.editorDesign}
+          html={editor.editorHtml}
           variables={editor.editorVariables}
           subjectChanged={editor.subjectChanged}
           onNeedVariables={editor.addMissingVariables}

@@ -3,7 +3,7 @@ import type { Block, BlockType } from '@/lib/email-builder/types';
 import { cn } from '@/lib/utils';
 import { FormatTools } from './FormatTools';
 import { BarRule, FLOATING_BAR, ToolButton } from '../ToolButton';
-import { VariableMenu } from './VariableMenu';
+import { CaretVariableMenu } from './CaretVariableMenu';
 import { useBuilder } from '../builder-context';
 
 const TYPED = new Set<BlockType>(['text', 'heading', 'button', 'quote']);
@@ -17,7 +17,7 @@ export function BlockToolbar({ block }: { block: Block }) {
     <div className="pointer-events-none absolute inset-x-2 top-4 z-20 flex justify-center xl:left-[304px] xl:right-[332px]">
       <div role="toolbar" aria-label="Block tools" className={cn(FLOATING_BAR, 'pointer-events-auto max-w-full overflow-x-auto [scrollbar-width:none]')}>
         {block.type === 'text' && <FormatTools />}
-        {typed && <><VariableMenu /><BarRule /></>}
+        {typed && <><CaretVariableMenu /><BarRule /></>}
         <ToolButton icon={ArrowUp} label="Move up" disabled={!canNudge(block.id, -1)} onClick={() => nudge(block.id, -1)} />
         <ToolButton icon={ArrowDown} label="Move down" disabled={!canNudge(block.id, 1)} onClick={() => nudge(block.id, 1)} />
         <ToolButton icon={Copy} label="Duplicate" onClick={() => duplicate(block.id)} />

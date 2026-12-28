@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useCampaignFacts } from '@/hooks/useCampaignFacts';
 import { useCampaignMutations } from '@/hooks/useNewsletter';
-import { designPatch, draftFrom, type CampaignDraft, type DesignedEmail } from '@/lib/newsletter/draft';
+import { draftFrom, emailPatch, withEmail, type CampaignDraft, type MadeEmail } from '@/lib/newsletter/draft';
 import { toastError } from '@/lib/toast';
 import type { Campaign } from '@/types/newsletter';
 
@@ -13,7 +13,7 @@ export function useCampaignBuilder(campaign: Campaign) {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(() => draftFrom(campaign));
   const [saved, setSaved] = useState(campaign);
-  const [designing, setDesigning] = useState(false);
+  const [designing, setDesigning] = useState<'blocks' | 'html' | null>(null);
   useEffect(() => setSaved(campaign), [campaign]);
 
   const goTo = (next: number) => {
@@ -22,18 +22,18 @@ export function useCampaignBuilder(campaign: Campaign) {
   };
 
   /** Saves the email from the editor and closes it. The rest of the step is still being filled in. */
-  const saveDesign = async (designed: DesignedEmail, previewText: string) => {
-    const result = await update.mutateAsync({ id: campaign.id, payload: designPatch(designed, previewText) });
+  const saveEmail = async (made: MadeEmail, previewText: string) => {
+    const result = await update.mutateAsync({ id: campaign.id, payload: emailPatch(made, previewText, draft.text) });
     setSaved(result.campaign);
-    setDraft((current) => ({ ...current, mode: 'editor', previewText, designed: { ...designed, html: result.campaign.html ?? designed.html } }));
-    setDesigning(false);
+    setDraft((current) => ({ ...withEmail(current, { ...made, html: result.campaign.html ?? made.html }), previewText }));
+    setDesigning(null);
   };
 
   return {
     designing,
-    openDesigner: () => setDesigning(true),
-    closeDesigner: () => setDesigning(false),
-    saveDesign,
+    openDesigner: setDesigning,
+    closeDesigner: () => setDesigning(null),
+    saveEmail,
     campaign: saved,
     step,
     goTo,

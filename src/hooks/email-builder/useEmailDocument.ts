@@ -13,12 +13,12 @@ const MAX_STEPS = 100;
 const SAME_EDIT_MS = 800;
 
 /**
- * The email being edited, with undo and a record of what is saved.
+ * The email being edited, with undo and a record of what is saved. `start` is unsaved work to begin with.
  * A new `design` replaces the email, unless it is the one this editor just handed over for saving.
  */
-export function useEmailDocument(design: TemplateDesign | null | undefined) {
-  const [history, setHistory] = useState<History>(() => ({ past: [], doc: parseDocument(design), future: [] }));
-  const [savedDoc, setSavedDoc] = useState(history.doc);
+export function useEmailDocument(design: TemplateDesign | null | undefined, start?: EmailDocument) {
+  const [savedDoc, setSavedDoc] = useState(() => parseDocument(design));
+  const [history, setHistory] = useState<History>({ past: [], doc: start ?? savedDoc, future: [] });
   const loaded = useRef(fingerprint(design));
   const handedOver = useRef<EmailDocument | null>(null);
   const lastEdit = useRef({ key: '', at: 0 });
@@ -30,6 +30,8 @@ export function useEmailDocument(design: TemplateDesign | null | undefined) {
     if (handedOver.current && incoming === fingerprint(handedOver.current)) {
       loaded.current = incoming;
       setSavedDoc(handedOver.current);
+      // Only once: opening an older version and coming back has to load this one again.
+      handedOver.current = null;
       return;
     }
     if (incoming === loaded.current) return;

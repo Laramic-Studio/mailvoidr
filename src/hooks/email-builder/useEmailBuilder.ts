@@ -8,8 +8,8 @@ const atTop = (index: number): Place => ({ parentId: null, column: 0, index });
 const hasColumns = (blocks: Block[]) => blocks.some((block) => block.type === 'columns');
 
 /** Everything the editor's parts can do to the email, and which block is selected. */
-export function useEmailBuilder(design: TemplateDesign | null | undefined) {
-  const { doc, change, ...history } = useEmailDocument(design);
+export function useEmailBuilder(design: TemplateDesign | null | undefined, start?: EmailDocument) {
+  const { doc, change, ...history } = useEmailDocument(design, start);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** The block that should take the caret, because it was just added. */
   const [focusId, setFocusId] = useState<string | null>(null);

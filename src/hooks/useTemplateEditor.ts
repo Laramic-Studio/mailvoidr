@@ -7,7 +7,7 @@ import {
 } from '@/lib/templates/draft-variables';
 import {
   cleanTemplateVariables,
-  isHtmlOnlyVersion,
+  writtenHtmlOf,
 } from '@/lib/templates/editor';
 import { tidyPlaceholders } from '@/lib/templates/placeholders';
 import { toastError, toastSuccess } from '@/lib/toast';
@@ -39,6 +39,8 @@ export function useTemplateEditor(templateId: string | undefined) {
   const [changeNotes, setChangeNotes] = useState('');
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
   const [editorDesign, setEditorDesign] = useState<TemplateDesign | null | undefined>(undefined);
+  /** The email when it is written as HTML and not made of blocks. */
+  const [editorHtml, setEditorHtml] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [subjectOpen, setSubjectOpen] = useState(false);
@@ -70,8 +72,6 @@ export function useTemplateEditor(templateId: string | undefined) {
     selectedVersionId && current?.id && selectedVersionId !== current.id,
   );
 
-  const isHtmlOnly = isHtmlOnlyVersion(selectedVersion);
-
   useEffect(() => {
     if (!selectedVersion) return;
     if (loadedVersionIdRef.current === selectedVersion.id) return;
@@ -79,6 +79,7 @@ export function useTemplateEditor(templateId: string | undefined) {
     loadedVersionIdRef.current = selectedVersion.id;
     setSubject(selectedVersion.subject);
     setEditorDesign(selectedVersion.design_json ?? null);
+    setEditorHtml(writtenHtmlOf(selectedVersion));
   }, [selectedVersion]);
 
   useEffect(() => {
@@ -101,6 +102,11 @@ export function useTemplateEditor(templateId: string | undefined) {
     }
 
     return editorRef.current.exportDesign();
+  }
+
+  function showSavedEmail({ html, design }: Awaited<ReturnType<typeof exportEditorContent>>) {
+    setEditorDesign(design);
+    setEditorHtml(design ? '' : html);
   }
 
   /** The server adds the variables that the email uses but nobody listed. */
@@ -127,7 +133,7 @@ export function useTemplateEditor(templateId: string | undefined) {
       },
     });
 
-    setEditorDesign(exported.design);
+    showSavedEmail(exported);
     showSavedVariables(result.template.variables);
     loadedVersionIdRef.current = null;
     setSelectedVersionId(result.template.current_version?.id ?? null);
@@ -175,7 +181,7 @@ export function useTemplateEditor(templateId: string | undefined) {
         },
       });
       setChangeNotes('');
-      setEditorDesign(exported.design);
+      showSavedEmail(exported);
       showSavedVariables(result.template.variables);
       loadedVersionIdRef.current = null;
       setSelectedVersionId(result.template.current_version?.id ?? null);
@@ -295,7 +301,7 @@ export function useTemplateEditor(templateId: string | undefined) {
     setSubjectOpen,
     versions,
     viewingHistoricalVersion,
-    isHtmlOnly,
+    editorHtml,
     savePending: saveCurrentVersion.isPending || publishVersion.isPending,
     detailsPending: update.isPending || saveCurrentVersion.isPending,
     loadVersion,

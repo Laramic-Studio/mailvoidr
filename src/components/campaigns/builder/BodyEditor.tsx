@@ -33,7 +33,7 @@ export function BodyEditor({ builder, templates }: {
       {draft.mode === 'editor' && <CampaignDesign builder={builder} />}
       {draft.mode === 'html' && (
         <>
-          <TextArea label="HTML" rows={12} spellCheck={false} className="font-code text-[12.5px]" value={draft.html} onChange={(html) => set({ html })} />
+          <CampaignDesign builder={builder} />
           <TextArea label="Plain text" rows={5} value={draft.text} onChange={(text) => set({ text })} note="For the few apps that don't show HTML." />
         </>
       )}

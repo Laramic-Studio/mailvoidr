@@ -5,6 +5,8 @@ import type { TemplateVariable } from '@/types';
 
 export type Device = 'desktop' | 'phone';
 
+export const startingDevice = (): Device => (window.innerWidth < 640 ? 'phone' : 'desktop');
+
 export interface BuilderContextValue extends EmailBuilderState {
   drag: BlockDrag;
   device: Device;

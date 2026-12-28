@@ -1,23 +1,33 @@
-import { PenLine } from 'lucide-react';
+import { CodeXml, PenLine } from 'lucide-react';
 import { PillButton } from '@/components/avara/PillButton';
 import { EmailFrame } from '@/components/email/EmailFrame';
 import type { CampaignBuilderState } from '@/hooks/useCampaignBuilder';
+import { writtenHtml } from '@/lib/newsletter/draft';
 
-/** The designed email, and the way into the editor. */
+const WORDS = {
+  blocks: { hint: 'Start from a ready-made email or a blank page.', start: 'Design the email', edit: 'Edit the design', icon: PenLine },
+  html: { hint: 'Write your own HTML, or paste it in.', start: 'Write HTML', edit: 'Edit the HTML', icon: CodeXml },
+};
+
+/** The email as it stands, and the way into the editor. */
 export function CampaignDesign({ builder }: { builder: CampaignBuilderState }) {
-  const { designed } = builder.draft;
-  if (!designed) {
+  const kind = builder.draft.mode === 'html' ? 'html' : 'blocks';
+  const { hint, start, edit, icon } = WORDS[kind];
+  const html = writtenHtml(builder.draft);
+  const open = () => builder.openDesigner(kind);
+
+  if (!html.trim()) {
     return (
       <div className="grid place-items-center gap-4 rounded-[1.25rem] border border-dashed border-border px-6 py-14 text-center">
-        <p className="text-[13.5px] text-muted-foreground">Start from a ready-made email or a blank page.</p>
-        <PillButton primary icon={PenLine} data-testid="campaign-open-editor" onClick={builder.openDesigner}>Design the email</PillButton>
+        <p className="text-[13.5px] text-muted-foreground">{hint}</p>
+        <PillButton primary icon={icon} data-testid="campaign-open-editor" onClick={open}>{start}</PillButton>
       </div>
     );
   }
   return (
     <div className="space-y-3">
-      <EmailFrame html={designed.html} className="h-[560px]" />
-      <PillButton icon={PenLine} data-testid="campaign-open-editor" onClick={builder.openDesigner}>Edit the design</PillButton>
+      <EmailFrame html={html} className="h-[560px]" />
+      <PillButton icon={icon} data-testid="campaign-open-editor" onClick={open}>{edit}</PillButton>
     </div>
   );
 }
