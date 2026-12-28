@@ -119,7 +119,8 @@ export function TemplateDetailsDialog({
               <div className="min-w-0">
                 <p className="text-[13px] font-medium">Variables</p>
                 <p className="mt-0.5 text-[12px] text-muted-foreground">
-                  Defaults are used when previewing merge tags like {'{{name}}'}.
+                  Those you type in the email, like {'{{name}}'}, are listed here once you save. The default is used
+                  when a send has no value for it.
                 </p>
               </div>
               <button

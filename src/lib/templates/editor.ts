@@ -1,3 +1,4 @@
+import { fillPlaceholders, toVariableKey } from '@/lib/templates/placeholders';
 import type { TemplateDesign, TemplateVariable } from '@/types';
 
 export type { TemplateDesign };
@@ -14,12 +15,12 @@ export function cleanTemplateVariables(
 ): TemplateVariable[] {
   return (variables ?? [])
     .map((variable) => ({
-      key: variable.key.trim(),
+      key: toVariableKey(variable.key),
       label: variable.label?.trim() || null,
       default: variable.default?.trim() || null,
       required: variable.required,
     }))
-    .filter((variable) => variable.key.length > 0);
+    .filter((variable, index, all) => variable.key.length > 0 && all.findIndex((other) => other.key === variable.key) === index);
 }
 
 export function variablesToMergeTags(
@@ -44,19 +45,10 @@ export function variablesToRecord(
   const record: Record<string, string> = {};
 
   for (const variable of cleanTemplateVariables(variables)) {
-    record[variable.key] = variable.default ?? '';
+    if (variable.default) record[variable.key] = variable.default;
   }
 
   return record;
-}
-
-export function substituteTemplateVariables(
-  content: string,
-  variables: Record<string, string>,
-): string {
-  return content.replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (match, key: string) =>
-    Object.prototype.hasOwnProperty.call(variables, key) ? variables[key] : match,
-  );
 }
 
 export function renderTemplatePreview(
@@ -65,8 +57,8 @@ export function renderTemplatePreview(
   variables: Record<string, string>,
 ): { subject: string; html: string | null } {
   return {
-    subject: substituteTemplateVariables(subject, variables),
-    html: html ? substituteTemplateVariables(html, variables) : null,
+    subject: fillPlaceholders(subject, variables),
+    html: html ? fillPlaceholders(html, variables, { html: true }) : null,
   };
 }
 

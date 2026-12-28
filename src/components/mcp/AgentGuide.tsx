@@ -5,12 +5,13 @@ import { Panel } from '@/components/avara/Panel';
 const CAN_DO = [
   { icon: FlaskConical, text: 'Send test emails to your sandbox and check their spam score' },
   { icon: ChartNoAxesColumn, text: 'Read your email logs, analytics, domains and webhooks' },
-  { icon: FilePenLine, text: 'Write templates and draft campaigns' },
+  { icon: FilePenLine, text: 'Turn a design into a template you can edit, and draft campaigns' },
 ];
 
 const LIMITS = ['It can’t delete anything', 'It can’t send a campaign, only draft it', 'It sends real email only if you allow it'];
 
 const PROMPTS = [
+  'Turn this screenshot into an email template I can edit.',
   'Send a test welcome email to my sandbox and check its spam score.',
   'Did the password reset to ada@example.com get delivered?',
   'Which of my domains still need DNS records?',

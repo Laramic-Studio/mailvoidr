@@ -3,13 +3,20 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
 import { TemplateDetailsDialog } from '@/components/templates/TemplateDetailsDialog';
-import { TemplateEditorHeader } from '@/components/templates/TemplateEditorHeader';
-import { TemplatePreviewDialog } from '@/components/templates/TemplatePreviewDialog';
 import { TemplateSubjectDialog } from '@/components/templates/TemplateSubjectDialog';
 import { TemplateVersionsDialog } from '@/components/templates/TemplateVersionsDialog';
 import { useTemplateEditor } from '@/hooks/useTemplateEditor';
+import { isBuilderDesign } from '@/lib/email-builder/design';
 
-const TemplateEmailEditor = lazy(() => import('@/components/templates/TemplateEmailEditor'));
+const EmailBuilder = lazy(() => import('@/components/email-builder/EmailBuilder'));
+/** Only for designs made before our own editor. */
+const LegacyTemplateEditor = lazy(() => import('@/components/templates/LegacyTemplateEditor'));
+
+const EditorLoading = () => (
+  <div className="flex flex-1 items-center justify-center text-muted-foreground">
+    <Loader2 className="h-4 w-4 animate-spin" />
+  </div>
+);
 
 export default function TemplateDetail() {
   const { id } = useParams();
@@ -18,9 +25,7 @@ export default function TemplateDetail() {
   if (editor.isLoading) {
     return (
       <DashboardLayout chrome="editor">
-        <div className="flex flex-1 items-center justify-center text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-        </div>
+        <EditorLoading />
       </DashboardLayout>
     );
   }
@@ -42,47 +47,36 @@ export default function TemplateDetail() {
     );
   }
 
-  const { template } = editor;
+  const { template, editorDesign } = editor;
+  const isOlderDesign = Boolean(editorDesign) && !isBuilderDesign(editorDesign);
 
   return (
     <DashboardLayout chrome="editor">
-      <div className="flex min-h-0 flex-1 flex-col">
-        <TemplateEditorHeader
-          templateName={template.name}
-          subject={editor.subject}
-          viewingHistoricalVersion={editor.viewingHistoricalVersion}
-          showLegacyBanner={editor.showLegacyBanner}
-          previewPending={editor.previewPending}
-          savePending={editor.savePending}
-          primaryActionLabel={editor.viewingHistoricalVersion ? 'Publish' : 'Save'}
-          onEditSubject={editor.openSubjectEditor}
-          onOpenDetails={() => editor.setSettingsOpen(true)}
-          onOpenVersions={() => editor.setVersionsOpen(true)}
-          onPreview={editor.handlePreview}
-          onPrimaryAction={
-            editor.viewingHistoricalVersion
-              ? editor.handlePublishNewVersion
-              : editor.handleSave
-          }
-        />
-
-        <div className="min-h-0 flex-1 overflow-hidden bg-card">
-          <Suspense
-            fallback={
-              <div className="flex h-full items-center justify-center p-16 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
-              </div>
-            }
-          >
-            <TemplateEmailEditor
-              key={editor.selectedVersionId ?? template.id}
-              ref={editor.editorRef}
-              design={editor.editorDesign}
-              variables={editor.editorVariables}
-            />
-          </Suspense>
-        </div>
-      </div>
+      <Suspense fallback={<EditorLoading />}>
+        {isOlderDesign ? (
+          <LegacyTemplateEditor editor={editor} />
+        ) : (
+          <EmailBuilder
+            ref={editor.editorRef}
+            design={editorDesign}
+            variables={editor.editorVariables}
+            subjectChanged={editor.subjectChanged}
+            onNeedVariables={editor.addMissingVariables}
+            template={{
+              name: template.name,
+              subject: editor.subject,
+              isOlderVersion: editor.viewingHistoricalVersion,
+              isNew: !editor.current,
+              isHtmlOnly: editor.showLegacyBanner,
+              saving: editor.savePending,
+              onSave: editor.viewingHistoricalVersion ? editor.handlePublishNewVersion : editor.handleSave,
+              onEditSubject: editor.openSubjectEditor,
+              onOpenDetails: () => editor.setSettingsOpen(true),
+              onOpenVersions: () => editor.setVersionsOpen(true),
+            }}
+          />
+        )}
+      </Suspense>
 
       <TemplateSubjectDialog
         open={editor.subjectOpen}
@@ -125,12 +119,6 @@ export default function TemplateDetail() {
         onSelectVersion={editor.loadVersion}
         onResetToCurrent={editor.resetToCurrentVersion}
         onPublish={editor.handlePublishNewVersion}
-      />
-
-      <TemplatePreviewDialog
-        open={editor.previewOpen}
-        preview={editor.previewData}
-        onClose={() => editor.setPreviewOpen(false)}
       />
     </DashboardLayout>
   );

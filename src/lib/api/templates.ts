@@ -120,3 +120,13 @@ export async function deleteTemplate(id: string): Promise<{ message: string }> {
   const { data } = await api.delete<{ message: string }>(`/templates/${id}`);
   return data;
 }
+
+/** Stores a picture for use in emails and returns its public address. */
+export async function uploadTemplateImage(file: File): Promise<{ url: string }> {
+  const form = new FormData();
+  form.append('file', file);
+  const { data } = await api.post<{ url: string }>('/template-images', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
+}

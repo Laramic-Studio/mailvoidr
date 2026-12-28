@@ -89,8 +89,9 @@ const AI_AGENTS_PAGE: DocsPage = {
         ['search_workspace', '`workspace.read`', 'Search sends, templates, domains and virtual emails'],
         ['list_templates', '`workspace.read`', 'Email templates'],
         ['get_template', '`workspace.read`', 'Template content and variables'],
+        ['get_template_design_guide', '`workspace.read`', 'How to build a template from blocks'],
         ['preview_template', '`workspace.read`', 'Render a template with sample variables'],
-        ['create_template', '`workspace.write`', 'Create a template'],
+        ['create_template', '`workspace.write`', 'Create a template, from blocks you can edit or from HTML'],
         ['update_template', '`workspace.write`', 'Edit template details or content'],
         ['list_audiences', '`workspace.read`', 'Newsletter audiences'],
         ['create_audience', '`workspace.write`', 'Create an audience'],
@@ -117,6 +118,10 @@ const AI_AGENTS_PAGE: DocsPage = {
       ],
       'Workspace tools act on the API key\'s workspace and follow your plan limits. Keys created with all scopes, and apps connected with OAuth, get `workspace.read` and `workspace.write`.',
     ),
+    prose('templates-from-a-design', 'Templates from a design', [
+      'Give your AI app a screenshot, a design or a description and ask for a template. It builds the email from the same blocks as the template editor, saves it as a private template and gives you a link. Open it and change anything.',
+      'Ask for changes the same way. Each one is saved as a new version, so you can go back. Your app can’t upload pictures: it leaves a place for each one, and you add them in the editor.',
+    ]),
     prose('privacy', 'Privacy', [
       'Whatever a tool returns, including email content, is sent to your AI provider. Revoke the key at any time under Dashboard → API keys.',
       'Requests are rate limited per key and appear in your API logs.',
@@ -303,8 +308,10 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
         'Create and edit templates in Dashboard → Templates, or copy a starter from the Template marketplace. Send them with your API key on the same endpoint as regular mail.',
       ]),
       prose('variables', 'Variables', [
-        'Use `{{variable_name}}` placeholders in the subject and HTML body. Define defaults when creating the template in the dashboard; override per send with the variables object.',
-        'Unknown placeholders are left as-is. Required variables without a default must be supplied at send time or validation fails.',
+        'Write `{{variable_name}}` in the subject or body and it is added to the template’s variables when you save. Set a default for each in the dashboard, and send values with the variables object.',
+        'When you leave a value out, the default is used, then the text after a bar, as in `{{first_name|there}}`, then nothing. Send an empty value to leave the place blank. Required variables without a default must be sent, or the request is refused with 422.',
+        'Values are escaped in HTML, so they show as text. When a value is HTML you built yourself, such as table rows, write it with three braces: `{{{items}}}`. Never do that with text other people typed. In campaigns, readers’ own details are always escaped.',
+        'In a campaign, `{{first_name}}`, `{{last_name}}`, `{{name}}`, `{{email}}` and your subscribers’ custom fields are filled in for each reader. An empty field uses the default.',
       ]),
       table('send-fields', 'Send with a template', ['Field', 'Type', 'Required', 'Description'], [
         ['template_id', 'string', 'Yes', 'Template ID from Dashboard → Templates.'],

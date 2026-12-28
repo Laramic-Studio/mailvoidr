@@ -11,6 +11,7 @@ import { useDomains } from '@/hooks/useDomains';
 import { useBilling } from '@/hooks/useBilling';
 import { useSendHistory, useSendMutations } from '@/hooks/useSend';
 import { useTemplates } from '@/hooks/useTemplates';
+import { EMAIL_PREVIEW_SANDBOX } from '@/lib/email-utils';
 import { toastError, toastSuccess } from '@/lib/toast';
 import type { BillingUsageMetric, EmailPreview, EmailTemplate } from '@/types';
 import { Send, Calendar, Eye, Loader2 } from 'lucide-react';
@@ -99,7 +100,8 @@ export default function SendEmail() {
 
     const defaults: Record<string, string> = {};
     for (const variable of selectedTemplate.variables ?? []) {
-      defaults[variable.key] = variable.default ?? '';
+      // A blank value would be sent as "leave this empty", so only real defaults are filled in.
+      if (variable.default) defaults[variable.key] = variable.default;
     }
     setTemplateVariables(defaults);
     if (selectedTemplate.subject) {
@@ -622,11 +624,11 @@ function PreviewModal({ preview, onClose }: { preview: EmailPreview | null; onCl
         </DialogHeader>
         <PillTabs label="Screen size" items={DEVICES} value={device} onChange={setDevice} />
         <div className="flex max-h-[60vh] items-start justify-center overflow-y-auto rounded-[1.25rem] bg-foreground/[0.04] p-4 sm:p-8">
-          <div className={`${device === 'mobile' ? 'max-w-sm' : 'max-w-2xl'} w-full rounded-xl bg-white p-6 text-zinc-900 sm:p-8`}>
+          <div className={`${device === 'mobile' ? 'max-w-sm' : 'max-w-2xl'} w-full overflow-hidden rounded-xl bg-white text-zinc-900`}>
             {shown?.html ? (
-              <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: shown.html }} />
+              <iframe title="Email preview" sandbox={EMAIL_PREVIEW_SANDBOX} srcDoc={shown.html} className="block h-[52vh] w-full" />
             ) : (
-              <p className="text-sm text-zinc-500">No HTML content.</p>
+              <p className="p-6 text-sm text-zinc-500">No HTML content.</p>
             )}
           </div>
         </div>

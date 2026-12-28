@@ -49,7 +49,7 @@ export default function Templates() {
   const [templateToDelete, setTemplateToDelete] = useState<EmailTemplate | null>(null);
   const [name, setName] = useState('');
   const [category, setCategory] = useState<TemplateCategory>('transactional');
-  const [visibility, setVisibility] = useState<TemplateVisibility>('public');
+  const [visibility, setVisibility] = useState<TemplateVisibility>('private');
 
   const query = useTemplates(search.trim() || undefined);
   const { data } = query;

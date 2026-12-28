@@ -11,6 +11,7 @@ import {
   renderTemplatePreview,
   variablesToRecord,
 } from '@/lib/templates/editor';
+import { tidyPlaceholders } from '@/lib/templates/placeholders';
 import { toastError, toastSuccess } from '@/lib/toast';
 import type {
   TemplateCategory,
@@ -105,6 +106,12 @@ export function useTemplateEditor(templateId: string | undefined) {
     return editorRef.current.exportDesign();
   }
 
+  /** The server adds the variables that the email uses but nobody listed. */
+  function showSavedVariables(saved: TemplateVariable[] | null | undefined) {
+    setVariables(toDraftVariables(saved));
+    setEditorVariables(saved ?? []);
+  }
+
   function cleanedVariablesFromDraft() {
     return cleanTemplateVariables(variables);
   }
@@ -116,7 +123,7 @@ export function useTemplateEditor(templateId: string | undefined) {
     const result = await saveCurrentVersion.mutateAsync({
       id: templateId,
       payload: {
-        subject: subject.trim() || name.trim() || 'Untitled',
+        subject: tidyPlaceholders(subject.trim() || name.trim() || 'Untitled'),
         html: exported.html,
         design_json: exported.design,
         variables: cleaned,
@@ -124,8 +131,7 @@ export function useTemplateEditor(templateId: string | undefined) {
     });
 
     setEditorDesign(exported.design);
-    setVariables(toDraftVariables(cleaned));
-    setEditorVariables(cleaned);
+    showSavedVariables(result.template.variables);
     loadedVersionIdRef.current = null;
     setSelectedVersionId(result.template.current_version?.id ?? null);
 
@@ -164,7 +170,7 @@ export function useTemplateEditor(templateId: string | undefined) {
       const result = await publishVersion.mutateAsync({
         id: templateId,
         payload: {
-          subject: subject.trim(),
+          subject: tidyPlaceholders(subject.trim()),
           html: exported.html,
           design_json: exported.design,
           variables: cleaned,
@@ -173,8 +179,7 @@ export function useTemplateEditor(templateId: string | undefined) {
       });
       setChangeNotes('');
       setEditorDesign(exported.design);
-      setVariables(toDraftVariables(cleaned));
-      setEditorVariables(cleaned);
+      showSavedVariables(result.template.variables);
       loadedVersionIdRef.current = null;
       setSelectedVersionId(result.template.current_version?.id ?? null);
       toastSuccess(result.message);
@@ -280,6 +285,14 @@ export function useTemplateEditor(templateId: string | undefined) {
     }
   }
 
+  /** Adds the variables a starter email uses, leaving the ones already there alone. */
+  function addMissingVariables(needed: TemplateVariable[]) {
+    const missing = needed.filter((item) => !variables.some((variable) => variable.key.trim() === item.key));
+    if (!missing.length) return;
+    setVariables([...variables, ...toDraftVariables(missing)]);
+    setEditorVariables([...editorVariables, ...missing]);
+  }
+
   function openSubjectEditor() {
     setSubjectDraft(subject || name);
     setSubjectOpen(true);
@@ -291,7 +304,7 @@ export function useTemplateEditor(templateId: string | undefined) {
       return;
     }
 
-    setSubject(subjectDraft.trim());
+    setSubject(tidyPlaceholders(subjectDraft.trim()));
     setSubjectOpen(false);
   }
 
@@ -313,6 +326,7 @@ export function useTemplateEditor(templateId: string | undefined) {
     setVariables,
     editorVariables,
     subject,
+    subjectChanged: Boolean(selectedVersion) && subject !== selectedVersion.subject,
     subjectDraft,
     setSubjectDraft,
     changeNotes,
@@ -341,6 +355,7 @@ export function useTemplateEditor(templateId: string | undefined) {
     handleSaveSettings,
     handleVisibilityChange,
     openSubjectEditor,
+    addMissingVariables,
     saveSubject,
     resetToCurrentVersion: () => {
       if (current) loadVersion(current);
