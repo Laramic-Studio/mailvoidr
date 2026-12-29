@@ -1,5 +1,5 @@
 import {
-  AlignLeft, ChartNoAxesColumnIncreasing, Columns2, Columns3, Columns4, Heading, Image, KeyRound, Link2, List, ListOrdered,
+  AlignLeft, ChartNoAxesColumnIncreasing, CodeXml, Columns2, Columns3, Columns4, Heading, Image, KeyRound, Link2, List, ListOrdered,
   Minus, MousePointerClick, MoveVertical, Play, Quote, ReceiptText, Signature, Square, type LucideIcon,
 } from 'lucide-react';
 import { createBlock } from './blocks';
@@ -36,7 +36,7 @@ export const LIBRARY: { group: string; items: LibraryItem[] }[] = [
     items: [
       { id: 'button', label: 'Button', keywords: 'call to action cta', icon: MousePointerClick, create: () => createBlock('button') },
       { id: 'links', label: 'Links', keywords: 'social footer menu', icon: Link2, create: () => createBlock('links') },
-      { id: 'code', label: 'Code', keywords: 'otp sign-in coupon promo discount', icon: KeyRound, create: () => createBlock('code') },
+      { id: 'code', label: 'Login or promo code', keywords: 'otp sign-in coupon promo discount', icon: KeyRound, create: () => createBlock('code') },
     ],
   },
   {
@@ -52,6 +52,7 @@ export const LIBRARY: { group: string; items: LibraryItem[] }[] = [
     items: [
       { id: 'rows', label: 'Order lines', keywords: 'table invoice receipt price rows', icon: ReceiptText, create: () => createBlock('rows') },
       { id: 'progress', label: 'Progress', keywords: 'bar percent status', icon: ChartNoAxesColumnIncreasing, create: () => createBlock('progress') },
+      { id: 'html', label: 'HTML', keywords: 'custom code own markup embed', icon: CodeXml, create: () => createBlock('html') },
     ],
   },
   {

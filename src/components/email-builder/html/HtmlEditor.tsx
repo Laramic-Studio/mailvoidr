@@ -6,6 +6,8 @@ import { useHtmlDocument } from '@/hooks/email-builder/useHtmlDocument';
 import { useHtmlPreview } from '@/hooks/email-builder/useHtmlPreview';
 import { useSaveKey } from '@/hooks/email-builder/useSaveKey';
 import { useLeaveWarning } from '@/hooks/useLeaveWarning';
+import { keepBlocks } from '@/lib/email-builder/kept-blocks';
+import type { EmailDocument } from '@/lib/email-builder/types';
 import { withUsedVariables } from '@/lib/templates/placeholders';
 import { cn } from '@/lib/utils';
 import type { TemplateVariable } from '@/types';
@@ -23,13 +25,13 @@ interface HtmlEditorProps {
   variables: TemplateVariable[];
   page: EditorPage;
   subjectChanged: boolean;
-  /** There are blocks to go back to, which this HTML cannot be carried over to. */
-  hasBlocks: boolean;
+  /** Blocks to go back to. They are saved beside the HTML, which cannot be carried over to them. */
+  blocks?: EmailDocument;
   onUseBlocks: (code: string) => void;
 }
 
 /** For people who write their own HTML: the code, with the email beside it. */
-export const HtmlEditor = forwardRef<EmailEditorHandle, HtmlEditorProps>(function HtmlEditor({ saved, start, variables, page, subjectChanged, hasBlocks, onUseBlocks }, ref) {
+export const HtmlEditor = forwardRef<EmailEditorHandle, HtmlEditorProps>(function HtmlEditor({ saved, start, variables, page, subjectChanged, blocks, onUseBlocks }, ref) {
   const { code, setCode, revision, handOver, unsaved: codeChanged } = useHtmlDocument(saved, start);
   const codeRef = useRef<CodeEditorHandle>(null);
   const [history, setHistory] = useState({ canUndo: false, canRedo: false });
@@ -44,9 +46,9 @@ export const HtmlEditor = forwardRef<EmailEditorHandle, HtmlEditorProps>(functio
 
   useSaveKey(() => { if (!empty && !page.saving) page.onSave(); });
   useLeaveWarning(unsaved);
-  useImperativeHandle(ref, () => ({ isEmpty: () => empty, exportDesign: async () => ({ html: handOver(), design: null }) }), [handOver, empty]);
+  useImperativeHandle(ref, () => ({ isEmpty: () => empty, exportDesign: async () => ({ html: handOver(), design: blocks ? keepBlocks(blocks) : null }) }), [handOver, empty, blocks]);
 
-  const menu = [...page.menu, { label: 'Use blocks instead', icon: LayoutTemplate, onSelect: () => (hasBlocks ? setAsking(true) : onUseBlocks(code)) }];
+  const menu = [...page.menu, { label: 'Use blocks instead', icon: LayoutTemplate, onSelect: () => (blocks ? setAsking(true) : onUseBlocks(code)) }];
 
   return (
     <>

@@ -4,6 +4,7 @@ import { button } from './button';
 import { code } from './code';
 import { divider } from './divider';
 import { heading } from './heading';
+import { html } from './html';
 import { image } from './image';
 import { links } from './links';
 import { progress } from './progress';
@@ -14,7 +15,7 @@ import type { BlockSpec, RenderContext } from './spec';
 import { text } from './text';
 import { video } from './video';
 
-const SPECS: { [T in LeafType]: BlockSpec<T> } = { heading, text, quote, button, code, links, image, video, progress, rows, divider, spacer };
+const SPECS: { [T in LeafType]: BlockSpec<T> } = { heading, text, quote, button, code, links, image, video, progress, rows, divider, spacer, html };
 
 export const newId = () => crypto.randomUUID();
 

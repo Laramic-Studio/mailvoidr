@@ -19,7 +19,7 @@ export function HtmlTools({ code, variables, onInsert }: HtmlToolsProps) {
   const problems = htmlProblems(code);
 
   return (
-    <div className="flex shrink-0 items-center gap-1 border-b border-border/60 px-3 py-2">
+    <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border/60 px-3 py-2">
       <VariableMenu variables={variables} onInsert={onInsert} />
       <ToolButton icon={uploading ? Loader2 : ImageUp} label="Insert a picture" disabled={uploading} onClick={() => fileRef.current?.click()} />
       <input

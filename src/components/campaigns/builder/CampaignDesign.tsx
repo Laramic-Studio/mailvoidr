@@ -12,7 +12,9 @@ const WORDS = {
 /** The email as it stands, and the way into the editor. */
 export function CampaignDesign({ builder }: { builder: CampaignBuilderState }) {
   const kind = builder.draft.mode === 'html' ? 'html' : 'blocks';
-  const { hint, start, edit, icon } = WORDS[kind];
+  const { start, edit, icon } = WORDS[kind];
+  const hasKeptBlocks = kind === 'blocks' && builder.draft.keptDesign !== null;
+  const hint = hasKeptBlocks ? 'Your blocks from before you switched to HTML are still here.' : WORDS[kind].hint;
   const html = writtenHtml(builder.draft);
   const open = () => builder.openDesigner(kind);
 
@@ -20,7 +22,7 @@ export function CampaignDesign({ builder }: { builder: CampaignBuilderState }) {
     return (
       <div className="grid place-items-center gap-4 rounded-[1.25rem] border border-dashed border-border px-6 py-14 text-center">
         <p className="text-[13.5px] text-muted-foreground">{hint}</p>
-        <PillButton primary icon={icon} data-testid="campaign-open-editor" onClick={open}>{start}</PillButton>
+        <PillButton primary icon={icon} data-testid="campaign-open-editor" onClick={open}>{hasKeptBlocks ? 'Go back to your blocks' : start}</PillButton>
       </div>
     );
   }

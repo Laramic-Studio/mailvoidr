@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EmailEditorHandle } from '@/components/email-builder/editor-page';
 import { useTemplate, useTemplateMutations } from '@/hooks/useTemplates';
+import { isBuilderDesign } from '@/lib/email-builder/design';
 import {
   toDraftVariables,
   type DraftVariable,
@@ -106,7 +107,7 @@ export function useTemplateEditor(templateId: string | undefined) {
 
   function showSavedEmail({ html, design }: Awaited<ReturnType<typeof exportEditorContent>>) {
     setEditorDesign(design);
-    setEditorHtml(design ? '' : html);
+    setEditorHtml(isBuilderDesign(design) ? '' : html);
   }
 
   /** The server adds the variables that the email uses but nobody listed. */

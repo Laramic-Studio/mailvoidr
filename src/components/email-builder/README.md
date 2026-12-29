@@ -12,8 +12,9 @@ design_json ──parseDocument──▶ EmailDocument ──▶ canvas (React) 
 
 The canvas and the MJML draw the same email twice. If you change how a block looks in one, change the other. Sizes they share are in `LAYOUT` (`lib/email-builder/theme.ts`).
 
-An email can also be written as HTML. Then there is no design: `design_json` is empty and the HTML is saved as
-typed. `EmailEditor.tsx` picks the right editor and carries work from one to the other. Blocks can become HTML, but not the other way.
+An email can also be written as HTML. The HTML is saved as
+typed, and `design_json` is empty or holds the blocks it was made from (`lib/email-builder/kept-blocks.ts`), to go back to. `EmailEditor.tsx` picks the right editor and carries work from one to the other. Blocks can become HTML, but changes to the HTML never
+come back into the blocks. For a bit of HTML among blocks there is the HTML block.
 
 ## Where things are
 
@@ -51,6 +52,7 @@ the file it writes in the server repository. A new block also belongs in the ser
 
 - Marketplace templates are written by other people. A saved design only enters through `parseDocument`, which checks every value. A new kind of field may need an entry in `FIELDS` or `LIMITS` there.
 - Text typed by people goes through `escapeHtml`, links through `hrefAttribute`, and formatted text through `sanitizeRichText`.
+- An HTML block keeps its code as typed. It is sent through `cleanSharedHtml`, which also keeps its styles inside the block, and shown on the canvas only in `OwnHtmlFrame`.
 - The preview is an iframe with `EMAIL_PREVIEW_SANDBOX`, so nothing in an email can run.
 
 ## Variables

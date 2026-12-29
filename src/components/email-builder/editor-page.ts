@@ -25,6 +25,6 @@ export interface EditorPage {
 export interface EmailEditorHandle {
   /** Nothing has been made yet, so there is nothing to save. */
   isEmpty: () => boolean;
-  /** `design` is null for an email written as HTML. */
+  /** For an email written as HTML, `design` holds the blocks it had before (see `kept-blocks.ts`), or null. */
   exportDesign: () => Promise<{ html: string; design: TemplateDesign | null }>;
 }

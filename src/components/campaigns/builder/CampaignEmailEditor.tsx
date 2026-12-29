@@ -2,8 +2,11 @@ import { useRef, useState } from 'react';
 import EmailEditor from '@/components/email-builder/EmailEditor';
 import type { EmailEditorHandle } from '@/components/email-builder/editor-page';
 import type { CampaignBuilderState } from '@/hooks/useCampaignBuilder';
+import { isBuilderDesign } from '@/lib/email-builder/design';
+import { keepBlocks, keptBlocksOf } from '@/lib/email-builder/kept-blocks';
 import { parseDocument } from '@/lib/email-builder/parse';
 import { toastError } from '@/lib/toast';
+import type { CampaignDraft } from '@/lib/newsletter/draft';
 import type { TemplateDesign, TemplateVariable } from '@/types';
 
 /** What every subscriber has. */
@@ -14,20 +17,28 @@ const READER: TemplateVariable[] = [
   { key: 'email', label: 'Email address' },
 ];
 
+/** What the editor opens. The campaign has a preview text of its own, so the editor shows and changes that one. */
+function openingDesign({ designed, keptDesign, previewText }: CampaignDraft, kind: 'blocks' | 'html'): TemplateDesign | null {
+  if (kind === 'blocks' && designed) return { ...designed.design, previewText };
+  const kept = keptBlocksOf(keptDesign);
+  if (!kept) return null;
+  const blocks = { ...kept, previewText };
+  return kind === 'blocks' ? (blocks as unknown as TemplateDesign) : keepBlocks(blocks);
+}
+
 /** The email editor, opened from a campaign as blocks or as HTML. "Done" saves the email and goes back to the campaign. */
 export default function CampaignEmailEditor({ builder }: { builder: CampaignBuilderState }) {
   const { draft, campaign, designing } = builder;
   const editorRef = useRef<EmailEditorHandle>(null);
   const [saving, setSaving] = useState(false);
-  /** The campaign has a preview text of its own. The editor shows and changes that one. */
-  const [design] = useState<TemplateDesign | null>(() => (designing === 'blocks' && draft.designed ? { ...draft.designed.design, previewText: draft.previewText } : null));
+  const [design] = useState<TemplateDesign | null>(() => openingDesign(draft, designing));
 
   async function finish() {
     setSaving(true);
     try {
       const made = await editorRef.current.exportDesign();
-      const typed = made.design && parseDocument(made.design).previewText;
-      await builder.saveEmail(made, design && made.design ? typed : typed || draft.previewText);
+      const typed = isBuilderDesign(made.design) ? parseDocument(made.design).previewText : null;
+      await builder.saveEmail(made, design && typed !== null ? typed : typed || draft.previewText);
     } catch (error) {
       toastError(error, 'Could not save the email.');
     } finally {

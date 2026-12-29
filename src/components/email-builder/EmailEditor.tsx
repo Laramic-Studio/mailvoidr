@@ -1,7 +1,9 @@
-import { forwardRef, lazy, Suspense, useEffect, useState } from 'react';
+import { forwardRef, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { isBuilderDesign } from '@/lib/email-builder/design';
 import { HTML_START } from '@/lib/email-builder/html';
+import { keptBlocksOf } from '@/lib/email-builder/kept-blocks';
+import { parseDocument } from '@/lib/email-builder/parse';
 import type { EmailDocument } from '@/lib/email-builder/types';
 import type { TemplateDesign, TemplateVariable } from '@/types';
 import { EmailBuilder } from './EmailBuilder';
@@ -13,7 +15,7 @@ const HtmlEditor = lazy(() => import('./html/HtmlEditor').then((file) => ({ defa
 type Kind = 'blocks' | 'html';
 
 interface EmailEditorProps {
-  /** What is saved: a design made of blocks, or HTML someone wrote. */
+  /** What is saved: a design made of blocks, or HTML someone wrote with the blocks it had before. */
   design?: TemplateDesign | null;
   html?: string;
   variables: TemplateVariable[];
@@ -38,6 +40,9 @@ const EmailEditor = forwardRef<EmailEditorHandle, EmailEditorProps>(function Ema
   /** Work carried from one kind to the other, not saved yet. */
   const [startHtml, setStartHtml] = useState(savedHtml.trim() ? undefined : HTML_START);
   const [startBlocks, setStartBlocks] = useState<EmailDocument>();
+  /** What someone writing HTML can go back to. */
+  const savedBlocks = useMemo(() => (hasSavedBlocks ? parseDocument(design) : keptBlocksOf(design)), [hasSavedBlocks, design]);
+  const blocks = startBlocks ?? savedBlocks;
   const [shown, setShown] = useState({ design, savedHtml });
 
   // Another version was opened, or this one was saved: show it as what it is.
@@ -58,7 +63,7 @@ const EmailEditor = forwardRef<EmailEditorHandle, EmailEditorProps>(function Ema
           saved={savedHtml}
           start={startHtml}
           subjectChanged={subjectChanged}
-          hasBlocks={hasSavedBlocks || startBlocks !== undefined}
+          blocks={blocks}
           onUseBlocks={(code) => { setStartHtml(code || HTML_START); setKind('blocks'); }}
         />
       </Suspense>
@@ -70,7 +75,7 @@ const EmailEditor = forwardRef<EmailEditorHandle, EmailEditorProps>(function Ema
       ref={ref}
       {...shared}
       design={design}
-      start={startBlocks}
+      start={startBlocks ?? (hasSavedBlocks ? undefined : savedBlocks)}
       subjectChanged={subjectChanged}
       onNeedVariables={onNeedVariables}
       hasHtml={startHtml !== HTML_START}

@@ -36,6 +36,8 @@ export interface VideoBlock extends BlockBase { type: 'video'; href: string; src
 export interface ProgressBlock extends BlockBase { type: 'progress'; label: string; percent: number; color: string }
 export interface RowsBlock extends BlockBase { type: 'rows'; items: { label: string; value: string }[]; total: boolean }
 export interface DividerBlock extends BlockBase { type: 'divider'; color: string }
+/** HTML someone wrote, kept as typed. `cleanOwnHtml` cleans it wherever it is shown or sent. */
+export interface HtmlBlock extends BlockBase { type: 'html'; code: string }
 export interface SpacerBlock extends BlockBase { type: 'spacer'; height: number }
 
 export interface ColumnsBlock extends BlockBase {
@@ -55,7 +57,7 @@ export type ColumnLayout = '100' | '50-50' | '33-67' | '67-33' | '33-33-33' | '2
 
 export type LeafBlock =
   | HeadingBlock | TextBlock | QuoteBlock | ButtonBlock | CodeBlock | LinksBlock
-  | ImageBlock | VideoBlock | ProgressBlock | RowsBlock | DividerBlock | SpacerBlock;
+  | ImageBlock | VideoBlock | ProgressBlock | RowsBlock | DividerBlock | SpacerBlock | HtmlBlock;
 export type LeafType = LeafBlock['type'];
 export type LeafOf<T extends LeafType> = Extract<LeafBlock, { type: T }>;
 export type Block = LeafBlock | ColumnsBlock;

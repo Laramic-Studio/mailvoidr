@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { EmailBuilderState } from './useEmailBuilder';
 
-const OWN_KEYS = 'input,textarea,[role=dialog],[role=alertdialog],[role=menu],[role=listbox]';
+const OWN_KEYS = 'input,textarea,.cm-editor,[role=dialog],[role=alertdialog],[role=menu],[role=listbox]';
 
 /** Undo, redo, delete and Escape. Fields, menus and dialogs keep their own keys. */
 export function useBuilderKeys(builder: EmailBuilderState) {

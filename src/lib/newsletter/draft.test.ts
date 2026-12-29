@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createBlock } from '@/lib/email-builder/blocks';
+import { keepBlocks } from '@/lib/email-builder/kept-blocks';
+import { emptyDocument } from '@/lib/email-builder/parse';
 import type { Campaign } from '@/types/newsletter';
 import { contentPatch, draftFrom, emailMissing, emailPatch, withEmail, splitList, splitMailbox } from './draft';
 
@@ -42,5 +45,14 @@ describe('an email from the editor', () => {
     expect(withEmail(draft, { html: '<p>H</p>', design: null })).toMatchObject({ mode: 'html', html: '<p>H</p>' });
     expect(emailPatch({ html: '<p>B</p>', design }, ' Peek ', 'Plain')).toMatchObject({ text: null, design_json: design, preview_text: 'Peek' });
     expect(emailPatch({ html: '<p>H</p>', design: null }, '', 'Plain')).toMatchObject({ text: 'Plain', design_json: null, preview_text: null });
+  });
+
+  it('stays HTML when it has blocks to go back to, and keeps them', () => {
+    const kept = keepBlocks({ ...emptyDocument(), blocks: [createBlock('divider')] });
+    const draft = draftFrom({ ...campaign, design_json: kept });
+    expect(draft).toMatchObject({ mode: 'html', html: '<p>Old</p>', designed: null, keptDesign: kept });
+    expect(contentPatch(draft, 'x@acme.com', undefined)).toMatchObject({ design_json: kept });
+    expect(withEmail(draft, { html: '<p>H</p>', design: kept })).toMatchObject({ mode: 'html', keptDesign: kept });
+    expect(emailPatch({ html: '<p>H</p>', design: kept }, '', 'Plain')).toMatchObject({ text: 'Plain', design_json: kept });
   });
 });

@@ -1,5 +1,6 @@
 import type { updateCampaign } from '@/lib/api/newsletter';
 import { isBuilderDesign } from '@/lib/email-builder/design';
+import { keptBlocksOf } from '@/lib/email-builder/kept-blocks';
 import { MAILVOIDR_FROM_DOMAIN } from '@/lib/newsletter/format';
 import type { EmailTemplate, TemplateDesign } from '@/types';
 import type { AbWinnerRule, Campaign } from '@/types/newsletter';
@@ -12,7 +13,7 @@ export interface DesignedEmail {
   design: TemplateDesign;
 }
 
-/** What the editor hands over. Without a design, it was written as HTML. */
+/** What the editor hands over. When `design` is not made of blocks, the email was written as HTML. */
 export interface MadeEmail {
   html: string;
   design: TemplateDesign | null;
@@ -34,6 +35,8 @@ export interface CampaignDraft {
   /** The email from the editor. `html` and `text` are what someone wrote themselves. */
   designed: DesignedEmail | null;
   html: string;
+  /** The blocks `html` was made from, to go back to. */
+  keptDesign: TemplateDesign | null;
   text: string;
   testing: boolean;
   subjectB: string;
@@ -65,6 +68,7 @@ export function draftFrom(campaign: Campaign): CampaignDraft {
     templateId: campaign.template_id ?? '',
     designed,
     html: designed ? '' : campaign.html ?? '',
+    keptDesign: keptBlocksOf(campaign.design_json) ? (campaign.design_json as TemplateDesign) : null,
     text: campaign.text ?? '',
     testing: campaign.ab_test_enabled,
     subjectB: campaign.subject_b ?? '',
@@ -97,7 +101,7 @@ export function contentPatch(
     preview_text: draft.previewText.trim() || null,
     html: draft.mode === 'template' ? version?.html_body ?? '' : writtenHtml(draft),
     text: draft.mode === 'html' ? draft.text : version?.text_body ?? null,
-    design_json: designed?.design ?? null,
+    design_json: designed?.design ?? (draft.mode === 'html' ? draft.keptDesign : null),
     template_id: draft.mode === 'template' ? draft.templateId : null,
     template_version_id: version?.id ?? null,
   };
@@ -106,7 +110,7 @@ export function contentPatch(
 /** The email itself, saved as soon as the editor closes. */
 export const emailPatch = ({ html, design }: MadeEmail, previewText: string, text: string): CampaignPatch => ({
   html,
-  text: design ? null : text,
+  text: isBuilderDesign(design) ? null : text,
   design_json: design,
   preview_text: previewText.trim() || null,
   template_id: null,
@@ -115,7 +119,7 @@ export const emailPatch = ({ html, design }: MadeEmail, previewText: string, tex
 
 /** Puts the email from the editor in the draft, as blocks or as HTML. */
 export const withEmail = (draft: CampaignDraft, { html, design }: MadeEmail): CampaignDraft =>
-  design ? { ...draft, mode: 'editor', designed: { html, design } } : { ...draft, mode: 'html', html };
+  isBuilderDesign(design) ? { ...draft, mode: 'editor', designed: { html, design } } : { ...draft, mode: 'html', html, keptDesign: design };
 
 /** The email as it stands, unless it comes from a template. */
 export const writtenHtml = (draft: CampaignDraft): string => (draft.mode === 'editor' ? draft.designed?.html ?? '' : draft.html);
