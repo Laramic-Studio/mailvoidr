@@ -68,6 +68,8 @@ import BlogPost from "@/pages/marketing/BlogPost";
 import About from "@/pages/marketing/About";
 import Careers from "@/pages/marketing/Careers";
 import Changelog from "@/pages/marketing/Changelog";
+import Compare from "@/pages/marketing/Compare";
+import ComparePage from "@/pages/marketing/ComparePage";
 import Status from "@/pages/marketing/Status";
 import Contact from "@/pages/marketing/Contact";
 import Terms from "@/pages/marketing/Terms";
@@ -99,6 +101,8 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/changelog" element={<Changelog />} />
+          <Route path="/compare" element={<Compare />} />
+          <Route path="/compare/:slug" element={<ComparePage />} />
           <Route path="/status" element={<Status />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/terms" element={<Terms />} />

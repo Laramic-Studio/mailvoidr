@@ -20,6 +20,8 @@ import BlogPostPage from "@/pages/marketing/BlogPost";
 import About from "@/pages/marketing/About";
 import Careers from "@/pages/marketing/Careers";
 import Changelog from "@/pages/marketing/Changelog";
+import Compare from "@/pages/marketing/Compare";
+import ComparePage from "@/pages/marketing/ComparePage";
 import Status from "@/pages/marketing/Status";
 import Contact from "@/pages/marketing/Contact";
 import Terms from "@/pages/marketing/Terms";
@@ -35,6 +37,8 @@ const PAGES: [string, () => ReactElement][] = [
   ["/about", () => <About />],
   ["/careers", () => <Careers />],
   ["/changelog", () => <Changelog />],
+  ["/compare", () => <Compare />],
+  ["/compare/:slug", () => <ComparePage />],
   ["/status", () => <Status />],
   ["/contact", () => <Contact />],
   ["/terms", () => <Terms />],

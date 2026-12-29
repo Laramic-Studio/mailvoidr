@@ -1,5 +1,6 @@
 import { DOCS_NAV_FLAT } from '@/content/docs/nav';
 import { getDocsPage } from '@/content/docs/pages';
+import { COMPARE_INDEX, comparisonPath, COMPARISONS } from '@/content/marketing/compare';
 
 /**
  * Search and share details for every public page. The browser applies them on each
@@ -45,6 +46,12 @@ export const STATIC_PAGES: PageMeta[] = [
     description:
       'Start free with 3,000 emails every month, no card required. Pay as you grow, in dollars or in Naira with your local card.',
   },
+  {
+    path: '/compare',
+    title: 'Compare Mailvoidr with SendGrid, Brevo, Mailgun and Resend',
+    description: COMPARE_INDEX.subtitle,
+  },
+  ...COMPARISONS.map(({ slug, seo }) => ({ path: comparisonPath(slug), ...seo })),
   {
     path: '/blog',
     title: 'Guides | Mailvoidr',

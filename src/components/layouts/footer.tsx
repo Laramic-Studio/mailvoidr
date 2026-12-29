@@ -33,6 +33,10 @@ const Footer = ({
             What&apos;s new
           </Link>
           <span aria-hidden>·</span>
+          <Link to="/compare" className="transition-colors hover:text-foreground">
+            Compare
+          </Link>
+          <span aria-hidden>·</span>
           <Link to="/careers" className="transition-colors hover:text-foreground">
             Careers
           </Link>
