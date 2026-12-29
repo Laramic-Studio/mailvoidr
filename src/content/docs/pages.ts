@@ -90,6 +90,8 @@ const AI_AGENTS_PAGE: DocsPage = {
         ['list_templates', '`workspace.read`', 'Email templates'],
         ['get_template', '`workspace.read`', 'Template content and variables'],
         ['get_template_design_guide', '`workspace.read`', 'How to build a template from blocks'],
+        ['import_image', '`workspace.write`', 'Copy a picture from a public address, to use in an email'],
+        ['get_image_upload_link', '`workspace.write`', 'A link to upload picture files, valid for 15 minutes'],
         ['preview_template', '`workspace.read`', 'Render a template with sample variables'],
         ['create_template', '`workspace.write`', 'Create a template, from blocks you can edit or from HTML'],
         ['update_template', '`workspace.write`', 'Edit template details or content'],
