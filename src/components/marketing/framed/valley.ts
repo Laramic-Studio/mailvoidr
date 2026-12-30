@@ -1,9 +1,8 @@
 /** The dotted valley behind the framed hero: hills that rise at both sides and dip in the middle. */
 
-const CELL = 7;
+export const CELL = 7;
 /** Hills are drawn against at least this width, so phones see part of the valley, not a squashed one. */
 const MIN_SPAN = 1000;
-const DOT = "172,214,189";
 
 interface Layer {
   /** Height of the ridge in the middle and at the sides, as a fraction of the scene (0 is the top). */
@@ -31,6 +30,8 @@ export interface Dot {
   y: number;
   r: number;
   alpha: number;
+  /** When it lights up as the page opens, 0 to 1. Scattered, like windows at dusk. */
+  wake: number;
 }
 
 export interface Valley {
@@ -38,6 +39,12 @@ export interface Valley {
   height: number;
   layers: { fill: string; ridge: Float32Array; dots: Dot[] }[];
 }
+
+/** A fixed random number from 0 to 1 for a spot. */
+const scatter = (x: number, y: number) => {
+  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+  return n - Math.floor(n);
+};
 
 /** 0 at the foot of a hill, 1 at the top, rounded at both. */
 const peak = (t: number) => 0.5 + 0.5 * Math.cos(t * Math.PI * 2);
@@ -71,38 +78,10 @@ export function buildValley(width: number, height: number): Valley {
         const sunny = 0.62 - 0.38 * Math.tanh(slope * 3);
         const folds = 0.9 + 0.1 * Math.sin(x * 0.02 + depth * 0.05 + n * 2);
         const v = Math.max(0, 1 - depth / (layer.reach * height)) * sunny * folds;
-        if (v > 0.06) dots.push({ x, y, r: (CELL / 2) * 0.86 * Math.sqrt(v), alpha: layer.light * (0.25 + 0.75 * v) });
+        if (v > 0.06) dots.push({ x, y, r: (CELL / 2) * 0.86 * Math.sqrt(v), alpha: layer.light * (0.25 + 0.75 * v), wake: scatter(x, y) });
       }
     }
     return { fill: layer.fill, ridge, dots };
   });
   return { width, height, layers };
-}
-
-/**
- * Draws one frame. `sweep` is where the passing light is (in px across), and dots near the
- * pointer light up too.
- */
-export function drawValley(ctx: CanvasRenderingContext2D, valley: Valley, sweep: number | null, pointer: { x: number; y: number } | null) {
-  const { width, height, layers } = valley;
-  ctx.clearRect(0, 0, width, height);
-  for (const { fill, ridge, dots } of layers) {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.moveTo(0, height);
-    for (let x = 0; x <= width; x += 3) ctx.lineTo(x, ridge[Math.floor(x)]);
-    ctx.lineTo(width, ridge[Math.floor(width)]);
-    ctx.lineTo(width, height);
-    ctx.fill();
-
-    for (const dot of dots) {
-      let glow = 0;
-      if (sweep !== null) glow = Math.exp(-(((dot.x + dot.y * 0.5 - sweep) / 130) ** 2)) * 0.55;
-      if (pointer) glow += Math.exp(-((dot.x - pointer.x) ** 2 + (dot.y - pointer.y) ** 2) / 9000) * 0.8;
-      ctx.fillStyle = `rgba(${DOT},${Math.min(1, dot.alpha * (1 + glow)).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(dot.x, dot.y, Math.min(dot.r * (1 + glow * 0.55), CELL / 2), 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
 }
