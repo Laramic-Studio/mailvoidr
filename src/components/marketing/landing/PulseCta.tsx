@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MarketingButton } from "@/components/marketing/MarketingButton";
 import { FREE_SENDS_PER_MONTH } from "@/content/marketing/home";
 import { FreeDots } from "./free/FreeDots";
-import { prefersReducedMotion } from "./useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 
 /*
  * The homepage's last section: the free allowance drawn in dots, then the way in.

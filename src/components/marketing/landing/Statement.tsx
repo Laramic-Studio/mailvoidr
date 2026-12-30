@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FREE_SENDS_PER_MONTH } from "@/content/marketing/home";
-import { prefersReducedMotion } from "./useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 
 gsap.registerPlugin(ScrollTrigger);
 

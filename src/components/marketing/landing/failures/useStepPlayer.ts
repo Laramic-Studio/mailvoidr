@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { prefersReducedMotion } from "../useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 
 const STEP_MS = 650;
 

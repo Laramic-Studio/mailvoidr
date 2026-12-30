@@ -8,6 +8,7 @@ import { renderToString } from "react-dom/server";
 import { Route, Routes, StaticRouter } from "react-router-dom";
 import { queryKeys } from "@/lib/query-keys";
 import type { BlogPost, BlogPostSummary } from "@/types/blog";
+import type { Review } from "@/types/review";
 import type { SdkAvailability } from "@/types/sdk";
 import DocsLanding from "@/pages/docs/DocsLanding";
 import DocsArticle from "@/pages/docs/DocsArticle";
@@ -51,11 +52,13 @@ export function renderPage(
   url: string,
   blog: { list: BlogPostSummary[]; posts: BlogPost[] },
   sdks: SdkAvailability = {},
+  reviews: Review[] = [],
 ): string {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   client.setQueryData(queryKeys.blog.all, blog.list);
   // Empty when the API gave no answer; the pages then use what the code knows.
   client.setQueryData(queryKeys.sdks, sdks);
+  client.setQueryData(queryKeys.reviews, reviews);
   for (const post of blog.posts) client.setQueryData(queryKeys.blog.post(post.slug), post);
 
   return renderToString(

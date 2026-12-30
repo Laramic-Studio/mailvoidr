@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 import { ABOUT_FOUNDER } from "@/content/marketing/about";
 
 gsap.registerPlugin(ScrollTrigger);

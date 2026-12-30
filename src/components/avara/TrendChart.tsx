@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { EChartsAreaChart, type ChartConfig } from "@/components/evilcharts/charts/echarts-area-chart";
-import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 import { trendTooltipOption } from "./chart-tooltip";
 import type { PartColor } from "./StackedBars";
 import type { TooltipRow } from "./TrendTooltip";

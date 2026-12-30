@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type FocusEvent, type PointerEvent } from "react";
-import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 
 /* Adapted from Avara UI (https://avaraui.com), MIT License, © AlgorizeTech. */
 

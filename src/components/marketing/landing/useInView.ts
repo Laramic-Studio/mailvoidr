@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
-import { prefersReducedMotion } from "./useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 
 /** True once the element has scrolled into view (immediately under reduced motion). */
 export function useInView(ref: RefObject<Element | null>, { threshold = 0.3, rootMargin = "0px" } = {}) {

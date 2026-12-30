@@ -4,7 +4,7 @@ import { ArrowUpRight, Mail } from "lucide-react";
 import { MarketingLayout } from "@/components/layouts/MarketingLayout";
 import { marketingButtonClass } from "@/components/marketing/MarketingButton";
 import { RevealText } from "@/components/marketing/landing/RevealText";
-import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 import { TRAY, WELL } from "@/components/avara/styles";
 import { cn } from "@/lib/utils";
 import type { LegalDocumentContent } from "@/content/marketing/legal";

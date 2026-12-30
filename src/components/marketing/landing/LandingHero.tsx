@@ -7,7 +7,7 @@ import { HOME_HERO } from "@/content/marketing/home";
 import { useHealth } from "@/hooks/useHealth";
 import { MagneticButton } from "./MagneticButton";
 import { RevealText } from "./RevealText";
-import { isDesktopPointer, prefersReducedMotion } from "./useSmoothScroll";
+import { isDesktopPointer, prefersReducedMotion } from "@/lib/motion-preference";
 import { voidState } from "./voidState";
 
 gsap.registerPlugin(ScrollTrigger);

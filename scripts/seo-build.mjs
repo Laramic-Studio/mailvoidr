@@ -22,6 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { createServer } from 'vite';
+import { preloadTags } from './page-preloads.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.resolve(root, process.argv[2] ?? 'dist');
@@ -87,6 +88,16 @@ async function loadSdks() {
   }
 }
 
+/** What customers said, as added in the admin portal. */
+async function loadReviews() {
+  try {
+    return await get(`${api}/public/reviews`);
+  } catch (err) {
+    console.warn(`[seo] Could not load reviews from ${api} (${err.message}). Skipping them.`);
+    return [];
+  }
+}
+
 async function loadBlogPosts() {
   try {
     const list = await get(`${api}/public/blog`);
@@ -148,7 +159,7 @@ const EMPTY_ROOT = '<div id="root"></div>';
 const OLD_PAGE_TEXT = /<div id="root"><div id="seo-page">[\s\S]*?<!--\/seo-page--><\/div>/;
 
 function writePage(template, meta, seo, body) {
-  let html = template.replace(SEO_BLOCK, `<!-- seo:start -->\n${headFor(meta, seo)}\n    <!-- seo:end -->`);
+  let html = template.replace(SEO_BLOCK, `<!-- seo:start -->\n${headFor(meta, seo)}\n${preloadTags(outDir, meta.path)}    <!-- seo:end -->`);
   if (body) html = html.replace(EMPTY_ROOT, `<div id="root"><div id="seo-page">${body}</div><!--/seo-page--></div>`);
   const file = meta.path === '/' ? path.join(outDir, 'index.html') : path.join(outDir, meta.path.slice(1), 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -226,7 +237,7 @@ if (!SEO_BLOCK.test(template) || !template.includes(EMPTY_ROOT)) {
   process.exit(1);
 }
 
-const [blog, sdks] = await Promise.all([loadBlogPosts(), loadSdks()]);
+const [blog, sdks, reviews] = await Promise.all([loadBlogPosts(), loadSdks(), loadReviews()]);
 
 const { seo, bodies } = await withViteModules(async (load) => {
   const mod = await load('/src/content/seo.ts');
@@ -238,7 +249,7 @@ const { seo, bodies } = await withViteModules(async (load) => {
     const { renderPage } = await load('/src/prerender/render.tsx');
     for (const p of paths) {
       try {
-        bodies.set(p, cleanHtml(renderPage(p, blog, sdks)));
+        bodies.set(p, cleanHtml(renderPage(p, blog, sdks, reviews)));
       } catch (err) {
         console.warn(`[seo] Could not render ${p} (${err.message}). It keeps an empty page for crawlers.`);
       }

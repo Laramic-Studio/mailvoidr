@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { prefersReducedMotion } from "../useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 import { BY_ID, KEYS } from "./keys";
 
 /** Types out the active stack's line. The board plays itself until someone presses a key. */

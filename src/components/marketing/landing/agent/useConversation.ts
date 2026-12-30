@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { prefersReducedMotion } from "../useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 import { TURNS } from "./turns";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

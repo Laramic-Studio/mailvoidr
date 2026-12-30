@@ -2,7 +2,7 @@ import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 
 import { blurIn } from "@/components/avara/motion"
-import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll"
+import { prefersReducedMotion } from "@/lib/motion-preference"
 
 /* Adapted from Avara UI (https://avaraui.com), MIT License, © AlgorizeTech. */
 

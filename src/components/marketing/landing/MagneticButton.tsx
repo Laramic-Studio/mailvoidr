@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { cn } from "@/lib/utils";
-import { isDesktopPointer, prefersReducedMotion } from "./useSmoothScroll";
+import { isDesktopPointer, prefersReducedMotion } from "@/lib/motion-preference";
 
 /**
  * Link that leans toward the cursor and springs back on leave. The label

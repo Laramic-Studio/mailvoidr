@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { prefersReducedMotion } from "./useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 
 /** Scrolls to the section named in the address (`/features#send`), also when arriving from another page. */
 export function useHashScroll() {

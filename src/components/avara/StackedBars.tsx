@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { EChartsBarChart, type ChartConfig } from "@/components/evilcharts/charts/echarts-bar-chart";
-import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 import { trendTooltipOption } from "./chart-tooltip";
 import type { TooltipRow } from "./TrendTooltip";
 

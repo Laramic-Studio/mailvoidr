@@ -4,6 +4,7 @@ export const queryKeys = {
   health: ["health"] as const,
   status: ["status"] as const,
   sdks: ["sdks"] as const,
+  reviews: ["reviews"] as const,
   blog: {
     all: ["blog"] as const,
     post: (slug: string) => ["blog", slug] as const,

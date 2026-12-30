@@ -3,7 +3,7 @@ import { TRAY, WELL } from "@/components/avara/styles";
 import { Reveal } from "@/components/marketing/landing/RevealText";
 import { SectionHeading } from "@/components/marketing/landing/SectionHeading";
 import { cn } from "@/lib/utils";
-import { prefersReducedMotion } from "@/components/marketing/landing/useSmoothScroll";
+import { prefersReducedMotion } from "@/lib/motion-preference";
 import { BILLING_CHECK } from "@/content/marketing/pricing";
 
 /* Sample numbers for the panel. Labelled as sample data under it. */

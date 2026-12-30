@@ -10,7 +10,6 @@ import { AppProviders } from "@/components/AppProviders";
 import { Toaster } from "@/components/avara/toast/Toaster";
 import "blobatar/motion.css";
 
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

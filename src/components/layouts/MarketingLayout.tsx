@@ -6,6 +6,7 @@ import { PageFrame } from "@/components/marketing/PageFrame";
 import { useHashScroll } from "@/components/marketing/landing/useHashScroll";
 import { useSmoothScroll } from "@/components/marketing/landing/useSmoothScroll";
 import { cn } from "@/lib/utils";
+import { warmPages } from "@/routes/warm-pages";
 import { MarketingHeader } from "./marketing/MarketingHeader";
 import "@/styles/marketing-light.css";
 
@@ -22,6 +23,7 @@ export function MarketingLayout({
 }) {
   useSmoothScroll(immersive);
   useHashScroll();
+  useEffect(warmPages, []);
   const { resolvedTheme } = useTheme();
   // Immersive pages were built dark; in light theme, marketing-light.css recolours them.
   const light = immersive && resolvedTheme === "light";

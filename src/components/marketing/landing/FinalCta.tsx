@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FREE_SENDS_PER_MONTH } from "@/content/marketing/home";
 import { MarketingButton } from "@/components/marketing/MarketingButton";
 import { RevealText } from "./RevealText";
-import { isDesktopPointer, prefersReducedMotion } from "./useSmoothScroll";
+import { isDesktopPointer, prefersReducedMotion } from "@/lib/motion-preference";
 
 export function FinalCta({
   title = "Your first send is a minute away.",
