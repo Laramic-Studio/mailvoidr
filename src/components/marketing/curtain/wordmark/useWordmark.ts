@@ -15,8 +15,8 @@ gsap.registerPlugin(ScrollTrigger);
  */
 export function useWordmark() {
   const ref = useRef<HTMLDivElement>(null);
-  /** The dot is home and nobody has thrown it yet. */
-  const [inviting, setInviting] = useState(false);
+  /** The few words above the dot: an invitation, then the score. */
+  const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
     const row = ref.current;
@@ -28,14 +28,18 @@ export function useWordmark() {
     const letters = createLetters(els);
     let thrown = false;
     let running = false;
-    const play = createPlay(row, els, stop, letters, () => setInviting(!thrown));
+    const play = createPlay(row, els, stop, letters, {
+      onHome: () => setNote(thrown ? null : "Throw me"),
+      onCount: (emptied) => setNote(emptied ? `${emptied} of ${els.length}` : null),
+      onWin: () => setNote("All nine!"),
+    });
     const tick = (_time: number, ms: number) => play.step(ms / 1000);
 
     const cover = () => {
       running = false;
       gsap.ticker.remove(tick);
       play.reset();
-      setInviting(false);
+      setNote(null);
     };
     const uncover = () => {
       running = true;
@@ -63,8 +67,8 @@ export function useWordmark() {
     cover();
 
     const unlisten = listenToPointer(els, stop, play, letters, () => {
+      if (!thrown) setNote(null);
       thrown = true;
-      setInviting(false);
     });
 
     return () => {
@@ -74,5 +78,5 @@ export function useWordmark() {
     };
   }, []);
 
-  return { ref, inviting };
+  return { ref, note };
 }

@@ -4,6 +4,13 @@ import type { Court } from "./throwDot";
 
 const HOP = 0.36;
 
+/** The dot's landing knocks back through the name, from the last letter to the first. */
+export function wave(tl: gsap.core.Timeline, letters: Letters, count: number, at: number) {
+  for (let i = count - 1, wait = 0; i >= 0; i--, wait += 0.045) {
+    tl.call(() => letters.push(i, -3.6, i % 2 ? 70 : -70), undefined, at + wait);
+  }
+}
+
 /**
  * The dot hops from letter `from` to the last one, painting each, then into its own place.
  * It starts from wherever it is now. When it lands, the whole name jumps in a wave.
@@ -34,10 +41,7 @@ export function hopHome(stop: HTMLElement, court: Court, letters: Letters, from:
     last = to;
   });
 
-  // Landing: the knock runs back through the name, right to left.
-  for (let i = court.letters.length - 1, wait = 0; i >= 0; i--, wait += 0.045) {
-    tl.call(() => letters.push(i, -3.6, i % 2 ? 70 : -70), undefined, at + wait);
-  }
+  wave(tl, letters, court.letters.length, at);
   tl.to(stop, { y: -em * 0.22, rotation: 90, duration: 0.22, ease: "power2.out" }, at);
   tl.to(stop, { y: 0, rotation: 180, duration: 0.24, ease: "power2.in" }, at + 0.22);
   tl.set(stop, { rotation: 0 });

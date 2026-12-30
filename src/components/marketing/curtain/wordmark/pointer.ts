@@ -29,8 +29,8 @@ export function listenToPointer(els: HTMLElement[], stop: HTMLElement, play: Pla
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return;
     e.preventDefault();
+    if (!play.hold()) return;
     stop.setPointerCapture(e.pointerId);
-    play.hold();
     onGrab();
     held = { id: e.pointerId, dx: Number(gsap.getProperty(stop, "x")) - e.clientX, dy: Number(gsap.getProperty(stop, "y")) - e.clientY, moved: 0 };
     last = { x: e.clientX, y: e.clientY, t: e.timeStamp };

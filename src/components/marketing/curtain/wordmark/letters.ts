@@ -20,13 +20,14 @@ export function createLetters(els: HTMLElement[]) {
     vturn: 0,
   }));
 
-  /** Paint spreads from where the dot landed, green at first and then soft grey. */
-  const paint = (i: number) => {
+  /** Paint spreads from where the dot landed, green at first and then soft grey, unless it is to stay green. */
+  const paint = (i: number, stayGreen = false) => {
     const l = state[i];
     if (l.painted) return;
     l.painted = true;
     gsap.killTweensOf(l.paint);
-    gsap.fromTo(l.paint, { color: DOT_GREEN }, { color: PAINT, duration: 0.55, delay: 0.22, ease: "power1.out" });
+    gsap.set(l.paint, { color: DOT_GREEN });
+    if (!stayGreen) gsap.to(l.paint, { color: PAINT, duration: 0.55, delay: 0.22, ease: "power1.out" });
     gsap.to(l.paint, { clipPath: FULL, duration: 0.6, ease: "power2.out", overwrite: false });
   };
 
@@ -41,6 +42,9 @@ export function createLetters(els: HTMLElement[]) {
   return {
     paint,
     empty,
+    /** Green back to grey. */
+    settle: (i: number) => gsap.to(state[i].paint, { color: PAINT, duration: 0.5, ease: "power1.out" }),
+    emptied: () => state.filter((l) => !l.painted).length,
     firstEmpty: () => state.findIndex((l) => !l.painted),
     /** A push, in font sizes per second (down is positive) and degrees per second. */
     push: (i: number, vy: number, vturn = 0) => {
