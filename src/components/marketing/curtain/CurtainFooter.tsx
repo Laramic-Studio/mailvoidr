@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { LEGAL_CONTACT } from "@/content/marketing/legal";
 import { FOOTER_LINKS } from "@/content/marketing/nav";
 import { useApiStatus } from "@/hooks/useApiStatus";
-import { HoppingWordmark } from "./HoppingWordmark";
+import { Wordmark } from "./wordmark/Wordmark";
 import { useCurtain } from "./useCurtain";
 
 const LINK = "rounded-sm outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/60";
@@ -50,7 +50,7 @@ export function CurtainFooter() {
           </Link>
         </div>
         <div className="mt-[clamp(2.5rem,5vw,4.5rem)]">
-          <HoppingWordmark />
+          <Wordmark />
         </div>
       </div>
     </footer>
