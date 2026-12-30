@@ -37,7 +37,7 @@ export const PRODUCT_MENU: ReadonlyArray<{
   { icon: 'agent', title: 'AI assistants', desc: 'Ask Claude or ChatGPT about your emails.', to: '/docs/ai-agents' },
 ];
 
-/** The homepage footer's link columns. */
+/** The footer's link columns. */
 export const FOOTER_LINKS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ to: string; label: string }> }> = [
   { title: 'Product', links: PRODUCT_MENU.map(({ to, title }) => ({ to, label: title })) },
   {

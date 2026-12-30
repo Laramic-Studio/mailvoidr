@@ -7,7 +7,7 @@ import { useCurtain } from "./useCurtain";
 
 const LINK = "rounded-sm outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/60";
 
-/** The homepage footer. It waits behind the page, which lifts off it like a curtain. */
+/** The footer of every marketing page. It waits behind the page, which lifts off it like a curtain. */
 export function CurtainFooter() {
   const { statusLabel, statusClass } = useApiStatus();
   const curtain = useCurtain();

@@ -1,5 +1,4 @@
 import { MarketingLayout } from "@/components/layouts/MarketingLayout";
-import { CurtainFooter } from "@/components/marketing/curtain/CurtainFooter";
 import { FramedHero } from "@/components/marketing/framed/FramedHero";
 import { NotchHeader } from "@/components/marketing/framed/NotchHeader";
 import { FailureCases } from "@/components/marketing/landing/FailureCases";
@@ -14,7 +13,7 @@ export default function Home() {
   useScrollTriggerRefresh();
 
   return (
-    <MarketingLayout immersive header={<NotchHeader />} curtainFooter={<CurtainFooter />}>
+    <MarketingLayout immersive header={<NotchHeader />}>
       <FramedHero />
       <TwoPaths />
       <FeatureRail />

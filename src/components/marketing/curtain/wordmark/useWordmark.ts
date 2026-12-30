@@ -47,8 +47,9 @@ export function useWordmark() {
       play.enter();
     };
 
+    let rise: gsap.core.Timeline | null = null;
     const ctx = gsap.context(() => {
-      gsap
+      rise = gsap
         .timeline({
           scrollTrigger: {
             trigger: page,
@@ -66,6 +67,10 @@ export function useWordmark() {
     }, row);
     cover();
 
+    // Pages grow when their data arrives, which moves the point where the curtain lifts.
+    const resized = new ResizeObserver(() => rise?.scrollTrigger?.refresh());
+    resized.observe(page);
+
     const unlisten = listenToPointer(els, stop, play, letters, () => {
       if (!thrown) setNote(null);
       thrown = true;
@@ -73,6 +78,7 @@ export function useWordmark() {
 
     return () => {
       unlisten();
+      resized.disconnect();
       cover();
       ctx.revert();
     };
