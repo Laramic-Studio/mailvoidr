@@ -1,22 +1,21 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReviews } from "@/hooks/useReviews";
+import { cn } from "@/lib/utils";
 import type { Review } from "@/types/review";
-import { ReviewPerson } from "./reviews/ReviewPerson";
-import { ReviewQuote } from "./reviews/ReviewQuote";
+import { ReviewCard } from "./reviews/ReviewCard";
+import { Reveal } from "./RevealText";
 import { SectionHeading } from "./SectionHeading";
-import { useAutoCycle } from "./useAutoCycle";
 
-/** Long enough to read it: a pause, then time for every letter. */
-const readingTime = (quote: string) => 2800 + quote.length * 48;
+/** Few reviews get fewer, wider columns, so there is never an empty one. */
+function columnsFor(count: number) {
+  if (count === 1) return "mx-auto max-w-[640px]";
+  if (count === 2 || count === 4) return "mx-auto max-w-[900px] sm:columns-2";
+  return "sm:columns-2 lg:columns-3";
+}
 
 function Reviews({ reviews }: { reviews: Review[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const holds = useMemo(() => reviews.map((r) => readingTime(r.quote)), [reviews]);
-  const { index, pick, seen } = useAutoCycle(ref, holds);
-  const several = reviews.length > 1;
-
-  // It arrives after the page was measured and pushes the sections below it down.
+  // They arrive after the page was measured and push the sections below them down.
   useEffect(() => {
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(id);
@@ -25,19 +24,16 @@ function Reviews({ reviews }: { reviews: Review[] }) {
   return (
     <section data-testid="landing-reviews" className="px-5 py-20 md:px-10 md:py-28">
       <div className="mx-auto max-w-[1180px]">
-        <SectionHeading title="What customers say." />
-        <div ref={ref} className="mt-12 md:mt-16">
-          <div className="grid max-w-[1000px]">
-            {reviews.map((review, i) => (
-              <ReviewQuote key={review.id} text={review.quote} on={seen && i === index} />
+        <SectionHeading title="What customers say." centered />
+        <Reveal className="mt-12 md:mt-16">
+          <div className={cn("gap-4 lg:gap-5", columnsFor(reviews.length))}>
+            {reviews.map((review) => (
+              <div key={review.id} className="mb-4 break-inside-avoid lg:mb-5">
+                <ReviewCard review={review} />
+              </div>
             ))}
           </div>
-          <div className="-mx-5 mt-10 flex snap-x scroll-px-5 gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-10 md:mt-14 md:scroll-px-10 md:px-10 lg:mx-0 lg:px-0">
-            {reviews.map((review, i) => (
-              <ReviewPerson key={review.id} review={review} on={i === index} onPick={several ? () => pick(i) : undefined} />
-            ))}
-          </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
