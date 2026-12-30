@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from '@/content/marketing/contact';
+
 /*
  * The Careers page. There are no listed roles: people who want to join write to us.
  * Don't add perks, pay, locations or roles here until they are real.
@@ -37,5 +39,5 @@ export const CAREERS_FORM = {
       ['How you like to work', 'Full time, part time, or a single project.'],
     ],
   },
-  email: { label: 'Or email us', value: 'mailvoidr@gmail.com', subject: 'Joining Mailvoidr' },
+  email: { label: 'Or email us', value: SUPPORT_EMAIL, subject: 'Joining Mailvoidr' },
 } as const;

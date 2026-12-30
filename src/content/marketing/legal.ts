@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from "@/content/marketing/contact";
+
 export interface LegalSection {
   id: string;
   title: string;
@@ -15,9 +17,9 @@ export interface LegalDocumentContent {
 }
 
 export const LEGAL_CONTACT = {
-  legal: "mailvoidr@gmail.com",
-  privacy: "mailvoidr@gmail.com",
-  support: "mailvoidr@gmail.com",
+  legal: SUPPORT_EMAIL,
+  privacy: SUPPORT_EMAIL,
+  support: SUPPORT_EMAIL,
 } as const;
 
 export const TERMS_OF_SERVICE: LegalDocumentContent = {
@@ -52,7 +54,7 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       paragraphs: [
         "You must provide accurate registration information and keep your credentials, API keys, and SMTP passwords confidential. You are responsible for all activity under your account and workspace.",
         "You must be at least 18 years old (or the age of majority in your jurisdiction) to use the Service.",
-        "Notify us promptly at mailvoidr@gmail.com if you suspect unauthorized access. We may suspend accounts that appear compromised.",
+        `Notify us promptly at ${SUPPORT_EMAIL} if you suspect unauthorized access. We may suspend accounts that appear compromised.`,
       ],
     },
     {
@@ -104,7 +106,7 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       id: "termination",
       title: "9. Suspension & termination",
       paragraphs: [
-        "You may stop using the Service at any time. You may request account deletion by contacting mailvoidr@gmail.com.",
+        `You may stop using the Service at any time. You may request account deletion by contacting ${SUPPORT_EMAIL}.`,
         "We may suspend or terminate access immediately for material breach, abuse, non-payment, or legal requirement. Where reasonable, we will provide notice and an opportunity to cure.",
         "We may also suspend an account that has not been used for 90 days. We will email you at least three times before we do, and you can restore the account by signing in.",
         "Upon termination, your right to use the Service ends. Sections that by nature should survive (including payment obligations, disclaimers, limitations of liability, and indemnity) will survive.",
@@ -148,7 +150,7 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       paragraphs: [
         "These Terms are governed by the laws of the State of California, excluding conflict-of-law rules. Disputes will be resolved in the state or federal courts located in San Francisco County, California, unless applicable law requires otherwise.",
         "If any provision is unenforceable, the remainder stays in effect. Our failure to enforce a provision is not a waiver.",
-        "Questions about these Terms: mailvoidr@gmail.com. Mailvoidr, 283 Herbert Macaulay Way, Sabo, Yaba, Lagos, Nigeria.",
+        `Questions about these Terms: ${SUPPORT_EMAIL}. Mailvoidr, 283 Herbert Macaulay Way, Sabo, Yaba, Lagos, Nigeria.`,
       ],
     },
   ],
@@ -235,7 +237,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       paragraphs: [
         "We retain information for as long as your account is active and as needed to provide the Service, comply with law, resolve disputes, and enforce agreements.",
         "Email logs, sandbox captures, and analytics data are deleted or anonymized according to plan retention windows after account closure or when you delete resources, unless a longer period is required by law.",
-        "You may request deletion of your account by contacting mailvoidr@gmail.com.",
+        `You may request deletion of your account by contacting ${SUPPORT_EMAIL}.`,
       ],
     },
     {
@@ -243,7 +245,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       title: "8. Security",
       paragraphs: [
         "We use administrative, technical, and organizational measures designed to protect personal information, including encryption in transit, access controls, and monitoring.",
-        "No method of transmission or storage is completely secure. Report suspected vulnerabilities to mailvoidr@gmail.com.",
+        `No method of transmission or storage is completely secure. Report suspected vulnerabilities to ${SUPPORT_EMAIL}.`,
       ],
     },
     {
@@ -252,7 +254,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       paragraphs: [
         "Depending on your location, you may have rights to access, correct, delete, restrict, or port personal information, and to object to or withdraw consent for certain processing.",
         "You can update profile and workspace settings in the dashboard. Marketing emails include an unsubscribe link where applicable.",
-        "To exercise privacy rights, email mailvoidr@gmail.com. We may verify your identity before responding. If you are in the EEA or UK, you may lodge a complaint with your local supervisory authority.",
+        `To exercise privacy rights, email ${SUPPORT_EMAIL}. We may verify your identity before responding. If you are in the EEA or UK, you may lodge a complaint with your local supervisory authority.`,
       ],
     },
     {
@@ -266,7 +268,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       id: "children",
       title: "11. Children's privacy",
       paragraphs: [
-        "The Service is not directed to children under 16, and we do not knowingly collect personal information from them. Contact mailvoidr@gmail.com if you believe we have collected a child's information.",
+        `The Service is not directed to children under 16, and we do not knowingly collect personal information from them. Contact ${SUPPORT_EMAIL} if you believe we have collected a child's information.`,
       ],
     },
     {
@@ -280,8 +282,8 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       id: "contact",
       title: "13. Contact us",
       paragraphs: [
-        "Privacy questions and requests: mailvoidr@gmail.com",
-        "General support: mailvoidr@gmail.com",
+        `Privacy questions and requests: ${SUPPORT_EMAIL}`,
+        `General support: ${SUPPORT_EMAIL}`,
         "Mailvoidr, 283 Herbert Macaulay Way, Sabo, Yaba, Lagos, Nigeria",
       ],
     },

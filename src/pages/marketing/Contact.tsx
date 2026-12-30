@@ -8,11 +8,12 @@ import { FormSelect } from "@/components/form/FormSelect";
 import { ClosingCta } from "@/components/marketing/ClosingCta";
 import { marketingButtonClass } from "@/components/marketing/MarketingButton";
 import { Reveal, RevealText } from "@/components/marketing/landing/RevealText";
+import { SUPPORT_EMAIL } from "@/content/marketing/contact";
 import { submitContactForm } from "@/lib/api/contact";
 import { cn } from "@/lib/utils";
 
 const CHANNELS = [
-  { label: "Email", note: "Questions, problems, or help moving over", value: "mailvoidr@gmail.com", href: "mailto:mailvoidr@gmail.com", copy: true },
+  { label: "Email", note: "Questions, problems, or help moving over", value: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}`, copy: true },
   { label: "Phone", note: "Monday to Saturday, 9am to 6pm Lagos time", value: "+234 810 7131 225", href: "tel:+2348107131225", copy: true },
   { label: "Office", note: null, value: "283 Herbert Macaulay Way, Sabo, Yaba, Lagos, Nigeria", href: null, copy: false },
 ] as const;
