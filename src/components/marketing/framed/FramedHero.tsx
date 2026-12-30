@@ -21,12 +21,12 @@ export function FramedHero() {
 
   return (
     <section data-testid="landing-hero">
-      <div className="px-2 pt-[72px] min-[1180px]:px-3 min-[1180px]:pt-3">
-        <div data-hero-frame className="mkt-dark dark relative flex min-h-[620px] flex-col overflow-hidden rounded-[1.75rem] bg-[#0b281d] text-white h-[calc(100svh-80px)] max-h-[980px] min-[1180px]:h-[calc(100svh-24px)] min-[1180px]:min-h-[700px] min-[1180px]:rounded-[2rem]">
+      <div className="p-2 pb-0 min-[1180px]:px-3 min-[1180px]:pt-3">
+        <div data-hero-frame className="mkt-dark dark relative flex min-h-[620px] flex-col overflow-hidden rounded-[1.25rem] bg-[#0b281d] text-white h-[calc(100svh-16px)] max-h-[980px] min-[1180px]:h-[calc(100svh-24px)] min-[1180px]:min-h-[700px] min-[1180px]:rounded-[2rem]">
           <canvas ref={valley} aria-hidden className="absolute inset-0 h-full w-full" />
           <PlaneTrail className="pointer-events-none absolute right-[4%] top-[43%] hidden w-[27%] max-w-[420px] min-[1180px]:block" />
 
-          <div className="relative mx-auto max-w-[960px] px-5 pt-[clamp(3rem,9svh,5rem)] text-center min-[1180px]:pt-[clamp(8.5rem,19svh,12rem)]">
+          <div className="relative mx-auto max-w-[960px] px-5 pt-[clamp(6.5rem,14svh,10.5rem)] text-center min-[1180px]:pt-[clamp(8.5rem,19svh,12rem)]">
             <motion.h1 {...fade(0)} className="text-balance text-[clamp(2.5rem,5.2vw,4.5rem)] font-normal leading-[1.04] tracking-[-0.04em]">
               {HOME_HERO_COPY.title}
             </motion.h1>

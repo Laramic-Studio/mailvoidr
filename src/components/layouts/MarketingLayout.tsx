@@ -29,8 +29,15 @@ export function MarketingLayout({
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("mkt-light", light);
-    return () => root.classList.remove("mkt-light");
-  }, [light]);
+    // The phone's status bar takes the page's colour, so the navbar's notch runs into it.
+    const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const before = bar?.content;
+    if (bar) bar.content = resolvedTheme === "light" ? "#fafafa" : "#0a0a0a";
+    return () => {
+      root.classList.remove("mkt-light");
+      if (bar && before) bar.content = before;
+    };
+  }, [light, resolvedTheme]);
 
   return (
     <div className={cn("mkt-tone flex min-h-screen flex-col bg-background text-foreground", immersive && "grain", immersive && !light && "dark")}>

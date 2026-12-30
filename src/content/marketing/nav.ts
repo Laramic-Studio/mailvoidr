@@ -61,3 +61,13 @@ export const FOOTER_LINKS: ReadonlyArray<{ title: string; links: ReadonlyArray<{
     ],
   },
 ];
+
+/** The phone menu's links. */
+export const MARKETING_MOBILE_NAV = [
+  { to: '/features', label: 'Features' },
+  { to: '/pricing', label: 'Pricing' },
+  { to: '/docs', label: 'Docs' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Talk to us' },
+] as const;

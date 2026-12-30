@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { useLocation } from "react-router-dom";
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useDismiss } from "@/hooks/useDismiss";
 
 /** A click this soon after hovering means "open it", so it doesn't close what the hover just opened. */
 const HOVER_CLICK_MS = 400;
@@ -17,33 +17,14 @@ export function useProductMenu() {
   const timer = useRef<number | undefined>(undefined);
   const hoveredAt = useRef(0);
   const panelId = useId();
-  const { pathname, hash } = useLocation();
-
-  useEffect(() => setOpen(false), [pathname, hash]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, ref, buttonRef);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   return {
     open,
     panelId,
-    close: () => setOpen(false),
+    close,
     navbar: {
       ref,
       onPointerEnter: () => window.clearTimeout(timer.current),
