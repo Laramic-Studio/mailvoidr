@@ -16,7 +16,6 @@ export function ProductMenuItem({ item, active, onPreview, onNavigate }: {
     <li onPointerEnter={show} onFocus={show}>
       <Link
         to={item.to}
-        role="menuitem"
         onClick={onNavigate}
         className={cn("block rounded-2xl px-4 py-3 outline-none transition-colors duration-300", active ? "bg-foreground/[0.05]" : "hover:bg-foreground/[0.03]")}
       >

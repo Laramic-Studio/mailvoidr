@@ -17,7 +17,7 @@ export function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => 
         Dashboard
       </MarketingButton>
       <DropdownMenu>
-        <DropdownMenuTrigger data-testid="nav-user-menu" aria-label="Your account">
+        <DropdownMenuTrigger data-testid="nav-user-menu" aria-label="Your account" className="flex shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
           {user?.avatar_url ? (
             <Avatar className="h-9 w-9">
               <AvatarImage src={user.avatar_url} alt={user.name} />

@@ -36,3 +36,28 @@ export const PRODUCT_MENU: ReadonlyArray<{
   { icon: 'team', title: 'Teams', desc: 'Choose who can see and change what.', to: '/features#team' },
   { icon: 'agent', title: 'AI assistants', desc: 'Ask Claude or ChatGPT about your emails.', to: '/docs/ai-agents' },
 ];
+
+/** The homepage footer's link columns. */
+export const FOOTER_LINKS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ to: string; label: string }> }> = [
+  { title: 'Product', links: PRODUCT_MENU.map(({ to, title }) => ({ to, label: title })) },
+  {
+    title: 'Learn',
+    links: [
+      { to: '/docs', label: 'Docs' },
+      { to: '/docs/api-reference', label: 'API reference' },
+      { to: '/blog', label: 'Blog' },
+      { to: '/changelog', label: "What's new" },
+      { to: '/compare', label: 'Compare' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { to: '/about', label: 'About' },
+      { to: '/pricing', label: 'Pricing' },
+      { to: '/careers', label: 'Careers' },
+      { to: '/privacy', label: 'Privacy' },
+      { to: '/terms', label: 'Terms' },
+    ],
+  },
+];

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 interface LogoProps {
+  /** Just the mark, larger, without the name beside it. */
   small?: boolean;
   className?: string;
   to?: string;
@@ -17,7 +18,11 @@ export function Logo({
 }: LogoProps) {
   const content = (
     <>
-      <img src="/logo/favicon-32x32.png" alt="Mailvoidr" className="w-6 h-6" />
+      {small ? (
+        <img src="/logo/mark-green.svg" alt="Mailvoidr" className="h-10 w-10" />
+      ) : (
+        <img src="/logo/favicon-32x32.png" alt="Mailvoidr" className="w-6 h-6" />
+      )}
       {!small && (
         <span className="text-[15px] font-sora font-semibold tracking-[0.03em] md:text-[17px]">
           Mailvoidr<span className="text-primary">.</span>

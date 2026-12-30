@@ -10,14 +10,14 @@ import { MARKETING_HEADER_NAV, PRODUCT_MENU } from "@/content/marketing/nav";
 const LINK = "rounded-full px-4 py-2.5 text-[15px] text-muted-foreground transition-colors duration-300 hover:bg-foreground/[0.05] hover:text-foreground";
 
 /** The whole menu in a side sheet, for phones. */
-export function MobileMenu({ signedIn, onSignOut }: { signedIn: boolean; onSignOut: () => void }) {
+export function MobileMenu({ signedIn, onSignOut, className }: { signedIn: boolean; onSignOut: () => void; className?: string }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <PillButton icon={Menu} data-testid="nav-mobile-menu" aria-label="Open menu" className="md:hidden" />
+        <PillButton icon={Menu} data-testid="nav-mobile-menu" aria-label="Open menu" className={className} />
       </SheetTrigger>
       <SheetContent side="right" className="w-[min(88vw,340px)] overflow-y-auto">
         <SheetHeader>

@@ -17,7 +17,7 @@ const PREVIEWS: Record<ProductMenuIcon, { title: string; Drawing: ComponentType 
 export function ProductPreview({ item }: { item: ProductMenuIcon }) {
   const { title, Drawing } = PREVIEWS[item];
   return (
-    <div className="hidden flex-col sm:flex">
+    <div className="hidden flex-col lg:flex">
       <div className="relative aspect-[16/9] overflow-hidden rounded-[1.25rem] bg-foreground/[0.04]">
         <div key={item} className="absolute inset-0 p-8">
           <Drawing />
