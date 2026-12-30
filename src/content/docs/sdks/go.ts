@@ -39,6 +39,23 @@ func main() {
 	fmt.Println(email.ID, email.Status) // "queued"
 }`,
   },
+  attachments: {
+    note: NOTES.attachments,
+    code: `pdf, err := os.ReadFile("invoice.pdf")
+if err != nil {
+	return err
+}
+
+email, err := client.Emails.Send(ctx, &mailvoidr.SendEmailParams{
+	From:    "hello@yourdomain.com",
+	To:      []string{"riya@example.com"},
+	Subject: "Your invoice",
+	HTML:    "<p>Your invoice is attached.</p>",
+	Attachments: []mailvoidr.Attachment{
+		{Filename: "invoice.pdf", Content: pdf}, // ContentID: "logo" for a picture in the HTML
+	},
+})`,
+  },
   template: {
     note: NOTES.template,
     code: `email, err := client.Emails.Send(ctx, &mailvoidr.SendEmailParams{

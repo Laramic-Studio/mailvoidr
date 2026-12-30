@@ -1,4 +1,4 @@
-import { code, prose } from '@/content/docs/builders';
+import { code } from '@/content/docs/builders';
 import { NOTES, type SdkGuide } from './build';
 
 export const LARAVEL: SdkGuide = {
@@ -26,6 +26,24 @@ MAILVOIDR_FROM_NAME=Acme`,
 use Illuminate\\Support\\Facades\\Mail;
 
 Mail::to('riya@example.com')->send(new WelcomeMail());`,
+  },
+  attachments: {
+    note: 'Attachments and embedded images in your mailables and notifications work as usual. Files can be up to 10 MB in total per email, or per batch. You need version 0.4.0 or newer: older versions send the email without its files.',
+    code: `use Illuminate\\Mail\\Mailables\\Attachment;
+
+// In your mailable
+public function attachments(): array
+{
+    return [Attachment::fromStorage('invoices/march.pdf')];
+}
+
+// Or with the facade, as base64
+Mailvoidr::send([
+    'to' => 'riya@example.com',
+    'subject' => 'Your invoice',
+    'text' => 'Your invoice is attached.',
+    'attachments' => [['filename' => 'invoice.pdf', 'content' => base64_encode($pdf)]],
+]);`,
   },
   template: {
     note: NOTES.template + ' The facade calls the API directly, and uses your default sender when you leave out `from`.',
@@ -64,9 +82,6 @@ foreach ($batch->results as $result) {
 }`,
   },
   extras: [
-    prose('attachments', 'Attachments', [
-      'Attachments are not supported yet. A mailable with attachments is sent without them, and a warning is written to your Laravel log.',
-    ]),
     code(
       'phpunit',
       'Use a test key in your tests',

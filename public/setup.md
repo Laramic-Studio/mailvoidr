@@ -66,6 +66,7 @@ Body fields:
 | `template_version_id` | string | Pin a template version. Defaults to the current one. |
 | `variables` | object | Values for the template's `{{placeholders}}`. |
 | `track_opens`, `track_clicks` | boolean | Open and click tracking for HTML email. On by default on paid plans; the Free plan has no tracking. |
+| `attachments` | array | Files, up to 10 MB in total: `[{ "filename": "invoice.pdf", "content": "<base64>" }]`. Optional `content_type`, and `content_id` to show a picture in the HTML with `<img src="cid:...">`. The Node.js and Python packages also take raw bytes as `content`. |
 
 A successful send returns **202** with the send `id` and `status` (usually `queued`). Check a send later with `GET /api/v1/mail/sends/{id}`.
 

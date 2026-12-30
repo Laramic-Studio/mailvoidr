@@ -32,6 +32,18 @@ export const CHANGE_KIND_LABEL: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ReadonlyArray<ChangelogEntry> = [
   {
+    date: '2026-12-30',
+    kind: 'new',
+    title: 'Attach files however you send',
+    summary: 'Invoices, tickets and pictures now go out with your emails when your app sends through our API, not only over SMTP.',
+    highlights: [
+      'Add up to 10 MB of files to an email.',
+      'Show your logo or a picture inside the email.',
+      'Works with all our ready-made packages. Update yours to the latest version.',
+    ],
+    fixes: ['Emails sent from Laravel no longer go out without their attachments.'],
+  },
+  {
     date: '2026-12-27',
     kind: 'new',
     title: 'Send up to 100 different emails at once',

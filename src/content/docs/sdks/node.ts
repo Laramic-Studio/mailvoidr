@@ -36,6 +36,21 @@ const email = await mailvoidr.emails.send({
 
 console.log(email.id, email.status); // "queued"`,
   },
+  attachments: {
+    note: NOTES.attachments,
+    code: `import { readFile } from 'node:fs/promises';
+
+await mailvoidr.emails.send({
+  from: 'hello@yourdomain.com',
+  to: 'riya@example.com',
+  subject: 'Your invoice',
+  html: '<img src="cid:logo"><p>Your invoice is attached.</p>',
+  attachments: [
+    { filename: 'invoice.pdf', content: await readFile('invoice.pdf') },
+    { filename: 'logo.png', content: await readFile('logo.png'), content_id: 'logo' },
+  ],
+});`,
+  },
   template: {
     note: NOTES.template,
     code: `await mailvoidr.emails.send({

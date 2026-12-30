@@ -31,6 +31,17 @@ async fn main() -> mailvoidr::Result<()> {
     Ok(())
 }`,
   },
+  attachments: {
+    note: NOTES.attachments,
+    code: `use mailvoidr::Attachment;
+
+let email = SendEmail::new("hello@yourdomain.com", ["riya@example.com"])
+    .subject("Your invoice")
+    .html(r#"<img src="cid:logo"><p>Your invoice is attached.</p>"#)
+    .attachment(Attachment::new("invoice.pdf", std::fs::read("invoice.pdf")?))
+    .attachment(Attachment::new("logo.png", std::fs::read("logo.png")?).content_id("logo"));
+mailvoidr.emails().send(&email).await?;`,
+  },
   template: {
     note: NOTES.template,
     code: `let email = SendEmail::new("hello@yourdomain.com", ["riya@example.com"])

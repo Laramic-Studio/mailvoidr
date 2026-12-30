@@ -33,6 +33,19 @@ $email = $mailvoidr->emails->send([
 
 echo $email['id'], ' ', $email['status']; // "queued"`,
   },
+  attachments: {
+    note: NOTES.attachments,
+    code: `$mailvoidr->emails->send([
+    'from' => 'hello@yourdomain.com',
+    'to' => 'riya@example.com',
+    'subject' => 'Your invoice',
+    'html' => '<img src="cid:logo"><p>Your invoice is attached.</p>',
+    'attachments' => [
+        ['filename' => 'invoice.pdf', 'content' => base64_encode(file_get_contents('invoice.pdf'))],
+        ['filename' => 'logo.png', 'content' => base64_encode(file_get_contents('logo.png')), 'content_id' => 'logo'],
+    ],
+]);`,
+  },
   template: {
     note: NOTES.template,
     code: `$mailvoidr->emails->send([

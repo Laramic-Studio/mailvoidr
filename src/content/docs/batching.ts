@@ -57,6 +57,7 @@ export const BATCHING_PAGE: DocsPage = {
     ]),
     prose('limits', 'Limits', [
       'A batch holds up to 100 emails. If your plan sends fewer than 100 emails a minute, that lower number is your limit.',
+      'Emails in a batch can have attachments, up to 10 MB in total for the whole batch.',
       'Each email in a batch counts toward your per-minute limit, the same as sending it alone. Each recipient counts toward your monthly plan.',
     ]),
     prose('retry', 'Retry safely', [

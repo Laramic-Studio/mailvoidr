@@ -32,6 +32,20 @@ email = mailvoidr.emails.send(
 
 puts email[:id], email[:status] # "queued"`,
   },
+  attachments: {
+    note: NOTES.attachments,
+    code: `mailvoidr.emails.send(
+  from: "hello@yourdomain.com",
+  to: "riya@example.com",
+  subject: "Your invoice",
+  html: '<img src="cid:logo"><p>Your invoice is attached.</p>',
+  attachments: [
+    # pack("m0") turns the file into base64
+    { filename: "invoice.pdf", content: [File.binread("invoice.pdf")].pack("m0") },
+    { filename: "logo.png", content: [File.binread("logo.png")].pack("m0"), content_id: "logo" }
+  ]
+)`,
+  },
   template: {
     note: NOTES.template,
     code: `mailvoidr.emails.send(

@@ -30,6 +30,21 @@ email = mailvoidr.emails.send({
 
 print(email["id"], email["status"])  # "queued"`,
   },
+  attachments: {
+    note: NOTES.attachments,
+    code: `from pathlib import Path
+
+mailvoidr.emails.send({
+    "from": "hello@yourdomain.com",
+    "to": "riya@example.com",
+    "subject": "Your invoice",
+    "html": '<img src="cid:logo"><p>Your invoice is attached.</p>',
+    "attachments": [
+        {"filename": "invoice.pdf", "content": Path("invoice.pdf").read_bytes()},
+        {"filename": "logo.png", "content": Path("logo.png").read_bytes(), "content_id": "logo"},
+    ],
+})`,
+  },
   template: {
     note: NOTES.template,
     code: `mailvoidr.emails.send({

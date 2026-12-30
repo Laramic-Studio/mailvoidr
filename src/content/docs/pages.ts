@@ -267,8 +267,15 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
         ['variables', 'object', 'No', 'Values for `{{placeholders}}` when using `template_id`.'],
         ['track_opens', 'boolean', 'No', 'Track opens in HTML emails. On by default on paid plans; the Free plan has no tracking.'],
         ['track_clicks', 'boolean', 'No', 'Track link clicks in HTML emails. On by default on paid plans; the Free plan has no tracking.'],
+        ['attachments', 'object[]', 'No', 'Files, up to 50 and 10 MB in total. See Attachments below.'],
       ]),
       { id: 'example', title: 'Example request', kind: 'send-tabs' },
+      table('attachments', 'Attachments', ['Field', 'Type', 'Required', 'Description'], [
+        ['filename', 'string', 'Yes', 'The name people see, like `invoice.pdf`.'],
+        ['content', 'string', 'Yes', 'The file as base64, without a `data:` prefix. Links are not supported.'],
+        ['content_type', 'string', 'No', 'Like `application/pdf`. Worked out from the filename when left out.'],
+        ['content_id', 'string', 'No', 'Shows a picture inside your HTML instead of attaching it. Set it to `logo` and use `<img src="cid:logo">`.'],
+      ], 'If a file has a problem, the email is refused and nothing is sent. It never goes out without its files.'),
       table('response-fields', 'Response fields', ['Field', 'Type', 'Description'], [
         ['success', 'boolean', 'true on acceptance.'],
         ['id', 'integer', 'Send ID — use with `GET /api/v1/mail/sends/{id}` or webhooks.'],

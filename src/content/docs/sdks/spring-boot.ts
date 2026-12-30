@@ -59,6 +59,23 @@ public class WelcomeService {
     }
 }`,
   },
+  attachments: {
+    note: NOTES.attachments,
+    code: `import com.mailvoidr.springboot.model.Attachment;
+
+byte[] pdf = Files.readAllBytes(Path.of("invoice.pdf"));
+byte[] logo = Files.readAllBytes(Path.of("logo.png"));
+
+mailvoidr.send(SendEmailRequest.builder()
+        .to(List.of("riya@example.com"))
+        .subject("Your invoice")
+        .html("<img src='cid:logo'><p>Your invoice is attached.</p>")
+        .attachments(List.of(
+                new Attachment("invoice.pdf", pdf),
+                new Attachment("logo.png", logo, "image/png", "logo")
+        ))
+        .build());`,
+  },
   template: {
     note: NOTES.template,
     code: `mailvoidr.send(SendEmailRequest.builder()

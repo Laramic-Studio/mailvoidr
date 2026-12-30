@@ -26,6 +26,7 @@ export interface SdkGuide {
   whileUnavailable?: { title: string; body: string; code: string };
   setup?: Example & { language?: string };
   send: Example;
+  attachments: Example;
   template: Example;
   status: Example;
   idempotency: Example;
@@ -73,6 +74,7 @@ export function buildSdkPage(sdk: SdkGuide, available: boolean): DocsPage {
       ...(githubInstall ? [code('install-github', 'Install from GitHub', 'bash', githubInstall)] : []),
       ...(sdk.setup ? [example('setup', 'Set up', sdk.setup.language ?? sdk.language, sdk.setup)] : []),
       show('send', 'Send an email', sdk.send),
+      show('attachments', 'Attach files', sdk.attachments),
       show('template', 'Send a template', sdk.template),
       show('status', 'Check delivery', sdk.status),
       show('idempotency', 'Avoid double sends', sdk.idempotency),
@@ -103,6 +105,8 @@ export function buildSdkPage(sdk: SdkGuide, available: boolean): DocsPage {
 /** Sentences that are true for every SDK. */
 export const NOTES = {
   send: 'The `from` domain must be verified in your workspace. With a test key any address works, because nothing is delivered.',
+  attachments:
+    'Files can be up to 10 MB in total per email, or per batch. To show a picture inside your HTML, give it a content ID and use that as the image source, like `<img src="cid:logo">`.',
   template: 'Use a template saved in your dashboard instead of writing the content in code.',
   status: 'Shows the overall status and the state of each recipient. Needs a live key.',
   idempotency:
