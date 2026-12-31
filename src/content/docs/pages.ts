@@ -268,6 +268,7 @@ export const DOCS_PAGES: Record<string, DocsPage> = {
         ['track_opens', 'boolean', 'No', 'Track opens in HTML emails. On by default on paid plans; the Free plan has no tracking.'],
         ['track_clicks', 'boolean', 'No', 'Track link clicks in HTML emails. On by default on paid plans; the Free plan has no tracking.'],
         ['attachments', 'object[]', 'No', 'Files, up to 50 and 10 MB in total. See Attachments below.'],
+        ['headers', 'object', 'No', 'Extra email headers, like `{"List-Unsubscribe": "<https://...>"}`, `References` or `In-Reply-To`. Up to 50. Headers we set ourselves, such as `From`, `Subject` and `Message-ID`, are refused.'],
       ]),
       { id: 'example', title: 'Example request', kind: 'send-tabs' },
       table('attachments', 'Attachments', ['Field', 'Type', 'Required', 'Description'], [
