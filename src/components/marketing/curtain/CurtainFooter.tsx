@@ -44,6 +44,10 @@ export function CurtainFooter() {
         </div>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-white/70">
           <span>© {new Date().getFullYear()} Mailvoidr</span>
+          {/* PeerPush looks for this badge on the homepage. Keep it up until our launch day there. */}
+          <a href="https://peerpush.com/p/mailvoidr" target="_blank" rel="noopener" className={LINK}>
+            <img src="https://peerpush.com/p/mailvoidr/badge.png" alt="Mailvoidr on PeerPush" width={230} height={65} loading="lazy" className="h-auto w-[180px]" />
+          </a>
           <Link to="/status" className={`inline-flex items-center gap-2 ${LINK}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${statusClass}`} />
             {statusLabel}
